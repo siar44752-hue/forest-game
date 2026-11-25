@@ -1,224 +1,414 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>STREET FOOTBALL: PRO CAREER</title>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STREET FOOTBALL: PRO CAREER</title>
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#000;font-family:system-ui,Segoe UI,sans-serif;color:#fff}canvas{display:block}
-#menu{position:fixed;inset:0;background:radial-gradient(ellipse at 30% 20%,#1b3a5e,#07101c);display:flex;flex-direction:column;align-items:center;padding:20px;overflow:auto;z-index:5}
-h1{margin:4px 0;font-size:38px;letter-spacing:3px;font-style:italic}h1 span{color:#ffd23f}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
-button{background:#1f4f8a;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:15px;cursor:pointer;font-weight:600;margin:3px}
-button:hover{background:#2c6bb8}button.on{background:#ffd23f;color:#111}button.big{background:#1c9a4a}button.big:hover{background:#27b95c}
-.panel{background:#0c1a2ccc;border:1px solid #2a4a74;border-radius:12px;padding:16px;width:min(660px,94vw);min-height:240px;line-height:1.5}
-.row{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
-.bar{height:8px;background:#223;border-radius:4px;overflow:hidden;flex:1;margin:0 0 0 12px}.bar i{display:block;height:100%;background:#ffd23f}
-input{padding:10px;border-radius:8px;border:1px solid #456;background:#0a1626;color:#fff;font-size:15px;width:110px;text-transform:uppercase}
-small{color:#9ab}#hud{position:fixed;inset:0;pointer-events:none;display:none;z-index:2;text-shadow:0 2px 4px #000}
-#sc{position:absolute;top:12px;width:100%;text-align:center;font-size:30px;font-weight:800}#inf{position:absolute;top:14px;left:14px;font-size:14px;opacity:.85}
-#msg{position:absolute;top:30%;width:100%;text-align:center;font-size:54px;font-weight:900;color:#ffd23f}
-#ch{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;opacity:.7}
-.b{position:absolute;bottom:22px;height:10px;background:#0008;border:1px solid #fff6;border-radius:5px;overflow:hidden}.b i{display:block;height:100%;width:0}
-#stb{left:20px;width:200px}#stb i{background:#4fd16a}#pw{left:50%;margin-left:-100px;width:200px}#pw i{background:#ff7a2f}
-</style></head><body>
-<div id="menu"><h1>STREET <span>FOOTBALL</span></h1><small>PRO CAREER</small><div class="tabs" id="tabs"></div><div class="panel" id="pn"></div></div>
-<div id="hud"><div id="sc"></div><div id="inf"></div><div id="msg"></div><div id="ch">+</div><div class="b" id="stb"><i></i></div><div class="b" id="pw"><i></i></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
+:root{--bg:#080d14;--panel:rgba(12,20,30,.91);--line:rgba(255,255,255,.13);--muted:#aab6c5;--lime:#c9ff42;--cyan:#63e4ff;--red:#ff6572}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:#fff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.43) 100%);z-index:1}
+#topbar{position:fixed;z-index:5;top:18px;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.brand{font-weight:950;letter-spacing:.08em;font-size:14px;text-shadow:0 2px 12px #000}.brand b{color:var(--lime)}
+#topRight{display:flex;gap:10px;align-items:center}
+.pill{border:1px solid var(--line);background:rgba(5,10,17,.68);padding:9px 13px;border-radius:99px;font-size:12px;color:#dce6ef;backdrop-filter:blur(12px)}
+#hud{position:fixed;z-index:4;top:20px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:15px;background:rgba(5,10,17,.78);border:1px solid var(--line);padding:10px 18px;border-radius:15px;backdrop-filter:blur(14px);white-space:nowrap}
+.score{font-size:23px;font-weight:950;letter-spacing:.08em}.score .home{color:var(--lime)}.score .away{color:#ff7883}
+#clock{font-variant-numeric:tabular-nums;font-size:14px;color:#d7e1ea}
+#hint{position:fixed;z-index:4;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(5,10,17,.72);border:1px solid var(--line);border-radius:12px;padding:9px 14px;color:#d5e0e9;font-size:12px;display:none;white-space:nowrap}
+#toast{position:fixed;z-index:20;top:75px;left:50%;transform:translate(-50%,-12px);opacity:0;transition:.25s;background:var(--lime);color:#10150b;font-weight:800;padding:11px 17px;border-radius:12px;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#overlay{position:fixed;z-index:8;inset:0;display:flex;align-items:center;justify-content:center;padding:26px;background:linear-gradient(90deg,rgba(3,7,12,.88),rgba(3,7,12,.42) 65%,rgba(3,7,12,.22));}
+#panel{width:min(1100px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(135deg,rgba(12,20,30,.94),rgba(9,15,23,.87));border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 24px 90px rgba(0,0,0,.48);backdrop-filter:blur(17px)}
+.hero{min-height:220px;display:flex;flex-direction:column;justify-content:center;max-width:720px}
+.eyebrow{color:var(--lime);font-size:11px;letter-spacing:.22em;font-weight:900;text-transform:uppercase}
+h1{font-size:clamp(38px,7vw,78px);line-height:.89;letter-spacing:-.065em;margin:14px 0 15px;font-weight:1000}
+h1 span{color:var(--lime)}.sub{color:#b9c5d2;line-height:1.55;font-size:14px;max-width:560px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:13px 0 14px;margin-bottom:19px}
+button,.btn{border:1px solid var(--line);background:rgba(255,255,255,.055);color:#f5f8fb;border-radius:11px;padding:10px 14px;font:700 12px inherit;cursor:pointer;transition:.18s}
+button:hover{border-color:rgba(201,255,66,.65);background:rgba(201,255,66,.1);transform:translateY(-1px)}
+button.primary{background:var(--lime);color:#10150b;border-color:var(--lime);font-weight:900}
+button.primary:hover{background:#dcff81}
+button.danger{color:#ff9099}
+.nav button{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px}
+.nav button.active{background:var(--lime);color:#111;border-color:var(--lime)}
+.content{min-height:245px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:16px;padding:16px}
+.card h3{margin:0 0 7px;font-size:15px}.card p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.big{font-size:30px;font-weight:950;letter-spacing:-.04em}.green{color:var(--lime)}.muted{color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.stack{display:flex;flex-direction:column;gap:11px}
+.stat{display:grid;grid-template-columns:105px 1fr 34px;gap:10px;align-items:center;margin:10px 0;font-size:12px}
+.bar{height:7px;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:9px}
+.tag{display:inline-block;padding:5px 8px;border-radius:7px;background:rgba(201,255,66,.12);color:var(--lime);font-size:10px;font-weight:900;letter-spacing:.07em}
+input,select{background:#111b27;color:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 11px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--lime)}
+.formrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.formrow input{min-width:0;flex:1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:19px;color:var(--muted);font-size:11px}
+#closeBtn{position:fixed;right:24px;top:23px;z-index:12;display:none}
+#matchEnd{display:none}
+@media(max-width:700px){#panel{padding:18px;border-radius:18px}.grid{grid-template-columns:1fr}.grid.two{grid-template-columns:1fr}.hero{min-height:185px}#topbar{left:12px;right:12px;top:12px}.pill{padding:7px 9px;font-size:10px}#hud{top:60px}.nav{gap:5px}.nav button{padding:9px 8px;font-size:9px}.footer{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="vignette"></div>
+<div id="topbar"><div class="brand">STREET <b>FOOTBALL</b> / PRO CAREER</div><div id="topRight"><div class="pill" id="topAge">AGE 17</div><div class="pill" id="topCash">€ 0</div></div></div>
+<div id="hud"><span class="tag">MATCH</span><span class="score"><span class="home" id="scoreHome">0</span> — <span class="away" id="scoreAway">0</span></span><span id="clock">03:00</span><span class="pill" id="matchMode">STREET 3v3</span></div>
+<div id="hint">WASD движение · мышь обзор · Shift спринт · Space прыжок · ЛКМ удар · Q пас · E отбор · F финт · Esc меню</div>
+<div id="toast"></div><button id="closeBtn">Продолжить · Esc</button>
+<div id="overlay"><div id="panel"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-"use strict";
-const T=THREE,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),$=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),rd=x=>Math.round(x*100)/100;
-const R=.22,HW=12,HL=20,GW=3.5,GH=2.4,GD=2;
-/* ---------- карьера / сохранение ---------- */
-const SKN={speed:'Скорость',accel:'Ускорение',control:'Контроль мяча',pass:'Точность передач',power:'Сила удара',aim:'Точность удара',stamina:'Выносливость',dribble:'Дриблинг'};
-const CLUBS=[{n:'Двор «Серый квартал»',w:0,sal:0},{n:'Академия «Заря» (U-17)',w:3,sal:120},{n:'ФК «Динамо-2»',w:8,sal:350},{n:'ФК «Сокол» (основа)',w:16,sal:1100},{n:'ФК «Гранд»',w:30,sal:3500}];
-const SHOP=[{id:'boots',n:'Бутсы Street',c:300,sk:'control',v:5},{id:'kit',n:'Спорт-форма',c:500,sk:'stamina',v:6},{id:'home',n:'Ремонт жилья семьи',c:800,sk:'dribble',v:3}];
-const def=()=>({money:300,debt:25000,m:0,g:0,a:0,w:0,club:0,num:0,sens:1,own:{},sk:{speed:35,accel:35,control:30,pass:30,power:35,aim:30,stamina:35,dribble:30}});
-let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem('sfpc')))}catch(e){S=def()}
-const save=()=>{try{localStorage.setItem('sfpc',JSON.stringify(S))}catch(e){}};
-const rating=()=>Math.round(Object.values(S.sk).reduce((a,b)=>a+b,0)/8),age=()=>16+Math.floor(S.m/10);
-const up=(k,v=1)=>S.sk[k]=Math.min(99,S.sk[k]+v);
-/* ---------- сцена ---------- */
-const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;document.body.appendChild(ren.domElement);
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(78,innerWidth/innerHeight,.03,400);cam.rotation.order='YXZ';scene.add(cam);
-scene.fog=new T.Fog(0xcfe0f0,50,170);
-const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;return t};
-const sky=cv(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2d6fc4');g.addColorStop(.55,'#9fc8ee');g.addColorStop(1,'#f4dcb8');x.fillStyle=g;x.fillRect(0,0,w,h)});
-scene.add(new T.Mesh(new T.SphereGeometry(300,16,12),new T.MeshBasicMaterial({map:sky,side:T.BackSide,fog:false})));
-scene.add(new T.HemisphereLight(0xbfd8ff,0x556055,.75));
-const sun=new T.DirectionalLight(0xfff0d0,.95);sun.position.set(14,28,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-18;sc.right=18;sc.top=30;sc.bottom=-30;sc.near=5;sc.far=70;sun.shadow.bias=-.0005;scene.add(sun);
-// площадка
-const pitchTex=cv(480,800,(x,w,h)=>{x.fillStyle='#4d5d68';x.fillRect(0,0,w,h);for(let i=0;i<9000;i++){x.fillStyle=`rgba(${Math.random()<.5?255:0},${Math.random()<.5?255:0},${Math.random()<.5?255:0},.05)`;x.fillRect(Math.random()*w,Math.random()*h,2,2)}
-x.fillStyle='#3f7a52';x.fillRect(0,300,w,200);x.globalAlpha=.25;x.fillStyle='#000';x.fillRect(0,300,w,200);x.globalAlpha=1;
-x.strokeStyle='#f2f2f2';x.lineWidth=5;x.strokeRect(8,8,w-16,h-16);x.beginPath();x.moveTo(8,h/2);x.lineTo(w-8,h/2);x.stroke();x.beginPath();x.arc(w/2,h/2,60,0,7);x.stroke();
-for(const y of[8,h-8]){const s=y<h/2?1:-1;x.strokeRect(w/2-100,s>0?8:h-108,200,100);x.strokeRect(w/2-50,s>0?8:h-48,100,40)}});
-const pitch=new T.Mesh(new T.PlaneGeometry(24,40),new T.MeshStandardMaterial({map:pitchTex,roughness:.9}));pitch.rotation.x=-Math.PI/2;pitch.receiveShadow=true;scene.add(pitch);
-const ground=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshStandardMaterial({color:0x6d7378,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;scene.add(ground);
-// забор и ворота
-const fenceTex=cv(64,64,(x,w,h)=>{x.strokeStyle='rgba(200,205,210,.9)';x.lineWidth=2;x.beginPath();for(let i=-64;i<128;i+=16){x.moveTo(i,0);x.lineTo(i+64,64);x.moveTo(i,64);x.lineTo(i+64,0)}x.stroke()});fenceTex.wrapS=fenceTex.wrapT=T.RepeatWrapping;
-const netTex=cv(32,32,(x)=>{x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=2;x.strokeRect(0,0,32,32)});netTex.wrapS=netTex.wrapT=T.RepeatWrapping;
-function plane(w,h,x,y,z,ry,tex,rep,rx=0){const g=new T.PlaneGeometry(w,h),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*w/rep,u.getY(i)*h/rep);
- const m=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,depthWrite:false}));m.position.set(x,y,z);m.rotation.y=ry;m.rotation.x=rx;scene.add(m);return m}
-plane(40,3,-HW,1.5,0,Math.PI/2,fenceTex,1.2);plane(40,3,HW,1.5,0,Math.PI/2,fenceTex,1.2);
-const metal=new T.MeshStandardMaterial({color:0xf0f0f0,roughness:.4,metalness:.3}),cyl=(r,l,m=metal)=>new T.Mesh(new T.CylinderGeometry(r,r,l,10),m);
-for(const s of[-1,1]){const z=s*HL;
- plane(HW-GW,3,-(HW+GW)/2,1.5,z,0,fenceTex,1.2);plane(HW-GW,3,(HW+GW)/2,1.5,z,0,fenceTex,1.2);plane(2*GW,3-GH,0,(3+GH)/2,z,0,fenceTex,1.2);
- for(const px of[-GW,GW]){const p=cyl(.06,GH);p.position.set(px,GH/2,z);p.castShadow=true;scene.add(p);const b=cyl(.04,GD);b.rotation.x=Math.PI/2;b.position.set(px,GH,z+s*GD/2);scene.add(b)}
- const cb=cyl(.06,2*GW);cb.rotation.z=Math.PI/2;cb.position.set(0,GH,z);scene.add(cb);
- plane(2*GW,GH,0,GH/2,z+s*GD,0,netTex,.3);plane(GD,GH,-GW,GH/2,z+s*GD/2,Math.PI/2,netTex,.3);plane(GD,GH,GW,GH/2,z+s*GD/2,Math.PI/2,netTex,.3);plane(2*GW,GD,0,GH,z+s*GD/2,0,netTex,.3,Math.PI/2)}
-// дома и фонари
-const winTex=cv(128,256,(x,w,h)=>{x.fillStyle='#8a7466';x.fillRect(0,0,w,h);for(let i=0;i<8;i++)for(let j=0;j<16;j++){x.fillStyle=Math.random()<.35?'#ffe9a8':'#3b4a5c';x.fillRect(8+i*15,8+j*15,9,10)}});winTex.wrapS=winTex.wrapT=T.RepeatWrapping;
-for(let i=0;i<26;i++){const a=i/26*Math.PI*2,rr=rnd(34,48),h=rnd(14,34),w=rnd(10,16),m=new T.Mesh(new T.BoxGeometry(w,h,w),new T.MeshStandardMaterial({map:winTex,color:new T.Color().setHSL(rnd(0,.1),.2,rnd(.55,.8))}));m.position.set(Math.cos(a)*rr*.9,h/2,Math.sin(a)*rr*1.2);scene.add(m)}
-for(const[x,z]of[[-14,-12],[14,-12],[-14,12],[14,12]]){const p=cyl(.1,7,new T.MeshStandardMaterial({color:0x333}));p.position.set(x,3.5,z);scene.add(p);const l=new T.Mesh(new T.SphereGeometry(.3,8,8),new T.MeshBasicMaterial({color:0xfff2b0}));l.position.set(x,7,z);scene.add(l)}
-/* ---------- мяч ---------- */
-const ballTex=cv(256,128,(x,w,h)=>{x.fillStyle='#f4f4f4';x.fillRect(0,0,w,h);x.fillStyle='#1a1a1a';for(let i=0;i<8;i++)for(let j=0;j<3;j++){const cx=(i+(j%2)*.5)*32+10,cy=22+j*42;x.beginPath();for(let k=0;k<5;k++){const a=k/5*Math.PI*2;x.lineTo(cx+Math.cos(a)*11,cy+Math.sin(a)*11)}x.fill()}});
-const ballM=new T.Mesh(new T.SphereGeometry(R,24,16),new T.MeshStandardMaterial({map:ballTex,roughness:.5}));ballM.castShadow=true;scene.add(ballM);
-const b={p:V(0,R,0),v:V(),w:V(),in:false,goal:false};
-function ballStep(dt,host){
- b.v.y-=9.8*dt;b.v.addScaledVector(new T.Vector3().crossVectors(b.w,b.v),.018*dt);
- const sp=b.v.length();b.v.multiplyScalar(Math.max(0,1-(.04+.012*sp)*dt));b.w.multiplyScalar(Math.max(0,1-.35*dt));b.p.addScaledVector(b.v,dt);
- if(b.p.y<R){b.p.y=R;if(b.v.y<-.6)b.v.y*=-.72;else b.v.y=0;
-  const sx=b.v.x+b.w.z*R,sz=b.v.z-b.w.x*R,k=Math.min(1,8*dt);b.v.x-=sx*k*.4;b.v.z-=sz*k*.4;b.w.z-=sx*k*.6/R;b.w.x+=sz*k*.6/R;
-  if(b.v.y===0){const f=Math.max(0,1-.55*dt);b.v.x*=f;b.v.z*=f}}
- const p=b.p,v=b.v,az=Math.abs(p.z),sz=Math.sign(p.z)||1;
- if(Math.abs(p.x)>HW-R&&!b.in){p.x=Math.sign(p.x)*(HW-R);v.x*=-.6;v.z*=.92}
- if(p.y>3-R&&!b.in){p.y=3-R;v.y*=-.4}
- if(az>HL-R){const mouth=Math.abs(p.x)<GW-R&&p.y<GH-R;
-  if(b.in||(mouth&&az>HL)){b.in=true;
-   if(az>HL+GD-R){p.z=sz*(HL+GD-R);v.z*=-.2;v.x*=.6}
-   if(Math.abs(p.x)>GW-R){p.x=Math.sign(p.x)*(GW-R);v.x*=-.2}
-   if(p.y>GH-R){p.y=GH-R;v.y*=-.2}
-   if(!b.goal&&host){b.goal=true;onGoal(sz)}
-  }else{p.z=sz*(HL-R);v.z*=-.55;v.x*=.9}
- }else if(az<HL-R-.3)b.in=false;
- ballM.position.copy(p);const wl=b.w.length();if(wl>.01)ballM.rotateOnWorldAxis(b.w.clone().normalize(),wl*dt)}
-/* ---------- люди ---------- */
-function person(col){const g=new T.Group(),M=(c,r=.7)=>new T.MeshStandardMaterial({color:c,roughness:r}),jm=M(col),sm=M(0xe0b08a),pm=M(0x1c2236),sh=M(0x0e0e0e,.4),wh=M(0xffffff);
- const add=(geo,m,x,y,z,par=g)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;par.add(o);return o};
- const body=add(new T.CylinderGeometry(.2,.16,.62,14),jm,0,1.25,0),head=add(new T.SphereGeometry(.125,16,12),sm,0,1.72,0);add(new T.SphereGeometry(.13,16,8,0,6.3,0,1.3),M(0x2b1d12),0,1.74,0,g);
- const leg=x=>{const p=new T.Group();p.position.set(x,.95,0);g.add(p);add(new T.CylinderGeometry(.08,.065,.5,10),pm,0,-.25,0,p);add(new T.CylinderGeometry(.065,.055,.4,10),wh,0,-.68,0,p);add(new T.BoxGeometry(.11,.08,.26),sh,0,-.92,-.06,p);return p};
- const arm=x=>{const p=new T.Group();p.position.set(x,1.5,0);g.add(p);add(new T.CylinderGeometry(.06,.05,.3,8),jm,0,-.15,0,p);add(new T.CylinderGeometry(.045,.04,.3,8),sm,0,-.45,0,p);add(new T.SphereGeometry(.05,8,8),sm,0,-.62,0,p);return p};
- g.userData={L:leg(-.1),R:leg(.1),AL:arm(-.27),AR:arm(.27),body,head};scene.add(g);return g}
-const P=[0,1,2,3].map(i=>{const p={i,team:i<2?0:1,pos:V(),vel:V(),vy:0,yaw:0,pitch:0,ph:0,sp:0,kt:0,cd:0,on:true,npc:i>0,tp:null,mesh:person(i<2?(i?0x4aa3ff:0x2a6fdb):0xdb3a3a)};return p});
-let ME=0,isG=false;
-const START=[[-2,-4],[3,-8],[-2,4],[3,8]];
-function resetPos(){P.forEach((p,i)=>{p.pos.set(START[i][0],0,START[i][1]);p.vel.set(0,0,0);p.yaw=p.team?0:Math.PI});P[ME].pitch=0;b.p.set(0,R,0);b.v.set(0,0,0);b.w.set(0,0,0);b.in=false;b.goal=false}
-function anim(p,dt){const u=p.mesh.userData,s=Math.min(1,p.sp/6);p.ph+=p.sp*dt*1.5;const a=Math.sin(p.ph)*.85*s,base=p.i===ME?1.35:0;
- u.L.rotation.x=a;u.R.rotation.x=-a;u.AL.rotation.x=base-a*.8;u.AR.rotation.x=base+a*.8;
- if(p.kt>0){p.kt-=dt;u.R.rotation.x=1.5*Math.sin(Math.PI*cl(1-p.kt/.3,0,1))}
- u.body.visible=u.head.visible=p.i!==ME;u.head.children.forEach(c=>c.visible=p.i!==ME);
- p.mesh.visible=p.on;p.mesh.position.set(p.pos.x,p.pos.y,p.pos.z);p.mesh.rotation.y=p.yaw}
-/* ---------- состояние игры ---------- */
-const G={mode:'menu',time:0,score:[0,0],msg:'',msgT:0,resetT:0,last:-1,prev:-1,ev:{id:0},ended:false,tr:{shots:0,goals:0,t:0}};
-let locked=false,inGame=false,st=100,exh=false,lastEv=0,charge=0,charging=false,pend=null;
-const k={};let yawRate=0;
-const say=(t,s=2)=>{G.msg=t;G.msgT=s};
-function setMode(m){G.mode=m;G.score=[0,0];G.time=m==='match'?120:0;G.ended=false;G.resetT=0;G.last=G.prev=-1;P.forEach((p,i)=>p.on=m==='train'?i===ME:true);resetPos();if(m==='train')trainBall()}
-function trainBall(){b.p.set(rnd(-5,5),R,rnd(-9,-3));b.v.set(0,0,0);b.w.set(0,0,0);b.in=false;b.goal=false;G.tr.t=0}
-function onGoal(sz){const team=sz>0?0:1;G.score[team]++;const l=G.last>=0?P[G.last]:null;
- const ev={id:++G.ev.id,tm:team,s:l&&l.team===team?G.last:-1,a:l&&G.prev>=0&&P[G.prev].team===team&&G.prev!==G.last?G.prev:-1};G.ev=ev;doEv(ev);
- if(G.mode==='train'){G.tr.goals++;if(G.tr.goals%3===0){up(['power','aim','pass','control'][Math.floor(Math.random()*4)]);S.money+=15;save();say('+1 к навыку!')}G.resetT=1.2}else G.resetT=2.5}
-function doEv(ev){say(ev.tm===0?'ГОЛ! 🔵':'ГОЛ! 🔴');if(G.mode==='train')return;if(ev.s===ME)S.g++;if(ev.a===ME)S.a++;save()}
-function endMatch(){if(G.ended)return;G.ended=true;const win=G.score[0]>G.score[1],mine=ME;S.m++;if(win)S.w++;
- const inc=CLUBS[S.club].sal+(win?40:10),pay=Math.min(S.debt,Math.round(inc*.4));S.debt-=pay;S.money+=inc-pay-15;if(S.money<0)S.money=0;
- up(['speed','accel','control','pass','dribble','stamina'][Math.floor(Math.random()*6)]);let extra='';const nc=CLUBS[S.club+1];
- if(nc&&S.w>=nc.w&&rating()>=30+(S.club+1)*5){S.club++;S.num=2+Math.floor(Math.random()*97);extra=` СКАУТ: контракт — ${nc.n}, №${S.num}!`}
- save();say((win?'ПОБЕДА! ':G.score[0]===G.score[1]?'НИЧЬЯ. ':'ПОРАЖЕНИЕ. ')+`+$${inc-pay}`+extra,6)}
-/* ---------- удары ---------- */
-function doKick(p,dir,pw,sp){const d=Math.hypot(b.p.x-p.pos.x,b.p.z-p.pos.z);p.kt=.3;if(d>1.6||b.p.y>1.4||G.resetT>0&&G.mode!=='train')return false;
- const q=p.i===ME||p.i===1?S.sk:{aim:55,power:60},err=(1-q.aim/100)*.07*(pw/14)+.01,pr=.8+q.power/250;
- dir.x+=rnd(-err,err);dir.z+=rnd(-err,err);dir.normalize();b.v.copy(dir).multiplyScalar(pw*(p.npc?1:pr));b.w.copy(sp);b.in=b.in&&false;G.prev=G.last;G.last=p.i;
- if(G.mode==='train'&&p.i===ME)G.tr.shots++;return true}
-function aim(m){const d=V(-Math.sin(m.yaw)*Math.cos(m.pitch),Math.sin(m.pitch),-Math.cos(m.yaw)*Math.cos(m.pitch));d.y=Math.max(.03,d.y+.1);return d}
-function spinOf(m,pw){const r=V(Math.cos(m.yaw),0,-Math.sin(m.yaw));return r.multiplyScalar(pw*.5).add(V(0,cl(yawRate*2.5,-22,22)*pw/14,0))}
-function tryKick(pw){const m=P[ME];pw=cl(pw,6,24);if(k.ShiftLeft)pw*=1.06;const d=aim(m),sp=spinOf(m,pw);m.kt=.3;
- if(isG){net.conn&&net.conn.open&&net.conn.send({t:'k',d:[d.x,d.y,d.z],pw,s:[sp.x,sp.y,sp.z]})}else doKick(m,d,pw,sp)}
-function pass(){const m=P[ME],o=P[ME?0:1];if(!o.on||G.mode==='train')return;const d=V(o.pos.x-b.p.x,0,o.pos.z-b.p.z),L=d.length();d.normalize();d.y=.05+L*.006;
- const pw=cl(L*1.1+4,6,17)*(1+rnd(-.04,.04)*(1-S.sk.pass/100)*3);m.kt=.3;if(isG)net.conn&&net.conn.open&&net.conn.send({t:'k',d:[d.x,d.y,d.z],pw,s:[0,0,0]});else doKick(m,d,pw,V())}
-/* ---------- движение и ИИ ---------- */
-function stepMe(dt){const m=P[ME];let fx=0,fz=0;if(locked){fz=(k.KeyW?1:0)-(k.KeyS?1:0);fx=(k.KeyD?1:0)-(k.KeyA?1:0)}
- const sy=Math.sin(m.yaw),cy=Math.cos(m.yaw);let wx=-sy*fz+cy*fx,wz=-cy*fz-sy*fx;const l=Math.hypot(wx,wz);if(l>1){wx/=l;wz/=l}
- const run=locked&&k.ShiftLeft&&l>0&&!exh;if(run){st-=22*(1.3-S.sk.stamina/150)*dt;if(st<=0){st=0;exh=true}}else st=Math.min(100,st+12*dt);if(exh&&st>25)exh=false;
- const spd=run?4.8+S.sk.speed*.035:3.2,ac=Math.min(1,(8+S.sk.accel*.1)*dt);m.vel.x+=(wx*spd-m.vel.x)*ac;m.vel.z+=(wz*spd-m.vel.z)*ac;
- m.pos.x=cl(m.pos.x+m.vel.x*dt,-HW+.4,HW-.4);m.pos.z=cl(m.pos.z+m.vel.z*dt,-HL+.4,HL-.4);
- if(locked&&k.Space&&m.pos.y<=.001)m.vy=5;m.vy-=14*dt;m.pos.y=Math.max(0,m.pos.y+m.vy*dt);if(m.pos.y===0&&m.vy<0)m.vy=0;m.sp=Math.hypot(m.vel.x,m.vel.z)}
-function ai(p,dt){if(!p.on||!p.npc)return;p.cd-=dt;const goalZ=p.team?-HL:HL,own=-goalZ,mates=P.filter(q=>q.team===p.team&&q.on);
- const dist=q=>Math.hypot(q.pos.x-b.p.x,q.pos.z-b.p.z);const near=mates.reduce((a,q)=>dist(q)<dist(a)?q:a);let tx,tz,spd=p.team?4.4:5;
- const d=dist(p);if(near===p&&G.resetT<=0){let ux=-b.p.x,uz=goalZ-b.p.z;const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;
-  if(d>1){tx=b.p.x-ux*.55;tz=b.p.z-uz*.55;if(d>3)spd+=.6}else{tx=b.p.x+ux;tz=b.p.z+uz}
-  const gd=Math.hypot(b.p.x,goalZ-b.p.z);if(d<1.3&&p.cd<=0&&(gd<15||Math.random()<.01)){const kd=V(rnd(-2.6,2.6)-p.pos.x*0,0,goalZ-b.p.z);kd.x-=b.p.x*0;kd.x=rnd(-2.6,2.6)-b.p.x;kd.normalize();kd.y=.14;doKick(p,kd,rnd(12,17),V(0,rnd(-5,5),0));p.cd=1.3}}
- else{tx=cl(b.p.x*.5,-7,7);tz=cl(b.p.z*.45+own*.38,-14,14)}
- let dx=tx-p.pos.x,dz=tz-p.pos.z;const dl=Math.hypot(dx,dz);const wx=dl>.25?dx/dl*spd:0,wz=dl>.25?dz/dl*spd:0;const a=Math.min(1,7*dt);
- p.vel.x+=(wx-p.vel.x)*a;p.vel.z+=(wz-p.vel.z)*a;p.pos.x=cl(p.pos.x+p.vel.x*dt,-HW+.4,HW-.4);p.pos.z=cl(p.pos.z+p.vel.z*dt,-HL+.4,HL-.4);p.sp=Math.hypot(p.vel.x,p.vel.z);
- const fx=b.p.x-p.pos.x,fz=b.p.z-p.pos.z;p.yaw=Math.atan2(-fx,-fz)}
-function contacts(host){if(host&&G.resetT<=0)for(const p of P){if(!p.on)continue;const dx=b.p.x-p.pos.x,dz=b.p.z-p.pos.z,d=Math.hypot(dx,dz);
-  if(d<.6&&b.p.y<1.1+p.pos.y){const nx=dx/(d||1),nz=dz/(d||1);b.p.x=p.pos.x+nx*.6;b.p.z=p.pos.z+nz*.6;const rv=(b.v.x-p.vel.x)*nx+(b.v.z-p.vel.z)*nz;
-   if(rv<0){const c=p.i===ME||p.i===1&&!p.npc?1.08+(100-(S.sk.control+S.sk.dribble)/2)/700:1.15;b.v.x-=nx*rv*c;b.v.z-=nz*rv*c}if(p.sp>1){G.prev=G.last;G.last=p.i}}}
- for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=P[i],c=P[j];if(!a.on||!c.on)continue;if(isG&&a.i!==ME&&c.i!==ME)continue;const dx=c.pos.x-a.pos.x,dz=c.pos.z-a.pos.z,d=Math.hypot(dx,dz);
-  if(d<.7&&d>.001){const o=(.7-d)/2,nx=dx/d*o,nz=dz/d*o;if(!isG||a.i===ME){a.pos.x-=nx;a.pos.z-=nz}if(!isG||c.i===ME){c.pos.x+=nx;c.pos.z+=nz}}}}
-/* ---------- сеть (PeerJS) ---------- */
-const net={peer:null,conn:null,code:'',tries:0};
-const mk=()=>Math.random().toString(36).slice(2,6).toUpperCase();
-function hostRoom(){if(net.peer)net.peer.destroy();net.code=mk();setSt('Создаю комнату…');net.peer=new Peer('sfpc-'+net.code);
- net.peer.on('open',()=>{setSt(`Код комнаты: <b style="font-size:26px;color:#ffd23f">${net.code}</b><br><small>Отправь код другу и запусти матч или свободную игру — друг подключится в любой момент.</small>`)});
- net.peer.on('connection',c=>{if(net.conn)try{net.conn.close()}catch(e){}net.conn=c;c.on('open',()=>{P[1].npc=false;say('Друг подключился!')});c.on('data',onData);c.on('close',()=>{if(net.conn===c){net.conn=null;P[1].npc=true;say('Друг отключился')}})});
- net.peer.on('error',e=>setSt('Ошибка сети: '+e.type))}
-function joinRoom(code){code=code.trim().toUpperCase();if(!code)return setSt('Введи код комнаты');net.code=code;if(net.peer)net.peer.destroy();setSt('Подключаюсь…');net.peer=new Peer();
- net.peer.on('open',()=>connect());net.peer.on('error',e=>{setSt('Ошибка: '+e.type+' (проверь код)')})}
-function connect(){const c=net.peer.connect('sfpc-'+net.code,{reliable:true});net.conn=c;let ok=false;
- c.on('open',()=>{ok=true;net.tries=0;isG=true;ME=1;P[0].npc=P[1].npc=false;P[2].npc=P[3].npc=false;G.mode='net';P.forEach(p=>p.on=true);resetPos();go('net')});c.on('data',onData);
- c.on('close',()=>{if(!isG)return;say('Связь потеряна… переподключаюсь',3);if(net.tries++<15)setTimeout(connect,2000);else{say('Не удалось переподключиться',5)}});
- setTimeout(()=>{if(!ok&&!isG)setSt('Комната не найдена')},6000)}
-function onData(d){
- if(d.t==='s'&&!isG){const p=P[1];p.pos.set(d.x,d.y,d.z);p.vel.set(d.vx,0,d.vz);p.yaw=d.yw;p.sp=d.sp}
- else if(d.t==='k'&&!isG){const p=P[1];doKick(p,V(d.d[0],d.d[1],d.d[2]),Math.min(d.pw,24),V(d.s[0],d.s[1],d.s[2]))}
- else if(d.t==='w'&&isG){b.p.fromArray(d.b);b.v.fromArray(d.b,3);b.w.fromArray(d.b,6);b.in=d.in;G.score=d.sc;G.time=d.tm;G.resetT=d.rt;
-  if(d.m!==G.mode){G.mode=d.m;if(d.m==='over')endMatch();else G.ended=false}d.p.forEach((q,i)=>{if(i!==ME)P[i].tp=q});if(d.ev&&d.ev.id>lastEv){lastEv=d.ev.id;doEv(d.ev)}}}
-let t20=0,t30=0;
-function netTick(dt){if(!net.conn||!net.conn.open)return;t20+=dt;t30+=dt;
- if(isG&&t30>.033){t30=0;const m=P[ME];net.conn.send({t:'s',x:rd(m.pos.x),y:rd(m.pos.y),z:rd(m.pos.z),vx:rd(m.vel.x),vz:rd(m.vel.z),yw:rd(m.yaw),sp:rd(m.sp)})}
- if(!isG&&t20>.05){t20=0;net.conn.send({t:'w',b:[...b.p.toArray().map(rd),...b.v.toArray().map(rd),...b.w.toArray().map(rd)],in:b.in,sc:G.score,tm:rd(G.time),rt:G.resetT,m:G.mode,ev:G.ev,p:P.map(p=>[rd(p.pos.x),rd(p.pos.y),rd(p.pos.z),rd(p.yaw),rd(p.sp)])})}}
-function remoteLerp(p,dt){if(!p.tp)return;const q=p.tp,a=Math.min(1,12*dt),ox=p.pos.x,oz=p.pos.z;p.pos.x+=(q[0]-p.pos.x)*a;p.pos.y+=(q[1]-p.pos.y)*a;p.pos.z+=(q[2]-p.pos.z)*a;
- let dy=q[3]-p.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));p.yaw+=dy*a;p.sp=Math.hypot(p.pos.x-ox,p.pos.z-oz)/Math.max(dt,.001)}
-/* ---------- главный цикл ---------- */
-let last=performance.now();
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
- if(G.mode!=='menu'){const m=P[ME];stepMe(dt);
-  if(charging){charge=Math.min(1,charge+dt/.9)}
-  if(!isG){P.forEach(p=>ai(p,dt));if(net.conn&&net.conn.open)P[1].npc=false;
-   if(G.resetT>0){G.resetT-=dt;if(G.resetT<=0){if(G.mode==='train')trainBall();else if(G.mode!=='over'){resetPos()}}}
-   if(G.mode==='match'&&G.resetT<=0){G.time-=dt;if(G.time<=0){G.mode='over';G.resetT=0;endMatch();setTimeout(()=>{if(G.mode==='over')setMode('free')},5000)}}
-   if(G.mode==='train'&&b.v.length()<.2&&!b.in){G.tr.t+=dt;if(G.tr.t>3)trainBall()}
-   for(let i=0;i<2;i++)ballStep(dt/2,true);contacts(true)}
-  else{P.forEach(p=>{if(p.i!==ME)remoteLerp(p,dt)});for(let i=0;i<2;i++)ballStep(dt/2,false);contacts(false)}
-  netTick(dt);P.forEach(p=>{if(p.i===ME||!isG||true)anim(p,dt)});
-  const bob=Math.sin(m.ph*2)*.035*Math.min(1,m.sp/6);cam.position.set(m.pos.x-Math.sin(m.yaw)*.05,m.pos.y+1.65+bob,m.pos.z-Math.cos(m.yaw)*.05);cam.rotation.set(m.pitch,m.yaw,0);
-  if(G.msgT>0){G.msgT-=dt;if(G.msgT<=0)G.msg=''}hud()}
- else{cam.position.set(Math.sin(now/6000)*22,9,Math.cos(now/6000)*30);cam.lookAt(0,1,0);ballM.position.set(0,R,0)}
- ren.render(scene,cam)}
-function hud(){const mm=G.mode;$('sc').innerHTML=mm==='train'?`ТРЕНИРОВКА · удары ${G.tr.shots} · голы ${G.tr.goals}`:`🔵 ${G.score[0]} : ${G.score[1]} 🔴`+(mm==='match'||mm==='over'?` <small>${Math.floor(Math.max(0,G.time)/60)}:${String(Math.floor(Math.max(0,G.time)%60)).padStart(2,'0')}</small>`:'');
- $('msg').textContent=G.msg;$('stb').firstChild.style.width=st+'%';$('pw').firstChild.style.width=charge*100+'%';
- $('inf').innerHTML=`${CLUBS[S.club].n}${S.num?' №'+S.num:''} · рейтинг ${rating()}${net.conn&&net.conn.open?'<br>🌐 игра по сети'+(isG?'':' · код '+net.code):''}`}
-/* ---------- ввод ---------- */
-addEventListener('keydown',e=>{k[e.code]=1;if(!locked)return;if(e.code==='KeyE')pass();if(e.code==='KeyR'&&!isG){if(G.mode==='train')trainBall();else{b.p.set(0,R,0);b.v.set(0,0,0);b.w.set(0,0,0);b.in=false;b.goal=false}}if(e.code==='Space')e.preventDefault()});
-addEventListener('keyup',e=>k[e.code]=0);
-addEventListener('mousemove',e=>{if(!locked)return;const m=P[ME],s=.0022*S.sens;m.yaw-=e.movementX*s;m.pitch=cl(m.pitch-e.movementY*s,-1.5,1.5);yawRate=yawRate*.8+(-e.movementX*s)*60*.2});
-addEventListener('wheel',e=>{if(!locked)return;e.preventDefault();tryKick(8+5*Math.min(2.2,Math.abs(e.deltaY)/100))},{passive:false});
-addEventListener('mousedown',e=>{if(locked&&e.button===0){charging=true;charge=0}});
-addEventListener('mouseup',e=>{if(locked&&e.button===0&&charging){charging=false;tryKick(7+15*charge);charge=0}});
-setInterval(()=>{yawRate*=.7},50);
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===ren.domElement;if(!locked&&inGame){$('menu').style.display='flex';$('hud').style.display='none';Object.keys(k).forEach(x=>k[x]=0);charging=false;charge=0;tab('play')}});
-addEventListener('resize',()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
-function go(mode){if(mode==='train'||mode==='match'||mode==='free'){if(isG){isG=false;ME=0;P.forEach((p,i)=>p.npc=i>0)}setMode(mode)}inGame=true;$('menu').style.display='none';$('hud').style.display='block';ren.domElement.requestPointerLock()}
-/* ---------- меню ---------- */
-const setSt=h=>{const e=$('st');if(e)e.innerHTML=h};let curTab='play';
-const TABS={play:'ИГРАТЬ',team:'КОМАНДА',ctr:'КОНТРАКТЫ',fin:'ФИНАНСЫ',stat:'СТАТИСТИКА',set:'НАСТРОЙКИ'};
-function tab(n){curTab=n;$('tabs').innerHTML=Object.entries(TABS).map(([a,t])=>`<button class="${a===n?'on':''}" onclick="tab('${a}')">${t}</button>`).join('');const p=$('pn');
- if(n==='play')p.innerHTML=`${inGame?'<button class="big" onclick="go(G.mode)">▶ ПРОДОЛЖИТЬ</button><br>':''}<b>Матчи и тренировки</b><br><button class="big" onclick="go('match')">Матч 2×2 (2 мин)</button><button onclick="go('free')">Свободная игра</button><button onclick="go('train')">Тренировка: удары</button>
- <hr><b>Игра с другом по сети</b><br><button onclick="hostRoom()">Создать комнату</button> <input id="cd" maxlength="4" placeholder="КОД"> <button onclick="joinRoom($('cd').value)">Подключиться</button><div id="st" style="margin-top:8px"></div>
- <hr><small>WASD — движение · Shift — бег · Мышь — обзор · Колёсико — удар (сильнее крутишь — сильнее бьёшь) · ЛКМ зажать/отпустить — удар с замахом · Пробел — прыжок · E — пас напарнику · R — мяч в центр · Esc — меню</small>`;
- if(n==='team')p.innerHTML=Object.entries(SKN).map(([a,t])=>`<div class="row"><span>${t}</span><b style="width:30px;text-align:right">${S.sk[a]}</b><div class="bar"><i style="width:${S.sk[a]}%"></i></div></div>`).join('')+`<div class="row"><span>Рейтинг</span><b>${rating()}</b></div><small>Навыки растут после матчей и тренировок.</small>`;
- if(n==='ctr')p.innerHTML=`<b>Текущий клуб:</b> ${CLUBS[S.club].n}${S.num?' · №'+S.num:''}<br>Зарплата за матч: $${CLUBS[S.club].sal}<hr>`+CLUBS.slice(1).map((c,i)=>`<div class="row"><span>${i+1<=S.club?'✅':'🔒'} ${c.n}</span><small>${c.w} побед · рейтинг ${30+(i+1)*5}</small></div>`).join('')+`<small>Скауты приглашают, когда хватает побед и рейтинга.</small>`;
- if(n==='fin')p.innerHTML=`<div class="row"><span>Деньги</span><b>$${S.money}</b></div><div class="row"><span>Долг семьи</span><b style="color:#ff8a7a">$${S.debt}</b></div><button onclick="pay()">Отдать $100 в долг</button><hr><b>Магазин</b>`+SHOP.map(s=>`<div class="row"><span>${s.n} <small>(+${s.v} ${SKN[s.sk]})</small></span>${S.own[s.id]?'<b>куплено</b>':`<button onclick="buy('${s.id}')">$${s.c}</button>`}</div>`).join('')+`<small>40% дохода за матч автоматически идёт на долг.</small>`;
- if(n==='stat')p.innerHTML=[['Возраст',age()],['Матчей',S.m],['Побед',S.w],['Голы',S.g],['Передачи',S.a],['Рейтинг',rating()]].map(([a,v])=>`<div class="row"><span>${a}</span><b>${v}</b></div>`).join('');
- if(n==='set')p.innerHTML=`<div class="row"><span>Чувствительность мыши</span><input type="range" min=".3" max="2.5" step=".1" value="${S.sens}" oninput="S.sens=+this.value;save()" style="width:200px;text-transform:none"></div><button onclick="if(confirm('Сбросить прогресс?')){S=def();save();tab('set')}">Сбросить карьеру</button>`}
-function pay(){if(S.money>=100&&S.debt>0){const a=Math.min(100,S.debt);S.money-=a;S.debt-=a;save();tab('fin')}}
-function buy(id){const s=SHOP.find(x=>x.id===id);if(S.money>=s.c){S.money-=s.c;S.own[id]=1;up(s.sk,s.v);save();tab('fin')}}
-tab('play');resetPos();requestAnimationFrame(loop);
-</script></body></html>
+(()=>{'use strict';
+const $=s=>document.querySelector(s), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const saveKey='streetFootballProCareer_v1';
+const defaults={name:'Jay Carter',age:17,club:'Street Kings',number:7,cash:240,debt:18000,experience:0,season:1,year:2025,stats:{speed:58,stamina:55,shooting:52,passing:48,control:57},matches:0,wins:0,goals:0,assists:0,boots:'Базовые бутсы',home:'Комната у мамы',history:[],settings:{quality:'Высокое',weather:'Вечер',sensitivity:1}};
+let data;try{data={...defaults,...JSON.parse(localStorage.getItem(saveKey)||'{}')};data.stats={...defaults.stats,...data.stats};data.settings={...defaults.settings,...data.settings}}catch(e){data=structuredClone(defaults)}
+function save(){localStorage.setItem(saveKey,JSON.stringify(data));updateTop()}
+function updateTop(){$('#topAge').textContent='AGE '+data.age;$('#topCash').textContent='€ '+Math.floor(data.cash).toLocaleString('ru-RU')}
+let scene,camera,renderer,clock3,fieldGroup,ball,ballVel=new THREE.Vector3(),player,bodyParts=[],npc=[],remoteActor=null;
+let yaw=0,pitch=0,keys={},locked=false,match=null,gameRunning=true,animTime=0,wet=0,quality='Высокое';
+const field={w:42,l:26};
+function mat(color,rough=.8,metal=0){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal})}
+function box(parent,x,y,z,sx,sy,sz,material){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);parent.add(m);return m}
+function sphere(parent,x,y,z,r,material,seg=16){let m=new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.max(8,seg>>1)),material);m.position.set(x,y,z);parent.add(m);return m}
+function init3D(){
+ if(!window.THREE){$('#panel').innerHTML='<h2>Не удалось загрузить Three.js</h2><p>Проверьте подключение к интернету и перезагрузите страницу.</p>';return}
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x17212b);scene.fog=new THREE.Fog(0x17212b,35,100);
+ camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,180);camera.position.set(0,1.68,5);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('#game').appendChild(renderer.domElement);
+ clock3=new THREE.Clock();
+ scene.add(new THREE.HemisphereLight(0xc5e5ff,0x243020,1.45));
+ const sun=new THREE.DirectionalLight(0xffe4b2,2.2);sun.position.set(-12,25,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+ buildEnvironment();buildBall();buildFirstPerson();setWeather(data.settings.weather);animate();
+ window.addEventListener('resize',resize);
+}
+function buildEnvironment(){
+ fieldGroup=new THREE.Group();scene.add(fieldGroup);
+ const ground=box(fieldGroup,0,-.25,0,200,.5,200,mat(0x182322));ground.receiveShadow=true;
+ const pitchMat=mat(data.settings.weather==='Rain'?0x315240:0x3d7746,.93);
+ const pitch=box(fieldGroup,0,-.015,0,field.w,.12,field.l,pitchMat);pitch.receiveShadow=true;
+ const lineMat=new THREE.MeshBasicMaterial({color:0xdce8d0});
+ function line(x,z,sx,sz){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,.012,sz),lineMat);o.position.set(x,.05,z);fieldGroup.add(o)}
+ line(0,-field.l/2,field.w,.055);line(0,field.l/2,field.w,.055);line(-field.w/2,0,.055,field.l);line(field.w/2,0,.055,field.l);line(0,0,field.w,.045);
+ let circle=new THREE.Mesh(new THREE.TorusGeometry(3.2,.025,6,48),lineMat);circle.rotation.x=Math.PI/2;circle.position.y=.052;fieldGroup.add(circle);
+ for(const z of [-field.l/2,field.l/2]){
+  const gz=z<0?-1:1;
+  // Goal frame
+  const gm=mat(0xf2f5f7,.35,.3), net=mat(0xd9e1e2,.9);
+  box(fieldGroup,0,1.15,z,7.4,.13,.13,gm);
+  box(fieldGroup,-3.63,.56,z, .13,1.2,.13,gm);box(fieldGroup,3.63,.56,z,.13,1.2,.13,gm);
+  box(fieldGroup,0,.06,z+gz*1.2,7.25,.06,2.4,net);
+  for(let x=-3.4;x<=3.4;x+=.6)box(fieldGroup,x,.64,z+gz*1.19,.018,1.1,.018,net);
+  for(let y=.25;y<1.3;y+=.25)box(fieldGroup,0,y,z+gz*1.19,7,.018,.018,net);
+ }
+ // fence, lamps, urban walls and simple stands
+ const fence=mat(0x54636b,.7,.35);
+ for(let side of [-1,1]){
+  const x=side*23.2;box(fieldGroup,x,1.3,0,.16,2.6,field.l+8,fence);
+  for(let y=.5;y<2.7;y+=.22)box(fieldGroup,x,y,0,.035,.018,field.l+8,mat(0x849096));
+  for(let z=-15;z<=15;z+=3)box(fieldGroup,x,3.2,z,.25,.3,.25,mat(0xffd374));
+  // advertising panels
+  for(let z=-8;z<=8;z+=8){let sign=box(fieldGroup,side*22.7,1.2,z, .12,1.3,5,mat(z===0?0x94c93d:0x273d56));}
+ }
+ // distant buildings
+ for(let i=0;i<11;i++){
+  let x=(i-5)*12;let h=10+Math.random()*17;
+  let b=box(fieldGroup,x,h/2,-31-Math.random()*12,8,h,6,mat([0x27333b,0x303942,0x252f38][i%3]));
+  for(let y=2;y<h-1;y+=2)for(let xx=-2.8;xx<=2.8;xx+=1.4)box(fieldGroup,x+xx,y,-27.9-Math.random()*0.01,.45,.8,.06,mat(Math.random()>.35?0xffc879:0x25303a));
+ }
+ // crowd rows, simplified low-cost blocks
+ for(let side of [-1,1])for(let row=0;row<3;row++)for(let i=0;i<22;i++){
+  let z=-12+i*1.13;let x=side*(26+row*1.15),y=.55+row*.44;
+  let c=[0x4d8de0,0xd4515e,0xf0bd47,0xe8e9e5,0x72bd86][(i*7+row*3)%5];
+  let person=box(fieldGroup,x,y,z,.38,.7,.32,mat(c));person.rotation.y=(Math.random()-.5)*.25;
+ }
+ // street details: benches and floodlights
+ for(let z of [-16,16])for(let x of [-16,16]){
+  box(fieldGroup,x,.6,z,.4,1.2,.4,mat(0x4a5358));box(fieldGroup,x,1.35,z,.8,.13,.8,mat(0xe4dcae));
+ }
+}
+function makePlayer(team=0,number=1){
+ const g=new THREE.Group();scene.add(g);
+ const shirt=mat(team===0?0x315dce:0xc53c49,.6), shorts=mat(team===0?0x18263c:0x24242a), skin=mat([0xb97951,0xe0b18a,0x8e583d,0xd29a70][number%4]), sock=mat(team===0?0xe6edf6:0xf0e8e6), boot=mat(0x15191c,.45);
+ const torso=box(g,0,1.22,0,.56,.72,.32,shirt);torso.castShadow=true;
+ box(g,0,.77,0,.48,.28,.31,shorts);
+ sphere(g,0,1.82,0,.23,skin,18);
+ // hair and face detail
+ sphere(g,0,1.97,-.015,.235,mat(number%2?0x231a16:0x3b2519),16);
+ sphere(g,-.075,1.84,-.2,.025,mat(0x151515),8);sphere(g,.075,1.84,-.2,.025,mat(0x151515),8);
+ box(g,0,1.73,-.211,.08,.025,.025,mat(0x7f3e35));
+ let limbs=[];
+ for(let s of [-1,1]){
+  let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.48,4,8),shirt);arm.position.set(s*.38,1.22,0);arm.rotation.z=s*-.13;g.add(arm);limbs.push(arm);
+  let hand=sphere(g,s*.41,.91,0,.09,skin,10);
+  let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,4,8),shorts);leg.position.set(s*.15,.43,0);g.add(leg);limbs.push(leg);
+  box(g,s*.15,.12,-.07,.2,.13,.36,boot);
+ }
+ g.userData={limbs,team,baseY:0};return g;
+}
+function buildBall(){
+ ball=new THREE.Group();scene.add(ball);
+ const b=sphere(ball,0,0,0,.23,mat(0xf4f3ea,.36),24);b.castShadow=true;
+ const black=mat(0x22262a,.45);
+ // classic pentagon-like patches
+ for(let i=0;i<5;i++){let a=i*Math.PI*2/5;let p=sphere(ball,Math.cos(a)*.17,Math.sin(a)*.13,.14,.055,black,8);p.scale.set(1,1,.25)}
+ ball.position.set(0,.24,0);
+}
+function buildFirstPerson(){
+ let g=new THREE.Group();camera.add(g);scene.add(camera);
+ const skin=mat(0xb77d59),shirt=mat(0x315dce),shorts=mat(0x1b2940),boot=mat(0x101518);
+ for(let s of [-1,1]){
+  let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.54,4,8),shirt);arm.position.set(s*.42,-.37,-.62);arm.rotation.z=s*-.24;g.add(arm);
+  let hand=sphere(g,s*.46,-.67,-.62,.095,skin,12);
+  let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.63,4,8),shorts);leg.position.set(s*.2,-.91,-.2);leg.rotation.x=-.12;g.add(leg);
+  let shoe=box(g,s*.2,-1.25,-.39,.24,.13,.42,boot);
+  bodyParts.push(arm,hand,leg,shoe);
+ }
+ g.visible=false; // Enable visible first-person body during play
+}
+function setWeather(w){
+ data.settings.weather=w;
+ const configs={День:{bg:0x87aab0,light:1.35},Вечер:{bg:0x17212b,light:1},Ночь:{bg:0x090e1b,light:.58},Rain:{bg:0x283846,light:.72}};
+ let c=configs[w]||configs.Вечер;scene.background.setHex(c.bg);scene.fog.color.setHex(c.bg);
+ scene.children.forEach(o=>{if(o.isHemisphereLight)o.intensity=1.15*c.light;if(o.isDirectionalLight)o.intensity=2.1*c.light});
+}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='Низкое'?1:1.7))}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
+function setPanel(html){$('#panel').innerHTML=html}
+const navItems=[['career','Карьера'],['profile','Профиль'],['squad','Команда'],['training','Тренировки'],['contracts','Контракты'],['life','Жизнь'],['stats','Статистика'],['online','Онлайн'],['settings','Настройки']];
+let currentTab='career';
+function showMenu(tab='career'){
+ currentTab=tab;$('#overlay').style.display='flex';$('#closeBtn').style.display='none';$('#hud').style.display='none';$('#hint').style.display='none';
+ const nav=navItems.map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'active':''}">${v}</button>`).join('');
+ setPanel(`<div class="hero"><div class="eyebrow">ТВОЯ ИГРА. ТВОИ ПРАВИЛА.</div><h1>STREET<br><span>FOOTBALL</span></h1><div class="sub">От районной площадки до больших стадионов. Забивай, расти, подписывай контракты и помоги семье расплатиться с долгами.</div></div><div class="nav">${nav}</div><div class="content" id="tabContent"></div><div class="footer"><span>Сохранение автоматически · ${data.club} · Сезон ${data.season}</span><span>WASD · мышь · Shift · Space · ЛКМ</span></div>`);
+ renderTab(tab);
+}
+function renderTab(tab){
+ currentTab=tab;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ const c=$('#tabContent');
+ const total=data.stats.speed+data.stats.stamina+data.stats.shooting+data.stats.passing+data.stats.control;
+ const statBar=(label,val)=>`<div class="stat"><span>${label}</span><span class="bar"><i style="width:${val}%"></i></span><b>${val}</b></div>`;
+ if(tab==='career')c.innerHTML=`<div class="grid"><div class="card"><span class="tag">ТЕКУЩАЯ КОМАНДА</span><h3 style="margin-top:12px">${data.club}</h3><p>Номер ${data.number} · Общий рейтинг ${Math.round(total/5)} · Сезон ${data.season}</p><div class="actions"><button class="primary" data-action="match">Начать матч</button><button data-action="mode">Формат: ${match?.format||'3 на 3'}</button></div></div><div class="card"><span class="tag">СЛЕДУЮЩАЯ ЦЕЛЬ</span><h3 style="margin-top:12px">Заслужи контракт</h3><p>Покажи себя на районном турнире. Скауты обращают внимание на победы, голы и твою форму.</p><div class="big green">${data.experience}<small style="font-size:13px"> XP</small></div></div><div class="card"><span class="tag">СЕМЕЙНЫЙ ДОЛГ</span><h3 style="margin-top:12px">€ ${data.debt.toLocaleString('ru-RU')}</h3><p>Зарплата и премии помогут постепенно закрыть долг семьи.</p><div class="actions"><button data-action="paydebt">Внести €100</button></div></div></div><div class="actions" style="margin-top:17px"><button class="primary" data-action="match">Выйти на площадку</button><span class="small">Матч длится 3 игровых минуты. Голы, передачи и победы влияют на карьеру.</span></div>`;
+ else if(tab==='profile')c.innerHTML=`<div class="grid two"><div class="card"><div class="row"><div><span class="tag">ИГРОК</span><h3 style="font-size:24px;margin-top:12px">${esc(data.name)}</h3><p>${data.age} лет · ${data.club} · № ${data.number}</p></div><div class="big green">${Math.round(total/5)}<small style="font-size:12px"> OVR</small></div></div><div class="formrow"><input id="nameInput" maxlength="24" value="${esc(data.name)}" aria-label="Имя футболиста"><input id="numberInput" type="number" min="1" max="99" value="${data.number}" style="max-width:100px"></div><div class="actions"><button data-action="saveprofile" class="primary">Сохранить профиль</button></div></div><div class="card"><span class="tag">ХАРАКТЕРИСТИКИ</span>${statBar('Скорость',data.stats.speed)}${statBar('Выносливость',data.stats.stamina)}${statBar('Удар',data.stats.shooting)}${statBar('Пас',data.stats.passing)}${statBar('Контроль',data.stats.control)}</div></div>`;
+ else if(tab==='squad')c.innerHTML=`<div class="grid two"><div class="card"><span class="tag">ТВОЙ СОСТАВ · ${data.club}</span><h3 style="margin-top:12px">Уличная команда</h3>${['Ты · '+data.name,'Milo · плеймейкер','Rico · защитник','Sam · универсал','Niko · вратарь'].map((x,i)=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${i===0?'★':'#'+(i+3)} &nbsp;${x}</span><span class="muted">${i===0?'OVR '+Math.round(total/5):['','67','61','59','64'][i]}</span></div>`).join('')}</div><div class="card"><span class="tag">ВЫБОР КОМАНДЫ</span><h3 style="margin-top:12px">Клубная карьера</h3><p>Переходи в новую команду после предложения контракта. Состав и форма обновятся к следующему матчу.</p><div class="actions">${['Street Kings','Northside FC','Metro United'].map(x=>`<button data-club="${x}" ${x===data.club?'disabled':''}>${x}</button>`).join('')}</div><p style="margin-top:12px">Формат следующей игры: ${match?.format||'3 на 3'}</p><button data-action="mode">Переключить 2v2 / 3v3</button></div></div>`;
+ else if(tab==='training')c.innerHTML=`<div class="grid">${[['speed','Спринт','Ускорение и рывок',120],['stamina','Выносливость','Дольше держи высокий темп',110],['shooting','Удар','Сила и точность завершения',140],['passing','Пас','Точность передач партнёрам',100],['control','Контроль','Дриблинг и первое касание',125]].map(([k,n,d,cost])=>`<div class="card"><span class="tag">ТРЕНИРОВКА</span><h3 style="margin-top:12px">${n}</h3><p>${d}</p>${statBar(n,data.stats[k])}<div class="row"><span class="small">Стоимость: €${cost}</span><button data-train="${k}" data-cost="${cost}">Тренировать</button></div></div>`).join('')}</div>`;
+ else if(tab==='contracts')c.innerHTML=`<div class="grid">${[['Northside FC','€ 520 / матч','Премия за победу €220','Контракт на 1 сезон'],['Metro United','€ 760 / матч','Премия за гол €100','Контракт на 2 сезона'],['Harbor Athletic','€ 1 050 / матч','Премия за победу €400','Контракт на 2 сезона']].map((a,i)=>`<div class="card"><span class="tag">${i===0?'СКАУТ НА ТРИБУНЕ':'ПРЕДЛОЖЕНИЕ'}</span><h3 style="margin-top:12px">${a[0]}</h3><p>${a[1]}<br>${a[2]}<br>${a[3]}</p><div class="actions"><button class="primary" data-contract="${a[0]}" data-salary="${[520,760,1050][i]}">Подписать контракт</button></div></div>`).join('')}</div>`;
+ else if(tab==='life')c.innerHTML=`<div class="grid two"><div class="card"><span class="tag">ФИНАНСЫ</span><h3 style="margin-top:12px">€ ${Math.floor(data.cash).toLocaleString('ru-RU')}</h3><p>Семейный долг: <b>€ ${data.debt.toLocaleString('ru-RU')}</b></p><p>После каждого матча часть дохода автоматически идёт на погашение долга.</p><div class="actions"><button data-action="paydebt">Погасить €100</button><button data-action="payall">Погасить максимум</button></div><hr style="border-color:var(--line);margin:17px 0"><span class="tag">ПОКУПКИ</span><div class="actions"><button data-buy="proboots" data-cost="450">Профи-бутсы · €450</button><button data-buy="streetwear" data-cost="280">Уличный комплект · €280</button><button data-buy="apartment" data-cost="3200">Своя квартира · €3 200</button></div></div><div class="card"><span class="tag">ПУТЬ ВПЕРЁД</span><h3 style="margin-top:12px">${data.home}</h3><p>Сейчас тебе ${data.age}. Игровой год проходит после нескольких матчей. Условия жизни можно улучшать за заработанные деньги.</p><div class="big green">€ ${data.debt.toLocaleString('ru-RU')}<small style="font-size:12px;color:#fff"> осталось</small></div><p style="margin-top:12px">Текущая экипировка: ${data.boots}</p></div></div>`;
+ else if(tab==='stats')c.innerHTML=`<div class="grid">${[['Матчи',data.matches],['Победы',data.wins],['Голы',data.goals],['Ассисты',data.assists],['Опыт',data.experience],['Сезон',data.season]].map(x=>`<div class="card"><span class="tag">КАРЬЕРА</span><div class="big" style="margin-top:10px">${x[1]}</div><p>${x[0]}</p></div>`).join('')}</div><div class="card" style="margin-top:12px"><span class="tag">ПОСЛЕДНИЕ МАТЧИ</span><div style="margin-top:10px">${data.history.length?data.history.slice(-5).reverse().map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${x.club} · ${x.score}</span><span class="${x.result==='Победа'?'green':''}">${x.result} · €${x.earned}</span></div>`).join(''):'<p style="margin-top:10px">Матчей пока нет. Начни карьеру на районной площадке.</p>'}</div></div>`;
+ else if(tab==='online')c.innerHTML=`<div class="grid two"><div class="card"><span class="tag">PEER-TO-PEER · P2P</span><h3 style="margin-top:12px">Играй с другом онлайн</h3><p>Соединение устанавливается напрямую через PeerJS. Для подключения обоим игрокам нужен интернет; доступность зависит от сети и NAT.</p><div class="actions"><button class="primary" data-action="host">Создать комнату</button></div><div id="roomStatus" class="small" style="margin-top:10px">${online.status||'Комната ещё не создана.'}</div><div class="formrow"><input id="roomCode" placeholder="Вставь код комнаты"><button data-action="join">Подключиться</button></div><div class="small" style="margin-top:12px">В комнате хост симулирует матч и рассылает состояние мяча и игроков. Если PeerJS/CDN или signaling-сервер недоступны, соединение не состоится.</div></div><div class="card"><span class="tag">СЕТЕВОЙ РЕЖИМ</span><h3 style="margin-top:12px">${online.conn?'Соединено':'Не подключено'}</h3><p>${online.conn?'Игрок подключён. Запусти матч, чтобы играть вместе.':'Создай комнату и отправь её код другу или введи его код.'}</p><div class="actions"><button data-action="match">Начать матч</button><button class="danger" data-action="disconnect">Отключиться</button></div></div></div>`;
+ else if(tab==='settings')c.innerHTML=`<div class="grid two"><div class="card"><span class="tag">ГРАФИКА И ИГРА</span><h3 style="margin-top:12px">Настройки</h3><div class="row" style="margin:14px 0"><label>Качество графики</label><select id="qualitySelect"><option ${data.settings.quality==='Высокое'?'selected':''}>Высокое</option><option ${data.settings.quality==='Низкое'?'selected':''}>Низкое</option></select></div><div class="row" style="margin:14px 0"><label>Время суток</label><select id="weatherSelect"><option ${data.settings.weather==='День'?'selected':''}>День</option><option ${data.settings.weather==='Вечер'?'selected':''}>Вечер</option><option ${data.settings.weather==='Ночь'?'selected':''}>Ночь</option><option value="Rain" ${data.settings.weather==='Rain'?'selected':''}>Дождь</option></select></div><div class="row"><label>Чувствительность мыши</label><input id="sensInput" type="range" min=".4" max="2" step=".1" value="${data.settings.sensitivity}"></div><p class="small">Настройки сохраняются автоматически. Для управления мышью нажми на площадку.</p></div><div class="card"><span class="tag">СОХРАНЕНИЕ</span><h3 style="margin-top:12px">Прогресс карьеры</h3><p>Данные хранятся локально в браузере на этом устройстве.</p><div class="actions"><button data-action="export">Экспорт сохранения</button><button data-action="import">Импорт сохранения</button><button class="danger" data-action="reset">Начать заново</button><input id="importFile" type="file" accept="application/json" hidden></div></div></div>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let format='3 на 3',online={peer:null,conn:null,host:false,status:'',lastSend:0,remote:null,connected:false};
+function startMatch(){
+ if(match?.active)return;
+ match={active:true,time:180,home:0,away:0,format,scored:0,assists:0,kickCooldown:0,goalPause:0,earned:0};
+ $('#overlay').style.display='none';$('#hud').style.display='flex';$('#hint').style.display='block';$('#closeBtn').style.display='block';
+ $('#matchMode').textContent=online.conn?'ONLINE '+format.toUpperCase():'STREET '+format.toUpperCase();
+ $('#scoreHome').textContent='0';$('#scoreAway').textContent='0';
+ player=new THREE.Vector3(0,0,5);camera.position.set(0,1.68,5);yaw=0;pitch=0;
+ ball.position.set(0,.24,0);ballVel.set(0,0,0);
+ npc.forEach(n=>scene.remove(n.mesh));npc=[];
+ const count=format==='2 на 2'?1:2;
+ for(let t=0;t<2;t++)for(let i=0;i<count;i++){
+  let mesh=makePlayer(t,i+1);mesh.position.set((i?1:-1)*(3+i*2),0,t===0?2:-4);npc.push({mesh,team:t,pos:mesh.position,vel:new THREE.Vector3(),cool:Math.random()*2});
+ }
+ remoteActor=makePlayer(online.host?1:0,8);remoteActor.visible=!!online.conn;
+}
+function endMatch(){
+ if(!match||!match.active)return;match.active=false;
+ document.exitPointerLock?.();$('#hud').style.display='none';$('#hint').style.display='none';$('#closeBtn').style.display='none';
+ const won=match.home>match.away,draw=match.home===match.away;
+ let base=online.conn?180:220,earned=base+(won?180:draw?70:0)+match.scored*80;
+ data.cash+=earned;data.debt=Math.max(0,data.debt-Math.min(data.debt,Math.floor(earned*.45)));
+ data.experience+=40+match.scored*25+(won?35:0);data.matches++;if(won)data.wins++;data.goals+=match.scored;data.assists+=match.assists;
+ data.history.push({club:data.club,score:`${match.home}-${match.away}`,result:won?'Победа':draw?'Ничья':'Поражение',earned});
+ if(data.matches%5===0){data.age++;data.year++;data.season++;toast('Прошёл игровой год. Тебе '+data.age+' лет.')}
+ if(data.experience>=100&&data.club==='Street Kings'){data.club='Northside FC';data.cash+=350;toast('Скаут заметил тебя! Первое предложение контракта открыто.')}
+ save();
+ setPanel(`<div class="hero"><div class="eyebrow">ФИНАЛЬНЫЙ СВИСТОК</div><h1>${won?'ПОБЕДА':draw?'НИЧЬЯ':'ХОРОШАЯ<br>ИГРА'}</h1><div class="sub">Итоговый счёт: <b>${match.home} — ${match.away}</b>. Ты забил ${match.scored} ${match.scored===1?'гол':'голов'} и заработал €${earned}. ${data.debt?'€'+Math.floor(earned*.45)+' направлено на погашение семейного долга.':'Семейный долг выплачен!'}</div></div><div class="grid"><div class="card"><span class="tag">НАГРАДА</span><div class="big green">€${earned}</div><p>Доход за матч</p></div><div class="card"><span class="tag">ОПЫТ</span><div class="big">+${40+match.scored*25+(won?35:0)} XP</div><p>Прогресс карьеры</p></div><div class="card"><span class="tag">СЕМЬЯ</span><div class="big">€${data.debt}</div><p>Остаток долга</p></div></div><div class="actions"><button class="primary" data-action="back">Продолжить карьеру</button><button data-action="again">Ещё матч</button></div>`);
+ $('#overlay').style.display='flex';
+}
+function lockGame(){if(!match?.active)return;renderer.domElement.requestPointerLock?.()}
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer?.domElement;if(!locked&&match?.active){$('#overlay').style.display='flex';$('#closeBtn').style.display='block';$('#panel').innerHTML='<div class="hero"><div class="eyebrow">МАТЧ ПРИОСТАНОВЛЕН</div><h1>ПАУЗА</h1><div class="sub">Нажми «Продолжить», чтобы вернуться на поле. Нажатие Esc освобождает курсор.</div><div class="actions"><button class="primary" data-action="resume">Продолжить матч</button><button data-action="quit">Завершить матч</button></div></div>'}});
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.002*data.settings.sensitivity;pitch=clamp(pitch-e.movementY*.002*data.settings.sensitivity,-1.15,1.15)}});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='Escape'&&match?.active&&!locked)showMenu(currentTab)});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+renderer?.domElement?.addEventListener('click',lockGame);
+function kick(kind){
+ if(!match?.active)return;
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const dx=ball.position.x-camera.position.x,dz=ball.position.z-camera.position.z;
+ if(Math.hypot(dx,dz)>2.6)return;
+ const power=kind==='pass'?8:kind==='skill'?12:15+(data.stats.shooting-50)*.12;
+ let aim=forward;
+ if(kind==='pass'){let mate=npc.find(n=>n.team===0);if(mate){aim=new THREE.Vector3(mate.pos.x-ball.position.x,0,mate.pos.z-ball.position.z).normalize();match.assists++}}
+ ballVel.add(aim.clone().multiplyScalar(power));ballVel.y+=kind==='shot'?2.2:.45;
+ if(kind==='skill'){camera.rotation.z=.06;setTimeout(()=>camera.rotation.z=0,170)}
+ match.kickCooldown=.45;
+ if(online.conn&&!online.host)send({type:'kick',kind,dir:[aim.x,aim.y,aim.z]});
+}
+document.addEventListener('mousedown',e=>{if(!locked)return;if(e.button===0)kick('shot');if(e.button===2)kick('pass')});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+function movePlayer(dt){
+ const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ let dir=new THREE.Vector3();if(keys.KeyW)dir.add(f);if(keys.KeyS)dir.sub(f);if(keys.KeyD)dir.add(r);if(keys.KeyA)dir.sub(r);
+ if(dir.lengthSq()>0){dir.normalize();let sprint=keys.ShiftLeft||keys.ShiftRight;let speed=(sprint?7.1:4.5)*(data.stats.speed/58);player.addScaledVector(dir,speed*dt)}
+ player.x=clamp(player.x,-field.w/2+1,field.w/2-1);player.z=clamp(player.z,-field.l/2+1,field.l/2-1);
+ if(keys.Space&&camera.position.y<1.72)camera.position.y+=.11;
+ else camera.position.y+=(1.68-camera.position.y)*Math.min(1,dt*8);
+ if(keys.KeyQ){keys.KeyQ=false;kick('pass')}
+ if(keys.KeyE){keys.KeyE=false;let dx=ball.position.x-player.x,dz=ball.position.z-player.z;if(Math.hypot(dx,dz)<2.4){ballVel.add(new THREE.Vector3(dx,0,dz).normalize().multiplyScalar(5));toast('Отбор!')}}
+ if(keys.KeyF){keys.KeyF=false;kick('skill')}
+ camera.position.x=player.x;camera.position.z=player.z;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+}
+function updateAI(dt){
+ for(const n of npc){
+  n.cool-=dt;
+  let target;
+  const attacking=(n.team===0);
+  if(n.team===1){target=ball.position}
+  else if(Math.hypot(ball.position.x-player.x,ball.position.z-player.z)<4){target=new THREE.Vector3(player.x,0,player.z)}
+  else target=ball.position;
+  let dx=target.x-n.pos.x,dz=target.z-n.pos.z,len=Math.hypot(dx,dz)||1;
+  let speed=2.3+(n.team===0?.35:0);
+  n.pos.x+=dx/len*speed*dt;n.pos.z+=dz/len*speed*dt;
+  if(n.team===0&&Math.hypot(ball.position.x-n.pos.x,ball.position.z-n.pos.z)<1.2&&n.cool<0){
+   let goalZ=n.team===0?-field.l/2:field.l/2;let aim=new THREE.Vector3((Math.random()-.5)*.7,0,goalZ-ball.position.z).normalize();
+   ballVel.add(aim.multiplyScalar(7));ballVel.y+=.7;n.cool=1.5;
+  }
+  if(n.team===1&&Math.hypot(ball.position.x-n.pos.x,ball.position.z-n.pos.z)<1.15&&n.cool<0){
+   let goalZ=field.l/2;let aim=new THREE.Vector3(-ball.position.x*.15,0,goalZ-ball.position.z).normalize();ballVel.add(aim.multiplyScalar(8));n.cool=1.6;
+  }
+  n.pos.x=clamp(n.pos.x,-field.w/2+1,field.w/2-1);n.pos.z=clamp(n.pos.z,-field.l/2+1,field.l/2-1);
+  n.mesh.position.copy(n.pos);n.mesh.rotation.y=Math.atan2(dx,dz);
+  n.mesh.position.y=Math.abs(Math.sin(animTime*7+n.pos.x))*.035;
+ }
+}
+function updateBall(dt){
+ if(online.conn&&!online.host)return;
+ ballVel.y-=9.8*dt;
+ ball.position.addScaledVector(ballVel,dt);
+ if(ball.position.y<.23){ball.position.y=.23;if(ballVel.y<-.8)ballVel.y*=-.48;else ballVel.y=0;ballVel.x*=Math.pow(.982,dt*60);ballVel.z*=Math.pow(.982,dt*60)}
+ ball.rotation.x+=ballVel.z*dt*1.8;ball.rotation.z-=ballVel.x*dt*1.8;
+ if(Math.abs(ball.position.x)>field.w/2-.3){ball.position.x=Math.sign(ball.position.x)*(field.w/2-.3);ballVel.x*=-.6}
+ if(Math.abs(ball.position.z)>field.l/2-.2){
+  const goal=Math.abs(ball.position.x)<3.6&&ball.position.y<2.35;
+  if(goal){
+   if(ball.position.z<0){match.home++;if(Math.hypot(player.x-ball.position.x,player.z-ball.position.z)<8)match.scored++}
+   else match.away++;
+   $('#scoreHome').textContent=match.home;$('#scoreAway').textContent=match.away;toast(ball.position.z<0?'ГОЛ!':'Гол соперника');
+   ball.position.set(0,.25,0);ballVel.set(0,0,0);camera.position.set(0,1.68,5);player.set(0,0,5);match.goalPause=1;
+  }else{ball.position.z=Math.sign(ball.position.z)*(field.l/2-.25);ballVel.z*=-.65}
+ }
+ // close-control dribble when player runs close to the ball
+ let dx=ball.position.x-player.x,dz=ball.position.z-player.z,dist=Math.hypot(dx,dz);
+ if(dist<.72&&match.kickCooldown<=0){
+  let f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+  ballVel.x+=f.x*.9;ballVel.z+=f.z*.9;
+ }
+}
+function updateRemote(dt){
+ if(!online.conn||!remoteActor)return;
+ if(online.remote){let p=online.remote.pos;remoteActor.position.lerp(new THREE.Vector3(p[0],0,p[2]),Math.min(1,dt*9));remoteActor.rotation.y=online.remote.yaw||0}
+ remoteActor.visible=true;
+ if(online.host){
+  const now=performance.now();
+  if(now-online.lastSend>65){online.lastSend=now;send({type:'state',pos:[player.x,0,player.z],yaw,ball:[ball.position.x,ball.position.y,ball.position.z],vel:[ballVel.x,ballVel.y,ballVel.z],score:[match?.home||0,match?.away||0]})}
+ }
+}
+function gameUpdate(dt){
+ if(!match?.active)return;
+ match.time-=dt;if(match.time<=0){match.time=0;$('#clock').textContent='00:00';endMatch();return}
+ $('#clock').textContent=`${String(Math.floor(match.time/60)).padStart(2,'0')}:${String(Math.floor(match.time%60)).padStart(2,'0')}`;
+ if(locked){movePlayer(dt);updateAI(dt)}
+ if(match.kickCooldown>0)match.kickCooldown-=dt;
+ updateBall(dt);updateRemote(dt);
+}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock3?.getDelta()||.016,.04);animTime+=dt;gameUpdate(dt);
+ if(renderer&&scene&&camera)renderer.render(scene,camera)}
+// PeerJS P2P: the host owns the ball simulation; the joining client sends movement and receives host snapshots.
+function send(o){try{if(online.conn?.open)online.conn.send(o)}catch(e){}}
+function peerSetup(){
+ if(!window.Peer){toast('PeerJS не загрузился. Проверь интернет.');return}
+ if(online.peer)try{online.peer.destroy()}catch(e){}
+ online.status='Создаём PeerJS-комнату…';renderTab('online');
+ const id='sfp-'+Math.random().toString(36).slice(2,9);
+ online.peer=new Peer(id,{debug:0});
+ online.peer.on('open',pid=>{online.host=true;online.status='Код комнаты: '+pid+' · отправь его другу.';renderTab('online')});
+ online.peer.on('connection',conn=>{if(online.conn){conn.close();return}attachConn(conn,true)});
+ online.peer.on('error',e=>{online.status='Ошибка соединения: '+(e.type||e.message||'не удалось создать комнату');renderTab('online')});
+}
+function joinRoom(code){
+ if(!window.Peer){toast('PeerJS не загрузился.');return}
+ if(!code){toast('Введи код комнаты');return}
+ if(online.peer)try{online.peer.destroy()}catch(e){}
+ online.peer=new Peer(undefined,{debug:0});online.host=false;online.status='Подключаемся…';renderTab('online');
+ online.peer.on('open',()=>{let conn=online.peer.connect(code.trim(),{reliable:true});attachConn(conn,false)});
+ online.peer.on('error',e=>{online.status='Ошибка: '+(e.type||'сервер сигнализации недоступен');renderTab('online')});
+}
+function attachConn(conn,isHost){
+ online.conn=conn;online.host=isHost;
+ conn.on('open',()=>{online.status='P2P-соединение установлено. Можно начинать матч.';online.connected=true;toast('Друг подключён');renderTab('online')});
+ conn.on('data',m=>{
+  if(!m)return;
+  if(isHost&&m.type==='input'){online.remote={pos:m.pos,yaw:m.yaw}}
+  if(isHost&&m.type==='kick'&&match?.active){
+   const d=m.dir||[0,0,-1];ballVel.add(new THREE.Vector3(d[0],d[1],d[2]).multiplyScalar(m.kind==='pass'?8:14));
+  }
+  if(!isHost&&m.type==='state'){
+   online.remote={pos:m.pos,yaw:m.yaw};
+   if(m.ball){ball.position.set(...m.ball);ballVel.set(...m.vel)}
+   if(m.score){match&&(match.home=m.score[0],match.away=m.score[1]);$('#scoreHome').textContent=m.score[0];$('#scoreAway').textContent=m.score[1]}
+  }
+ });
+ conn.on('close',()=>{online.conn=null;online.connected=false;online.status='Соединение закрыто.';if(remoteActor)remoteActor.visible=false;toast('Друг отключился');if(currentTab==='online')renderTab('online')});
+ conn.on('error',()=>toast('Ошибка PeerJS-соединения'));
+}
+setInterval(()=>{if(online.conn?.open&&!online.host&&match?.active)send({type:'input',pos:[player.x,0,player.z],yaw})},65);
+function buy(cost,what){if(data.cash<cost){toast('Не хватает денег');return}data.cash-=cost;if(what==='proboots')data.boots='Профи-бутсы';if(what==='streetwear')data.boots='Уличный комплект';if(what==='apartment')data.home='Своя квартира';save();toast('Покупка оформлена');renderTab(currentTab)}
+document.addEventListener('click',e=>{
+ const tab=e.target.closest('[data-tab]');if(tab){renderTab(tab.dataset.tab);return}
+ const a=e.target.closest('[data-action]');if(a){
+  const act=a.dataset.action;
+  if(act==='match'){startMatch();return}
+  if(act==='mode'){format=format==='3 на 3'?'2 на 2':'3 на 3';renderTab(currentTab);return}
+  if(act==='paydebt'){let x=Math.min(100,data.cash,data.debt);data.cash-=x;data.debt-=x;save();toast('Внесено €'+x);renderTab(currentTab);return}
+  if(act==='payall'){let x=Math.min(data.cash,data.debt);data.cash-=x;data.debt-=x;save();toast('Внесено €'+x);renderTab(currentTab);return}
+  if(act==='saveprofile'){data.name=$('#nameInput').value.trim()||data.name;data.number=clamp(+$('#numberInput').value||7,1,99);save();toast('Профиль сохранён');renderTab('profile');return}
+  if(act==='host'){peerSetup();return}
+  if(act==='join'){joinRoom($('#roomCode').value);return}
+  if(act==='disconnect'){try{online.conn?.close();online.peer?.destroy()}catch(e){}online.conn=null;online.peer=null;online.host=false;online.connected=false;online.status='Подключение отключено.';renderTab('online');return}
+  if(act==='resume'){if(match?.active){$('#overlay').style.display='none';lockGame()}return}
+  if(act==='quit'){endMatch();return}
+  if(act==='again'){startMatch();return}
+  if(act==='back'){showMenu('career');return}
+  if(act==='export'){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='street-football-career.json';a.click();URL.revokeObjectURL(url);return}
+  if(act==='import'){$('#importFile').click();return}
+  if(act==='reset'){if(confirm('Удалить сохранение и начать карьеру заново?')){localStorage.removeItem(saveKey);location.reload()}return}
+ }
+ const train=e.target.closest('[data-train]');if(train){let key=train.dataset.train,cost=+train.dataset.cost;if(data.cash<cost){toast('Не хватает денег');return}if(data.stats[key]>=99){toast('Характеристика уже максимальна');return}data.cash-=cost;data.stats[key]=Math.min(99,data.stats[key]+3);save();toast('Тренировка завершена: +3');renderTab('training');return}
+ const contract=e.target.closest('[data-contract]');if(contract){data.club=contract.dataset.contract;data.cash+=+contract.dataset.salary;data.experience+=20;save();toast('Контракт подписан!');renderTab('contracts');return}
+ const buyBtn=e.target.closest('[data-buy]');if(buyBtn){buy(+buyBtn.dataset.cost,buyBtn.dataset.buy);return}
+ const club=e.target.closest('[data-club]');if(club){if(data.club===club.dataset.club)return;if(confirm('Перейти в '+club.dataset.club+'?')){data.club=club.dataset.club;save();toast('Добро пожаловать в '+data.club);renderTab('squad')}return}
+});
+$('#closeBtn').addEventListener('click',()=>{if(match?.active){$('#overlay').style.display='none';lockGame()}});
+document.addEventListener('change',e=>{
+ if(e.target.id==='qualitySelect'){data.settings.quality=e.target.value;quality=e.target.value;resize();save();toast('Качество обновлено')}
+ if(e.target.id==='weatherSelect'){data.settings.weather=e.target.value;setWeather(e.target.value);save();toast('Погода обновлена')}
+ if(e.target.id==='importFile'&&e.target.files[0]){let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);data={...defaults,...d,stats:{...defaults.stats,...d.stats},settings:{...defaults.settings,...d.settings}};save();showMenu('career');toast('Сохранение импортировано')}catch(e){toast('Файл сохранения повреждён')}};r.readAsText(e.target.files[0])}
+});
+document.addEventListener('input',e=>{if(e.target.id==='sensInput'){data.settings.sensitivity=+e.target.value;save()}});
+function boot(){init3D();updateTop();showMenu('career')}
+boot();
+})();
+</script>
+</body>
+</html>
