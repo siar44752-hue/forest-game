@@ -492,6 +492,8 @@ function contacts(host){if(host&&G.resetT<=0&&G.own<0&&!b.in)for(const p of P){i
 /* ---------- сеть v2: PeerJS 1.5.4 + быстрый DataChannel mv (host-authoritative) ---------- */
 const ICE=()=>{const a=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];try{const t=JSON.parse(localStorage.sfTurn||'null');if(Array.isArray(t))a.push(...t)}catch(e){}return a};
 const rnd4=()=>Math.random().toString(36).slice(2,10);
+// Четырёхсимвольный код комнаты: только латинские буквы и цифры.
+const mk=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
 const net={peer:null,conn:null,fast:null,code:'',tries:0,host:false,want:false,ready:false,joining:false,busy:0,sid:0,fseq:0,fq:0,aid:0,lastAid:0,lastAct:0,hadFriend:false,state:'idle',rT:0,rcT:0,openT:0,
  tok:(()=>{try{return sessionStorage.sfTok||(sessionStorage.sfTok=rnd4())}catch(e){return rnd4()}})(),
  rtt:-1,rttA:-1,rttMin:1e9,rttMax:0,jit:0,lastRx:0,lastP:0,lastPong:0,delay:100,pair:'?',pairInfo:'',pRtt:-1,outBr:0};
@@ -516,9 +518,27 @@ function dead(c,why){if(net.conn!==c)return;nerr(why);closeC(c);onClosed(c)}
 function onClosed(c){if(net.conn!==c)return;nlog('соединение закрыто');closeC(c);net.conn=null;net.ready=false;net.joining=false;net.state='lost';P.forEach(p=>p.buf=null);
  if(net.host){P[1].npc=true;if(net.hadFriend)say('Друг отключился');roomSt()}else{if(net.busy)setSt('Комната занята: там уже играет другой игрок');else cSched()}}
 /* --- хост --- */
-function hostRoom(n){n=n||0;teardown();net.host=true;net.code=mk();setSt('Создаю комнату…');const pr=net.peer=new Peer('sfpc-'+net.code,{config:{iceServers:ICE()},debug:0});
- pr.on('open',()=>{if(net.peer===pr){net.state='wait';roomSt()}});pr.on('connection',c=>{if(net.peer===pr)hAccept(c)});
- pr.on('error',e=>{if(net.peer!==pr)return;nerr('peer '+e.type);if(e.type==='unavailable-id'&&n<6)return setTimeout(()=>hostRoom(n+1),200);setSt('Ошибка сети: '+e.type)})}
+function hostRoom(n=0,wait=0){
+ // PeerJS подключается с CDN; не начинаем регистрацию, пока библиотека не загрузилась.
+ if(typeof Peer!=='function'){
+  if(wait>=24){setSt('PeerJS не загрузился. Проверь интернет и обнови страницу.');nerr('PeerJS library unavailable');return}
+  setSt('Загружается сетевая библиотека…');setTimeout(()=>hostRoom(n,wait+1),250);return
+ }
+ teardown();net.host=true;net.code=mk();setSt('Создаю комнату…');
+ let settled=false;const pr=net.peer=new Peer('sfpc-'+net.code,{config:{iceServers:ICE()},debug:0});
+ const regTimer=setTimeout(()=>{
+  if(net.peer!==pr||settled)return;settled=true;nerr('тайм-аут регистрации комнаты');
+  try{pr.destroy()}catch(e){}if(net.peer===pr)net.peer=null;net.host=false;
+  if(n<5){setSt('Сервер не ответил. Пробую создать новую комнату…');setTimeout(()=>hostRoom(n+1),500)}
+  else setSt('Сервер PeerJS не отвечает. Попробуй позже или проверь интернет.');
+ },12000);
+ pr.on('open',()=>{if(net.peer!==pr||settled)return;settled=true;clearTimeout(regTimer);net.state='wait';roomSt()});
+ pr.on('connection',c=>{if(net.peer===pr)hAccept(c)});
+ pr.on('error',e=>{if(net.peer!==pr||settled)return;settled=true;clearTimeout(regTimer);nerr('peer '+(e&&e.type||e&&e.message||'unknown'));
+  if(e&&e.type==='unavailable-id'&&n<5){try{pr.destroy()}catch(x){}if(net.peer===pr)net.peer=null;net.host=false;setSt('Код занят. Генерирую новый…');setTimeout(()=>hostRoom(n+1),250);return}
+  setSt('Ошибка сети: '+(e&&e.type||e&&e.message||'неизвестная ошибка'));
+ });
+}
 function hAccept(c){const tok=c.metadata&&c.metadata.tok;
  if(net.conn&&net.conn.open&&net.ftok!==tok){c.on('open',()=>{try{c.send(JSON.stringify({t:'busy'}))}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400)});nlog('отклонено второе подключение');return}
  if(net.conn)closeC(net.conn);net.conn=c;net.ftok=tok;net.ready=false;attach(c,true)}
