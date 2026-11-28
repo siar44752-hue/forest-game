@@ -38,8 +38,105 @@ small{color:#9ab}#hud{position:fixed;inset:0;pointer-events:none;display:none;z-
 .rep{margin:4px 0;padding-left:18px;font-size:16px}.kb{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center}.kb button{margin:0;min-width:90px}
 #ping{position:absolute;top:12px;right:14px;background:rgba(8,14,26,.72);border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:2px 10px;font-size:22px;font-weight:800;display:none}
 #nd{position:fixed;top:48px;left:12px;width:min(560px,94vw);max-height:88vh;overflow:auto;background:rgba(6,10,18,.95);border:1px solid #3a5070;border-radius:8px;padding:8px 10px;z-index:30;display:none}#ndt{margin:6px 0 0;white-space:pre-wrap;font:12px/1.35 Consolas,monospace;color:#cfe3ff}
+
+/* ===== MENU REDESIGN v2.1: visual polish only ===== */
+:root{--accent:#ffd23f;--red:#ff4057;--glass:rgba(8,15,28,.82);--line:rgba(255,255,255,.12)}
+body{background:#050a12}
+#vg{background:radial-gradient(ellipse at 70% 42%,rgba(27,75,118,.12),transparent 42%),linear-gradient(90deg,rgba(2,7,14,.32),transparent 70%),radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.62) 100%)}
+#menu{padding:clamp(22px,4vh,48px) clamp(20px,5vw,76px);gap:0;background:linear-gradient(90deg,rgba(3,8,16,.94) 0%,rgba(3,8,16,.82) 48%,rgba(3,8,16,.42) 100%);backdrop-filter:blur(5px);scrollbar-width:thin;scrollbar-color:#52657e transparent}
+#menu:after{content:"";position:fixed;right:5vw;bottom:5vh;width:min(34vw,460px);height:2px;background:linear-gradient(90deg,transparent,rgba(255,210,63,.7),transparent);opacity:.55;pointer-events:none}
+#menu h1{font-size:clamp(42px,5.5vw,76px);letter-spacing:2px;line-height:.92;text-shadow:0 8px 34px #000;animation:brandIn .65s cubic-bezier(.2,.8,.2,1) both}
+#menu h1 span{color:var(--accent);text-shadow:0 0 24px rgba(255,210,63,.2)}
+#menu h1+small{display:block;margin:9px 0 0 4px;font-size:12px;letter-spacing:7px;color:#a8c2df}
+#versionTag{position:fixed;z-index:20;top:20px;right:24px;padding:8px 13px;border:1px solid rgba(255,64,87,.65);border-radius:7px;background:linear-gradient(135deg,rgba(126,12,31,.94),rgba(55,7,18,.94));color:#fff;font:800 13px/1 'Barlow Condensed',Arial,sans-serif;letter-spacing:1.5px;box-shadow:0 6px 24px rgba(255,35,65,.2),inset 0 1px rgba(255,255,255,.12);animation:versionPulse 3.2s ease-in-out infinite}
+#versionTag:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff6578;margin:0 8px 1px 0;box-shadow:0 0 10px #ff4057}
+.tabs{position:sticky;top:0;z-index:8;width:min(1120px,94vw);margin:22px 0 14px;padding:8px 10px;gap:7px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(4,10,19,.78);backdrop-filter:blur(14px);box-shadow:0 8px 28px #0005}
+button{border-radius:8px;border-color:rgba(255,255,255,.13);background:rgba(255,255,255,.055);padding:10px 16px;font-size:16px;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+button:hover{background:rgba(255,210,63,.14);border-color:rgba(255,210,63,.48);transform:translateY(-2px);box-shadow:0 7px 20px #0005}
+button:active{transform:translateY(0) scale(.985)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button.on{background:var(--accent);color:#10131a;border-color:var(--accent);box-shadow:0 4px 18px rgba(255,210,63,.18)}
+button.big{background:linear-gradient(135deg,#e7b72e,#ffda55);color:#141414;border:1px solid #ffe27a;font-weight:800;box-shadow:0 8px 22px rgba(255,190,40,.12)}
+button.big:hover{background:linear-gradient(135deg,#ffcf3d,#ffe68a);box-shadow:0 10px 28px rgba(255,190,40,.22)}
+.panel{width:min(1120px,94vw);min-height:250px;padding:clamp(16px,2.4vw,28px);border:1px solid rgba(150,190,235,.2);border-radius:16px;background:linear-gradient(145deg,rgba(12,24,42,.91),rgba(5,12,23,.88));box-shadow:0 24px 80px #0009,inset 0 1px rgba(255,255,255,.055);backdrop-filter:blur(16px);line-height:1.48}
+@keyframes brandIn{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes versionPulse{0%,100%{box-shadow:0 6px 24px rgba(255,35,65,.16),inset 0 1px rgba(255,255,255,.12)}50%{box-shadow:0 6px 30px rgba(255,35,65,.34),inset 0 1px rgba(255,255,255,.12)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.homeHero{max-width:760px;padding:10px 0 20px;animation:cardIn .55s .04s both}
+.eyebrow{display:flex;align-items:center;gap:9px;color:#9eb5d0;font-size:12px;font-weight:800;letter-spacing:3px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 12px rgba(255,64,87,.8)}
+.homeTitle{margin:18px 0 10px;font-size:clamp(42px,6.1vw,76px);font-weight:800;line-height:.91;letter-spacing:1px}
+.homeTitle em{font-style:italic;color:var(--accent);text-shadow:0 0 25px rgba(255,210,63,.12)}
+.homeLead{max-width:520px;margin:0;color:#aebed0;font-size:18px;line-height:1.5}
+.homeActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:820px}
+.homeCard{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:188px;margin:0;padding:20px 22px;text-align:left;overflow:hidden;border-radius:14px;background:linear-gradient(135deg,rgba(31,48,70,.94),rgba(9,17,30,.97));border:1px solid rgba(255,255,255,.13);box-shadow:0 12px 30px #0005;animation:cardIn .55s both}
+.homeCard:nth-child(2){animation-delay:.1s}
+.homeCard:after{content:"";position:absolute;right:-35px;top:-50px;width:170px;height:170px;border:1px solid rgba(255,255,255,.09);border-radius:50%;box-shadow:0 0 0 20px rgba(255,255,255,.025),0 0 0 42px rgba(255,255,255,.018);transition:transform .35s}
+.homeCard:hover:after{transform:scale(1.13)}
+.homeCard:hover{transform:translateY(-4px);border-color:rgba(255,210,63,.55);background:linear-gradient(135deg,rgba(39,60,86,.98),rgba(9,17,30,.98))}
+.soloCard{border-left:3px solid var(--accent)}
+.onlineCard{border-left:3px solid #54a9ff}
+.homeCardIcon{font-size:28px;color:var(--accent);margin-bottom:10px}
+.onlineCard .homeCardIcon{color:#72baff}
+.homeCardTitle{font-size:23px;font-weight:800;letter-spacing:1px}
+.homeCard small{margin-top:4px;color:#a9b8ca;font-size:15px}
+.homeCardGo{display:flex;gap:12px;align-items:center;margin-top:auto;padding-top:18px;color:var(--accent);font-size:14px;letter-spacing:1.4px}
+.homeCardGo i{font-style:normal;font-size:20px;transition:transform .2s}
+.homeCard:hover .homeCardGo i{transform:translate(3px,-3px)}
+.homeFooter{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px;color:#8da0b7;font-size:13px}
+.utilityBtn{margin:0;background:rgba(255,255,255,.045);font-size:13px}
+.sectionHead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.sectionHead>div>b{display:block;margin:5px 0;font-size:30px;letter-spacing:1px}
+.sectionHead>div>small{display:block;color:#aabbd0}
+.onlineMark{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(66,210,137,.28);border-radius:30px;color:#83e5ad;font-size:12px;letter-spacing:1px}
+.onlineMark i{width:6px;height:6px;border-radius:50%;background:#4bd58b;box-shadow:0 0 9px #4bd58b}
+.netActions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.netCreate,.netJoin{padding:18px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035);display:flex;flex-direction:column;align-items:flex-start}
+.netCreate>b,.netJoin>b{font-size:19px;letter-spacing:.7px}
+.netCreate>small,.netJoin>small{margin:4px 0 14px;color:#9eafc4}
+.netIcon{font-size:26px;color:var(--accent);margin-bottom:6px}
+.netCreate button{margin:0}
+.joinLine{display:flex;gap:8px;width:100%;margin-top:auto}
+.joinLine input{width:130px;max-width:45%;border:1px solid rgba(120,165,220,.35);background:#07111f;border-radius:8px;text-align:center;letter-spacing:5px;font-weight:800}
+.joinLine button{margin:0}
+.netStatus{min-height:24px;padding:8px 11px;border-radius:8px;background:rgba(255,255,255,.04);color:#d5e5f7}
+.netHint{margin-top:12px;color:#8ea2bb;font-size:13px}
+.cards{gap:14px}
+.cc,.tr,.pc{box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .2s,border-color .2s,background .2s}
+.cc:hover,.tr:hover{transform:translateY(-2px);border-color:rgba(255,210,63,.42)}
+.cc{border-radius:12px;background:linear-gradient(145deg,rgba(31,49,72,.72),rgba(9,18,31,.8));padding:13px}
+.sub{gap:7px;margin:0 0 16px;padding:0 0 12px}
+.sub button{border-radius:7px}
+hr{border-top-color:rgba(255,255,255,.1)}
+input{border-color:rgba(120,165,220,.38);border-radius:8px}
+.tbl{border-collapse:separate;border-spacing:0 3px}
+.tbl th{color:#8ea6c1;font-size:12px;letter-spacing:1px}
+.tbl td{background:rgba(255,255,255,.035);padding:7px 6px}
+.tbl tr.me td{background:rgba(255,210,63,.14)}
+#nd{border-radius:12px;box-shadow:0 18px 60px #000b;backdrop-filter:blur(14px)}
+@media(max-width:760px){
+ #menu{padding:22px 14px 28px}
+ #versionTag{top:12px;right:12px;font-size:11px;padding:7px 9px}
+ #menu h1{font-size:42px;padding-right:110px}
+ #menu h1+small{font-size:10px;letter-spacing:5px}
+ .tabs{width:100%;margin:16px 0 12px;padding:6px;gap:4px}
+ .tabs button{padding:8px 10px;font-size:14px}
+ .panel{width:100%;padding:15px;min-height:220px}
+ .homeActions,.netActions{grid-template-columns:1fr}
+ .homeCard{min-height:160px}
+ .homeTitle{font-size:48px}
+ .homeLead{font-size:16px}
+ .sectionHead>div>b{font-size:25px}
+ .joinLine input{max-width:50%}
+ .tbl{font-size:13px}
+ .tbl td,.tbl th{padding:5px 3px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
 </style></head><body>
-<div id="vg"></div><div id="menu"><h1>STREET <span>FOOTBALL</span></h1><small>PRO CAREER</small><div class="tabs" id="tabs"></div><div class="panel" id="pn"></div></div>
+<div id="vg"></div><div id="versionTag" aria-label="Версия игры">v2.2 · CO-OP CAREER</div><div id="menu"><h1>STREET <span>FOOTBALL</span></h1><small>PRO CAREER</small><div class="tabs" id="tabs"></div><div class="panel" id="pn"></div></div>
 <div id="nd"><b style="font-size:20px;margin:0 8px">СЕТЬ</b><button onclick="copyRep()">Копировать отчёт</button><button onclick="netRe()">Переподключить</button><button onclick="setTurn()">TURN…</button><button onclick="togDiag()">Закрыть (N)</button><pre id="ndt"></pre></div>
 <div id="hud"><div id="ping"></div><div id="sc"></div><div id="inf"></div><div id="msg"></div><div id="ch">+</div><div id="own"></div><div id="tip"></div><div id="bm">◉ МЯЧ</div><div id="keys">ЛКМ — удар (зажми — сильнее)<br>ПКМ / X — пас · F — отбор<br>Q / E — финт влево / вправо<br>C — финт-разворот · Shift — бег</div><div class="b" id="stb"><i></i></div><div class="b" id="pw"><i></i></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -113,7 +210,7 @@ const def=()=>({pos:'',y0:2026,yr:2026,fame:0,sp:{},so:{},news:[],tp:3,sv:0,sg:0
 sk:{speed:35,accel:35,control:30,pass:30,power:35,aim:30,stamina:35,dribble:30,reflex:30,hands:30,throw:30}});
 
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem('sfpc')))}catch(e){S=def()}S.sk=Object.assign(def().sk,S.sk);
-const save=()=>{try{localStorage.setItem('sfpc',JSON.stringify(S))}catch(e){}};
+const save=()=>{if(isG)return;try{localStorage.setItem('sfpc',JSON.stringify(S))}catch(e){};if(typeof net!=='undefined'&&net.host&&net.ready)broadcastCareer()};
 const rating=()=>Math.round(SKL[S.pos||'FW'].reduce((a,k)=>a+S.sk[k],0)/8),age=()=>16+(S.yr-S.y0);
 const up=(k,v=1)=>S.sk[k]=Math.min(99,S.sk[k]+v);
 const KB=Object.assign({},KBD,S.kb);
@@ -284,7 +381,7 @@ function person(i){const g=new T.Group(),M=(c,r=.7,m=0)=>new T.MeshStandardMater
  const px=new T.Mesh(new T.CylinderGeometry(.22,.18,1.2,8),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));px.position.y=1.3;px.castShadow=true;px.visible=false;g.add(px);
  g.userData={hair,skin,L:l.h,R:r.h,KL:l.k,KR:r.k,AL:al.s,AR:ar.s,EL:al.e,ER:ar.e,up,vis,head,jm,shm,sox,bo,px};scene.add(g);return g}
 const P=[0,1,2,3].map(i=>({i,team:i<2?0:1,pos:V(),vel:V(),vy:0,yaw:0,pitch:0,ph:0,sp:0,kt:0,cd:0,on:true,npc:i>0,tp:null,cel:0,ls:1,role:'FW',dive:0,punch:0,cdD:0,cdJ:0,hold:0,holdT:0,thr:0,lock:0,stun:0,fint:0,cdF:0,cdT:0,dash:0,spin:0,sd:1,ds:0,dl:V(),mesh:person(i)}));
-let ME=0,isG=false;
+let ME=0,isG=false,soloCareerBackup=null;
 const START=[[-2,-4],[3,-8],[-2,4],[3,8]];
 function resetPos(){P.forEach(p=>{const t=p.team,g=p.role==='GK';p.pos.set(g?0:(t?2:-2),0,g?(t?HL-1.8:-HL+1.8):(t?3:-3));p.vel.set(0,0,0);p.vy=0;p.yaw=t?0:Math.PI;p.lock=p.stun=p.fint=p.dive=p.hold=0});G.own=-1;P[ME].pitch=0;b.p.set(0,R,0);b.v.set(0,0,0);b.w.set(0,0,0);b.in=false;b.goal=false}
 function dress(){const hk=KITS[S.club],ok=OPPK(),NM=['ТЫ','ПАРТНЁР','РИВАЛ','РИВАЛ'];P.forEach(p=>{const u=p.mesh.userData,gk=p.role==='GK',k=gk?GKK[p.team]:(p.team?ok:hk),aw=!gk&&!!p.team,num=gk?(p.i===ME&&S.num?S.num:1):p.team?[9,11][p.i-2]||9:(p.i===ME?(S.num||10):7);
@@ -317,7 +414,7 @@ function endTrain(){const gk=P[ME].role==='GK',g=G.tr.goals,ks=gk?['reflex','han
 function onGoal(sz){const team=sz>0?0:1;G.score[team]++;const l=G.last>=0?P[G.last]:null;
  const ev={id:++G.ev.id,tm:team,s:l&&l.team===team?G.last:-1,a:l&&G.prev>=0&&P[G.prev].team===team&&G.prev!==G.last?G.prev:-1};G.ev=ev;doEv(ev);
  if(G.mode==='train'){if(P[ME].role==='GK')say('Пропустил!');else G.tr.goals++;G.resetT=1.2}else G.resetT=2.5}
-function doEv(ev){say(ev.tm===0?'ГОЛ! 🔵':'ГОЛ! 🔴');celeb(ev);if(G.mode==='train')return;if(ev.s===ME){S.g++;G.mg++}if(ev.a===ME){S.a++;G.ma++}save()}
+function doEv(ev){say(ev.tm===0?'ГОЛ! 🔵':'ГОЛ! 🔴');celeb(ev);if(G.mode==='train'||isG)return;if(ev.tm===0&&ev.s>=0&&P[ev.s]&&P[ev.s].team===0){S.g++;G.mg++}if(ev.tm===0&&ev.a>=0&&P[ev.a]&&P[ev.a].team===0){S.a++;G.ma++}save()}
 function news(t){S.news.unshift(S.yr+': '+t);S.news=S.news.slice(0,12)}
 const spInc=w=>SPONS.reduce((a,x)=>a+(S.sp[x.id]>0?x.inc+(w?Math.round(x.inc*.4):0):0),0);
 const perk=()=>(ALT[S.club][Math.min(S.cb,ALT[S.club].length-1)]||{}).pk||'';
@@ -349,9 +446,9 @@ function declineOffers(){S.of=[];S.fame+=2;news('Ты отказался от п
 const RE=[{c:'w',t:()=>{S.fame+=3;return 'Журналистка Вера Ким берёт у тебя интервью: известность +3'}},{c:'w',t:()=>{const x=150*(1+S.club);earn(x);return 'Агент Марк нашёл рекламу: +$'+x}},
 {c:'l',t:()=>{S.inj=2;return '🤕 Травма: 2 матча скорость −12%'}},{c:'l',t:()=>{S.fame=Math.max(0,S.fame-3);return 'Скандал в прессе: известность −3'}},
 {c:'a',t:()=>{const kk=SKL[S.pos||'FW'];up(kk[Math.floor(Math.random()*kk.length)]);return 'Палыч звонит с советом: +1 к навыку'}},{c:'a',t:()=>{S.money+=80;return 'Болельщики скинулись на подарок: +$80'}},{c:'a',t:()=>{up('stamina',1);return 'Сестра Лиза прислала рисунок: настроение! +1 выносливость'}}];
-function endMatch(){if(G.ended)return;G.ended=true;snd.whistle(1.2);
- const gk=S.pos==='GK',win=G.score[0]>G.score[1],dr=G.score[0]===G.score[1],conc=G.score[1],e=isG?null:S.cur,pk=perk(),rep=[];
- S.m++;S.sv+=G.sv;S.sg+=gk?G.sv:G.mg;if(win)S.w++;
+function endMatch(){if(G.ended)return;G.ended=true;snd.whistle(1.2);if(isG){say('Матч завершён. Ждём обновления общей карьеры.',4);return}
+ const gk=S.pos==='GK',win=G.score[0]>G.score[1],dr=G.score[0]===G.score[1],conc=G.score[1],e=S.cur,pk=perk(),rep=[];
+ S.m++;S.sv+=G.sv;S.sg+=G.sv+G.mg;if(win)S.w++;
  let adv=win,pen='';if(e&&e.k==='C'&&dr){adv=Math.random()<cl(.5+(rating()-OPP.lv)/200,.25,.75);pen=adv?' · пенальти: победа':' · пенальти: поражение'}
  const rt=cl(6+G.mg*.8+G.ma*.4+G.sv*.3-(gk?conc*.35:0)+(win?.6:dr?.2:-.2),3,10),inc=CLUBS[S.club].sal+(win?40+(pk==='win'?60:0):dr?20:10)+G.mg*25+G.ma*10+G.sv*15+spInc(win)+(S.own.agent?30:0),pay=earn(inc);
  S.money=Math.max(0,S.money-15);S.fame+=1+(win?2:0)+G.mg+Math.floor(G.sv/2)+(rt>=8?2:0)+(pk==='fame'?1:0)+(S.own.agent?1:0);S.tp=Math.min(8,S.tp+1);if(S.inj>0)S.inj--;
@@ -507,6 +604,10 @@ function tx(o,f){const c=net.conn;if(!c||!c.open)return false;let s;try{s=JSON.s
  D.bo+=s.length;D.mo++;D.sz[o.t]=s.length;if(s.length>(D.mx[o.t]||0))D.mx[o.t]=s.length;return true}
 const sendF=o=>{o.sn=net.sid;o.q=++net.fseq;return tx(o,1)};
 const sendR=o=>{o.sn=net.sid;return tx(o,0)};
+function applyCareer(data){if(!data||typeof data!=='object')return;S=Object.assign(def(),data);S.sk=Object.assign(def().sk,S.sk||{});applyClub();assignRoles();dress();if(curTab==='play'||curTab==='ctr'||curTab==='liga'||curTab==='shop'||curTab==='me')tab(curTab)}
+function broadcastCareer(){if(net.host&&net.ready)sendR({t:'career',career:S})}
+function coopAction(name,...args){if(isG){if(UP())sendR({t:'careerAction',a:name,args});else say('Нет связи с создателем комнаты.',3);return}const f={acceptOffer,declineOffers,signSp,pay,buy,wear,learnFt,pickNum,clearSummary:()=>{S.sum=null;save();tab('play')}}[name];if(f)f(...args)}
+function handleCareerAction(o){if(!net.host||!Array.isArray(o.args))return;const a=o.args;switch(o.a){case'acceptOffer':if(Number.isInteger(a[0])&&Number.isInteger(a[1])&&S.of.some(x=>x[0]===a[0]&&x[1]===a[1]))acceptOffer(a[0],a[1]);break;case'declineOffers':declineOffers();break;case'clearSummary':S.sum=null;save();tab('play');break;case'signSp':{const x=SPONS.find(x=>x.id===a[0]);if(x&&S.fame>=x.f&&!S.sp[x.id])signSp(x.id);break;}case'pay':pay();break;case'buy':if(SHOP.some(x=>x.id===a[0]))buy(a[0]);break;case'wear':if(WG.some(x=>x.k===a[0]&&x.l.some(y=>y.id===a[1])))wear(a[0],a[1]);break;case'learnFt':if(FTD[a[0]])learnFt(a[0]);break;case'pickNum':if(Number.isInteger(a[0])&&a[0]>=1&&a[0]<=99&&!takenN().has(a[0]))pickNum(a[0]);break}}
 function act(o){if(!net.ready)return false;o.ai=++net.aid;return sendR(o)}
 function openFast(c){try{const ch=c.peerConnection.createDataChannel('mv',{ordered:false,maxRetransmits:0,negotiated:true,id:9});ch.onmessage=e=>{if(net.conn===c&&typeof e.data==='string')onRaw(e.data,1)};ch.onerror=()=>nerr('fast DC error');ch.onclose=()=>{if(net.fast===ch){net.fast=null;nlog('fast DC закрыт')}};net.fast=ch}catch(e){nerr('fast DC: '+(e&&e.message))}}
 function closeFast(){const f=net.fast;net.fast=null;if(f){f.onmessage=f.onclose=f.onerror=null;try{f.close()}catch(e){}}}
@@ -532,7 +633,7 @@ function hostRoom(n=0,wait=0){
   if(n<5){setSt('Сервер не ответил. Пробую создать новую комнату…');setTimeout(()=>hostRoom(n+1),500)}
   else setSt('Сервер PeerJS не отвечает. Попробуй позже или проверь интернет.');
  },12000);
- pr.on('open',()=>{if(net.peer!==pr||settled)return;settled=true;clearTimeout(regTimer);net.state='wait';roomSt()});
+ pr.on('open',()=>{if(net.peer!==pr||settled)return;settled=true;clearTimeout(regTimer);net.state='wait';if(!S.pos)S.pos='FW';S.pick=false;S.num=S.num||10;save();assignRoles();P[1].npc=false;roomSt();say('ОЖИДАНИЕ ВТОРОГО ИГРОКА · КОД '+net.code,999);go('free')});
  pr.on('connection',c=>{if(net.peer===pr)hAccept(c)});
  pr.on('error',e=>{if(net.peer!==pr||settled)return;settled=true;clearTimeout(regTimer);nerr('peer '+(e&&e.type||e&&e.message||'unknown'));
   if(e&&e.type==='unavailable-id'&&n<5){try{pr.destroy()}catch(x){}if(net.peer===pr)net.peer=null;net.host=false;setSt('Код занят. Генерирую новый…');setTimeout(()=>hostRoom(n+1),250);return}
@@ -542,9 +643,10 @@ function hostRoom(n=0,wait=0){
 function hAccept(c){const tok=c.metadata&&c.metadata.tok;
  if(net.conn&&net.conn.open&&net.ftok!==tok){c.on('open',()=>{try{c.send(JSON.stringify({t:'busy'}))}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400)});nlog('отклонено второе подключение');return}
  if(net.conn)closeC(net.conn);net.conn=c;net.ftok=tok;net.ready=false;attach(c,true)}
-function hHello(o){if(!net.conn||!net.host)return;net.lastAid=o.a0|0;net.sid++;net.fseq=net.fq=0;net.ready=true;sendR({t:'hi'});const re=net.hadFriend;net.hadFriend=true;net.state='up';P[1].npc=false;P.forEach(p=>p.buf=null);
- say(re?'Друг вернулся!':'Друг подключился!');if(curTab==='net')tab('play');nlog('друг в игре, сессия '+net.sid);pushW2(true);roomSt()}
-function roomSt(){if(!net.host)return;setSt(`Код комнаты: <b style="font-size:26px;color:#ffd23f">${net.code}</b> <button onclick="copyTxt(net.code);say('Код скопирован',1.5)">Копировать код</button><br><small>${UP()?'Друг в игре.':'Ждём друга… отправь код и запусти матч — друг подключится в любой момент.'} · N — диагностика сети</small>`)}
+function hHello(o){if(!net.conn||!net.host)return;net.lastAid=o.a0|0;net.sid++;net.fseq=net.fq=0;net.ready=true;const re=net.hadFriend;net.hadFriend=true;net.state='up';P[1].npc=false;P.forEach(p=>p.buf=null);
+ if(!S.pos)S.pos='FW';S.pick=false;S.num=S.num||10;if(!S.cal||!S.cal.length)genSeason();assignRoles();dress();sendR({t:'hi',career:S});
+ say(re?'Друг вернулся!':'Друг подключился!');if(curTab==='net'||curTab==='home')tab('play');nlog('друг в игре, сессия '+net.sid);roomSt();if(!S.of.length){if(!re||G.mode!=='match')startMatch()}else say('Сначала выбери предложение клуба в разделе КЛУБЫ.',5);pushW2(true)}
+function roomSt(){if(!net.host)return;setSt(`Код комнаты: <b style="font-size:26px;color:#ffd23f">${net.code}</b> <button onclick="copyTxt(net.code);say('Код скопирован',1.5)">Копировать код</button><br><small>${UP()?'Друг в игре. Вы в одной команде.':'Комната открыта. Код виден на поле; как только друг подключится, матч начнётся автоматически.'} · N — диагностика сети</small>`)}
 /* --- клиент --- */
 function joinRoom(code){code=(code||'').trim().toUpperCase();if(!code)return setSt('Введи код комнаты');teardown();net.host=false;net.code=code;net.want=true;net.tries=0;setSt('Подключаюсь…');cJoin()}
 function cJoin(){if(net.host||net.joining||!net.want||(net.conn&&net.conn.open))return;net.joining=true;net.state=isG?'reconnect':'connect';const pr=net.peer;if(!pr||pr.destroyed||pr.disconnected||!pr.open)newPeer();else cConn()}
@@ -557,7 +659,7 @@ function cConn(){const pr=net.peer;if(!pr||net.host||!net.want)return;if(net.con
 function cSched(){if(net.host||net.rT||net.busy||!net.want)return;const mx=isG?20:3;if(net.tries>=mx){net.state='failed';if(isG)say('Не удалось переподключиться — N → «Переподключить»',5);else setSt('Не удалось подключиться (нет ответа). Проверь код и интернет.');return}
  const dl=Math.min(5000,800+net.tries*700);net.tries++;D.rc++;net.state='retry';if(isG)say('Связь потеряна… переподключаюсь',2);nlog('переподключение #'+net.tries+' через '+dl+'мс');net.rT=setTimeout(()=>{net.rT=0;cJoin()},dl)}
 function cHi(o){net.sid=o.sn|0;net.fseq=net.fq=0;net.ready=true;net.tries=0;net.joining=false;net.state='up';P.forEach(p=>p.buf=null);D.gapT=0;
- if(!isG){isG=true;ME=1;P[0].npc=P[1].npc=false;P[2].npc=P[3].npc=false;G.mode='net';P.forEach(p=>p.on=true);resetPos();go('net')}else say('Связь восстановлена',2);nlog('в игре, сессия '+net.sid)}
+ if(!isG){try{soloCareerBackup=JSON.parse(localStorage.getItem('sfpc')||'null')}catch(e){soloCareerBackup=null}}if(o.career)applyCareer(o.career);if(!isG){isG=true;ME=1;P[0].npc=P[1].npc=false;P[2].npc=P[3].npc=false;assignRoles();G.mode='net';P.forEach(p=>p.on=true);resetPos();go('net')}else say('Связь восстановлена',2);nlog('в игре, сессия '+net.sid)}
 function teardown(){net.want=false;clearTimeout(net.rT);net.rT=0;const c=net.conn;net.conn=null;if(c)closeC(c);closeFast();net.ready=false;net.joining=false;if(net.peer){try{net.peer.destroy()}catch(e){}}net.peer=null;net.state='idle';net.rtt=net.rttA=-1;net.rttMin=1e9;net.rttMax=0;net.hadFriend=false;net.busy=0;net.host=false;P.forEach(p=>p.buf=null)}
 function netRe(){net.tries=0;net.busy=0;if(net.conn)dead(net.conn,'ручной сброс');else if(!net.host){clearTimeout(net.rT);net.rT=0;net.want=true;cJoin()}}
 /* --- приём --- */
@@ -565,7 +667,7 @@ function onRaw(d,f){const now=performance.now();let o;try{o=JSON.parse(d)}catch(
  net.lastRx=now;D.bi+=d.length;D.mi++;D.lastT=o.t;const t=o.t;
  if(t==='p'){tx({t:'o',n:o.n},f);return}if(t==='o'){rttS(now-o.n);return}
  if(t==='hello'){hHello(o);return}if(t==='hi'){if(!net.host)cHi(o);return}if(t==='busy'){if(!net.host){net.busy=1;nerr('комната занята')}return}
- if(!net.ready||o.sn!==net.sid){D.stale++;return}
+ if(!net.ready||o.sn!==net.sid){D.stale++;return}if(t==='career'){if(!net.host)applyCareer(o.career);return}if(t==='careerAction'){if(net.host)handleCareerAction(o);return}
  if(f){if(!(o.q>net.fq)){D.stale++;return}if(net.fq&&o.q>net.fq+1)D.lost+=o.q-net.fq-1;net.fq=o.q}
  switch(t){case's':hS(o,now);break;case'b':cB(o,now);break;case'w2':cW(o);break;case'rs':if(!net.host)cRs();break;case'k':case'g':case'tk':case'f':hAct(o,now);break}}
 function rttS(r){if(!(r>=0&&r<10000))return;net.rtt=r;net.rttA=net.rttA<0?r:net.rttA+(r-net.rttA)*.2;net.jit+=(Math.abs(r-net.rttA)-net.jit)*.2;if(r<net.rttMin)net.rttMin=r;if(r>net.rttMax)net.rttMax=r;net.lastPong=performance.now()}
@@ -581,8 +683,8 @@ function cB(o,now){if(net.host)return;const a=o.b;if(!Array.isArray(a)||a.length
  if(err>3){b.p.set(a[0],a[1],a[2])}else if(!held){b.p.x+=(tx_-b.p.x)*.5;b.p.z+=(tz-b.p.z)*.5;b.p.y+=(a[1]-b.p.y)*.5}
  b.v.set(a[3],a[4],a[5]);b.w.set(a[6],a[7],a[8]);b.in=!!o.i;G.own=o.o;
  o.p.forEach((q,i)=>{const p=P[i];if(!p||!Array.isArray(q))return;if(i!==ME)pushSnap(p,q[0],q[1],q[2],q[3],now);else p.stun=q[5]||0;p.hold=q[6]||0})}
-function cW(d){if(net.host)return;G.score=d.sc;G.time=d.tm;G.resetT=d.rt;if(d.op&&OPP.full!==d.op[3]){OPP={a:d.op[0],b:d.op[1],n:d.op[2],full:d.op[3],lv:d.op[4],s:d.op[5]};dress()}
- if(d.m!==G.mode){G.mode=d.m;if(d.m==='over')endMatch();else{G.ended=false;if(d.m==='match')G.mg=G.ma=0}}if(d.r&&P[0].role!==d.r){P[0].role=d.r;P[1].role=d.r==='GK'?'FW':'GK';dress()}
+function cW(d){if(net.host)return;if(d.career)applyCareer(d.career);G.score=d.sc;G.time=d.tm;G.resetT=d.rt;if(d.op&&OPP.full!==d.op[3]){OPP={a:d.op[0],b:d.op[1],n:d.op[2],full:d.op[3],lv:d.op[4],s:d.op[5]};dress()}
+ if(d.m!==G.mode){G.mode=d.m;if(d.m==='over'){endMatch();if(isG){if(document.pointerLockElement)document.exitPointerLock();setTimeout(()=>{if(isG){$('menu').style.display='flex';$('hud').style.display='none';tab('play')}},900)}}else{G.ended=false;if(d.m==='match'){G.mg=G.ma=0;if(!inGame||$('menu').style.display!=='none')go('match',1)}else if(d.m==='free'&&isG){if(!inGame||$('menu').style.display!=='none')go('free',1)}}}if(d.r&&P[0].role!==d.r){P[0].role=d.r;P[1].role=d.r==='GK'?'FW':'GK';dress()}
  if(d.ev&&d.ev.id>lastEv){lastEv=d.ev.id;doEv(d.ev)}}
 function cRs(){resetPos();P.forEach(p=>p.buf=null)}
 const rsSend=()=>{if(UP())sendR({t:'rs'})};
@@ -593,7 +695,7 @@ function hAct(o,now){if(!net.host)return;if(!(o.ai>net.lastAid)){D.dup++;return}
 let tS=0,tB=0,tSs=0,tBs=0,lastS='',lastB='',w2sig='',w2sec=-1,w2t=0;
 function pushW2(force){const sig=[G.score,G.mode,G.ev&&G.ev.id,P[0].role,OPP.full,G.resetT>0?1:0].join(),sec=Math.floor(G.time);
  if(!force&&sig===w2sig&&sec===w2sec&&performance.now()-w2t<1000)return;w2sig=sig;w2sec=sec;w2t=performance.now();
- sendR({t:'w2',sc:G.score,tm:rd(G.time),rt:rd(G.resetT),m:G.mode,ev:G.ev,r:P[0].role,op:[OPP.a,OPP.b,OPP.n,OPP.full,OPP.lv,OPP.s]})}
+ sendR({t:'w2',sc:G.score,tm:rd(G.time),rt:rd(G.resetT),m:G.mode,ev:G.ev,r:P[0].role,op:[OPP.a,OPP.b,OPP.n,OPP.full,OPP.lv,OPP.s],career:force?S:undefined})}
 function netTick(dt){if(!UP())return;tS+=dt;tB+=dt;
  if(!net.host){if(tS>=.033){const m=P[ME],a=[rd(m.pos.x),rd(m.pos.y),rd(m.pos.z),rd(m.vel.x),rd(m.vel.z),rd(m.yaw),rd(m.sp)],k=a.join();tSs+=tS;tS=0;if(k!==lastS||tSs>.25){lastS=k;tSs=0;sendF({t:'s',a})}}}
  else{if(tB>=.05){tBs+=tB;tB=0;const bb=[...b.p.toArray().map(rd),...b.v.toArray().map(rd),...b.w.toArray().map(rd)],pp=P.map(p=>[rd(p.pos.x),rd(p.pos.y),rd(p.pos.z),rd(p.yaw),rd(p.sp),rd(p.stun),p.hold|0]),k=JSON.stringify([bb,b.in,G.own,pp]);
@@ -633,7 +735,7 @@ function togDiag(){ND.open=!ND.open;$('nd').style.display=ND.open?'block':'none'
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&!e.repeat&&!rebind&&!/INPUT|TEXTAREA/.test(e.target.tagName))togDiag()});
 /* ---------- главный цикл ---------- */
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);fpsT(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;const paused=inGame&&!locked&&!isG&&!(net.conn&&net.conn.open);
+function loop(now){requestAnimationFrame(loop);fpsT(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;const paused=inGame&&!locked&&!isG&&!(net.conn&&net.conn.open)&&!(net.host&&net.peer);
  if(G.mode!=='menu'&&paused){}else if(G.mode!=='menu'){const m=P[ME];stepMe(dt);timers(dt);
   if(charging){charge=Math.min(1,charge+dt/.9)}
   if(!isG){P.forEach(p=>ai(p,dt));if(UP()){P[1].npc=false;interp(P[1],dt,now)}
@@ -650,7 +752,7 @@ function loop(now){requestAnimationFrame(loop);fpsT(now-last);const dt=Math.min(
  fx(dt,now);ren.render(scene,cam)}
 function hud(){const mm=G.mode;$('sc').innerHTML=mm==='train'?`ТРЕНИРОВКА · мяч ${Math.min(G.tr.n,8)}/8 · ${P[ME].role==='GK'?'сейвы':'голы'} ${G.tr.goals}`:`<b class="t0">${G.score[0]}</b> : <b class="t1">${G.score[1]}</b>`+(mm==='match'||mm==='over'?` <small>${Math.floor(Math.max(0,G.time)/60)}:${String(Math.floor(Math.max(0,G.time)%60)).padStart(2,'0')}</small>`:'');
  $('msg').textContent=G.msg;{const kh=P[ME].role==='GK'?kG():kF();if(kh!==khCur){khCur=kh;$('keys').innerHTML=kh}}$('own').textContent=G.own===ME?'● МЯЧ У ТЕБЯ':'';{const bp=b.p.clone().project(cam),e=$('bm');let x=bp.x,y=bp.y;if(bp.z>=1){x=-x;y=-y}e.style.display=(bp.z<1&&Math.abs(x)<.9&&y>-.55&&y<.9)?'none':'block';e.style.left=(50+cl(x,-.9,.9)*50)+'%';e.style.top=(50-cl(y,-.85,.85)*50)+'%'}$('stb').firstChild.style.width=st+'%';$('pw').firstChild.style.width=charge*100+'%';
- $('inf').innerHTML=`${CLUBS[S.club].n}${S.num?' №'+S.num:''} · рейтинг ${rating()}${G.mode==='match'&&S.cur&&!isG?'<br>'+stage(S.cur)+' · vs '+OPP.full:''}${net.conn&&net.conn.open?'<br>🌐 игра по сети'+(isG?'':' · код '+net.code):''}`}
+ $('inf').innerHTML=`${CLUBS[S.club].n}${S.num?' №'+S.num:''} · рейтинг ${rating()}${G.mode==='match'&&S.cur?'<br>'+stage(S.cur)+' · vs '+OPP.full:''}${net.conn&&net.conn.open?'<br>🌐 ОБЩАЯ КАРЬЕРА'+(isG?'':' · код '+net.code):net.host&&net.peer?'<br>КОМНАТА '+net.code+' · ОЖИДАНИЕ ИГРОКА':''}`}
 /* ---------- ввод ---------- */
 let rebind=null;
 function onAct(a,dn){if(dn){switch(a){case'kick':charging=true;charge=0;break;case'pass':case'pass2':pass();break;case'tackle':tackle();break;case'fL':feint('L');break;case'fR':feint('R');break;case'fT':feint('T');break;
@@ -683,8 +785,8 @@ const emb=(i,z)=>embK(KITS[i],z);
 const face=i=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,96);g.addColorStop(0,'#2a3a55');g.addColorStop(1,'#0c1422');x.fillStyle=g;x.fillRect(0,0,96,96);x.fillStyle=KITS[S.club].a;x.beginPath();x.ellipse(48,100,40,26,0,0,7);x.fill();const h=n=>'#'+n.toString(16).padStart(6,'0'),sk=i===0&&S.cl.sk>=0?SK[S.cl.sk]:SK[i],hr=i===0&&S.cl.hr>=0?HAIR[S.cl.hr]:HR[i];x.fillStyle=h(sk);x.fillRect(42,56,12,16);x.beginPath();x.ellipse(48,42,17,21,0,0,7);x.fill();x.fillStyle=h(hr);x.beginPath();x.ellipse(48,28,18,13,0,Math.PI,0);x.fill();x.fillStyle='#111';x.fillRect(40,42,4,3);x.fillRect(53,42,4,3);x.fillRect(44,53,9,2);return c.toDataURL()};
 const takenN=()=>{const a=new Set();for(let i=0;i<9;i++)a.add(((S.club+3)*(i*11+7))%99+1);return a};
 function pickNum(n){S.num=n;S.pick=false;save();dress();tab('num')}
-function leave(){teardown();isG=false;ME=0;P.forEach((p,i)=>{p.npc=i>0;p.on=true});inGame=false;G.mode='menu';charging=false;tab('home')}
-function startMatch(){if(S.pick){tab('num');return}if(S.of.length){tab('ctr');return}let e=nextEv();if(!e){genSeason();e=nextEv()}S.cur=e;OPP=oppOf(e);go('match')}
+function leave(){const wasGuest=isG;teardown();isG=false;if(wasGuest&&soloCareerBackup){S=Object.assign(def(),soloCareerBackup);S.sk=Object.assign(def().sk,S.sk||{});save();applyClub();dress()}soloCareerBackup=null;ME=0;P.forEach((p,i)=>{p.npc=i>0;p.on=true});inGame=false;G.mode='menu';charging=false;tab('home')}
+function startMatch(){if(isG){say('Матч и календарь запускает создатель комнаты.',3);return}if(S.pick){tab('num');return}if(S.of.length){tab('ctr');return}let e=nextEv();if(!e){genSeason();e=nextEv()}S.cur=e;OPP=oppOf(e);go('match');if(UP())pushW2(true)}
 ren.domElement.addEventListener('click',()=>{if(inGame&&!locked&&$('menu').style.display==='none')ren.domElement.requestPointerLock()});
 function pay(){if(S.money>=100&&S.debt>0){const a=Math.min(100,S.debt);S.money-=a;S.debt-=a;S.pd=(S.pd||0)+a;save();tab('fin')}}
 function buy(id){const s=SHOP.find(x=>x.id===id);if(S.money>=s.c){S.money-=s.c;S.own[id]=1;up(s.sk,s.v);save();dress();tab('fin')}}
@@ -694,13 +796,13 @@ function askKey(a){rebind=a;tab('set','keys')}function resetKey(a){KB[a]=KBD[a];
 function resetKeys(){Object.assign(KB,KBD);S.kb={};save();tab('set','keys')}
 function R_play(){const nv=!!(net.conn&&net.conn.open),t=S.club,gk=(isG?P[ME].role:S.pos)==='GK',rn=gk?'Вратарь':'Нападающий';
  if(!S.pos&&!isG)return `<b style="font-size:24px">Глава 1. Двор</b><br>${STORY0}<hr><b>Кем ты хочешь стать?</b><br><button class="big hb" onclick="setPos('FW')">⚽ НАПАДАЮЩИЙ<small>Дриблинг, финты, отбор, удары по воротам — сильные и высокие.</small></button><button class="big hb" onclick="setPos('GK')">🧤 ВРАТАРЬ<small>Броски влево/вправо, прыжок, ловля, кулак, выброс рукой и вынос ногой.</small></button>`;
- if(isG)return `<b>Игра по сети</b><br>Комната ${net.code}. Твоя роль: ${rn}. Матч запускает хост (его календарь), а ты зарабатываешь опыт и деньги.<hr><button class="big" onclick="go('net',1)">▶ ПРОДОЛЖИТЬ</button><hr><small>${gk?kG().replace(/<br>/g,' · '):kF().replace(/<br>/g,' · ')}</small>`;
+ if(isG)return `<div class="hd"><img src="${emb(t,56)}"><div><b style="font-size:22px">${CLUBS[t].n}</b><small>ОБЩАЯ КАРЬЕРА · сезон ${S.yr}</small></div><div class="rt">${rating()}<small>РЕЙТИНГ</small></div></div><div class="row"><span>Твоя роль</span><b>${rn}</b></div><div class="row"><span>Общий баланс</span><b style="color:#6be08a">$${S.money}</b></div><div class="row"><span>Долг семьи</span><b style="color:#ff8a7a">$${S.debt}</b></div><div class="stk">Вы с создателем комнаты играете за одну команду. Все матчи, результаты, деньги, долг и переходы по клубам общие. Вы оба можете выбирать клубы, подписывать спонсоров и распоряжаться общими деньгами.</div><button class="big" onclick="if(G.mode==='match'||G.mode==='free')go(G.mode,1);else say('Ожидаем следующий матч от создателя комнаты.',3)">▶ ВЕРНУТЬСЯ В ИГРУ</button><div class="row"><button onclick="tab('liga')">ТУРНИР</button><button onclick="tab('ctr')">КЛУБЫ</button><button onclick="tab('shop','fin')">ДЕНЬГИ</button></div><hr><small>${gk?kG().replace(/<br>/g,' · '):kF().replace(/<br>/g,' · ')}</small>`;
  const e=nextEv(),o=e?oppOf(e):null;
  let h=`<div class="hd"><img src="${emb(t,56)}"><div><b style="font-size:22px">${CLUBS[t].n}${S.num?' · №'+S.num:''}</b><small>${CH[t]} · ${rn} · ${age()} лет · ${S.yr}</small></div><div class="rt">${rating()}<small>РЕЙТИНГ</small></div></div>`;
  h+=`<div class="row" style="margin-top:8px"><span>Долг семьи</span><b style="color:#ff8a7a">$${S.debt}</b></div><div class="bar" style="margin:0 0 6px"><i style="width:${cl(100-S.debt/250,0,100)}%"></i></div><small>Деньги $${S.money} · известность ${S.fame} · тренировки ${S.tp}${S.inj>0?' · 🤕 травма':''}${S.ult?' · ⚠ ультиматум':''}</small>`;
  if(S.of.length)h+=`<div class="ban"><span>📨 Клубы прислали предложения!</span><button onclick="tab('ctr')">Открыть</button></div>`;
  if(S.pick)h+=`<div class="ban"><span>Выбери номер перед матчем</span><button onclick="tab('num')">НОМЕР</button></div>`;
- if(S.sum)h+=`<div class="nm"><b>🏁 ИТОГ СЕЗОНА ${S.sum.y}</b><br>${S.sum.pl}-е место в «${TIERS[S.sum.t].lg}» · кубок: ${S.sum.cup} · приз $${S.sum.pz}<br><button onclick="S.sum=null;save();tab('play')">Понятно</button></div>`;
+ if(S.sum)h+=`<div class="nm"><b>🏁 ИТОГ СЕЗОНА ${S.sum.y}</b><br>${S.sum.pl}-е место в «${TIERS[S.sum.t].lg}» · кубок: ${S.sum.cup} · приз $${S.sum.pz}<br><button onclick="coopAction('clearSummary')">Понятно</button></div>`;
  if(e)h+=`<div class="nm"><small>${stage(e)}</small><div class="vs"><img src="${emb(t,56)}"><b>ТЫ</b><span>VS</span><b>${o.full}</b><img src="${embK(o,56)}"></div><div class="row"><small>Сила соперника ${o.lv}</small><div class="bar"><i style="width:${cl(o.lv,0,100)}%"></i></div></div><div class="stk">${stakes(e)}</div><button class="big" onclick="startMatch()">⚽ ИГРАТЬ МАТЧ (2 мин)</button></div>`;
  h+=`<button onclick="go('free')">Свободная игра</button>${nv?'':`<button ${S.tp>0?'':'disabled'} onclick="startTrain()">Тренировка (осталось ${S.tp})</button>`}${inGame?' <button class="big" onclick="go(G.mode,1)">▶ ВЕРНУТЬСЯ В МАТЧ</button>':''}<br><small>${nv?'🌐 Друг подключён. Ты — '+rn.toLowerCase()+', друг — '+(gk?'нападающий':'вратарь')+'.':net.peer?'Ждём друга… код комнаты '+net.code:'Одиночная игра: напарник — ИИ.'}</small>`;
  if(S.rep&&S.rep.length)h+=`<hr><b>Последний матч</b><ul class="rep">${S.rep.map(x=>'<li>'+x+'</li>').join('')}</ul>`;
@@ -709,25 +811,25 @@ function R_liga(){const t=S.club,tb=tbSorted(),cu=S.cup;
  let h=`<b style="font-size:22px">${TIERS[t].lg}</b> <small>сезон ${S.yr-1}/${String(S.yr).slice(2)} · 🟢 путь вверх (1–3) · 🔴 зона вылета (7)</small><table class="tbl"><tr><th>#</th><th>Клуб</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>РМ</th><th>О</th></tr>`+tb.map((x,i)=>`<tr class="${x.i===0?'me':''} ${i<3?'z1':i===6?'z2':''}"><td>${i+1}</td><td>${x.n}</td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}:${x.ga}</td><td><b>${x.pts}</b></td></tr>`).join('')+`</table><hr>`;
  h+=`<b>🥇 ${TIERS[t].cup}</b> <small>${cu.won?'ты чемпион!':cu.alive?'в игре':'ты вылетел'}</small><div class="cards" style="margin:6px 0">`+[0,1,2].map(c=>{const ev=S.cal.find(x=>x.k==='C'&&x.c===c),on=cu.alive&&cu.rd===c;return `<div class="cc ${on?'cur':''} ${!ev.res&&!on?'lk':''}" style="width:200px"><b>${CRN[c]}</b><small>${OPPS()[S.cq[c]-1].full}</small><span>${ev.res?ev.res:on?'СЛЕДУЮЩИЙ':'—'}</span></div>`}).join('')+`</div><hr><b>Календарь сезона</b><table class="tbl">`+S.cal.map((e,i)=>`<tr class="${i===S.ci?'me':''}"><td style="text-align:left">${evTxt(e)}</td><td>${e.res||(e.k==='C'&&!cu.alive?'не играется':i===S.ci?'► дальше':'')}</td></tr>`).join('')+`</table>`;return h}
 function R_ctr(){const t=S.club;let h='';
- if(S.of.length)h+=`<div class="ban"><span>📨 ПРЕДЛОЖЕНИЯ КЛУБОВ — выбери новый клуб</span></div><div class="cards">`+S.of.map(([nt,v])=>{const c=ALT[nt][v];return `<div class="cc"><img src="${embK({a:c.a,b:c.b,n:c.s},56)}"><b>${c.n}</b><small>${TIERS[nt].lg}</small><small>Зарплата $${c.sal}/матч</small><small>${PK[c.pk]}</small><button onclick="acceptOffer(${nt},${v})">Подписать</button></div>`}).join('')+`</div><button onclick="declineOffers()">Остаться в «${CLUBS[t].n}»</button><hr>`;
+ if(S.of.length)h+=`<div class="ban"><span>📨 ПРЕДЛОЖЕНИЯ КЛУБОВ — выбери новый клуб</span></div><div class="cards">`+S.of.map(([nt,v])=>{const c=ALT[nt][v];return `<div class="cc"><img src="${embK({a:c.a,b:c.b,n:c.s},56)}"><b>${c.n}</b><small>${TIERS[nt].lg}</small><small>Зарплата $${c.sal}/матч</small><small>${PK[c.pk]}</small><button onclick="coopAction('acceptOffer',${nt},${v})">Подписать</button></div>`}).join('')+`</div><button onclick="coopAction('declineOffers')">Остаться в «${CLUBS[t].n}»</button><hr>`;
  h+=`<b>ПУТЬ КАРЬЕРЫ</b><div class="cards">`+ALT.map((al,i)=>{const c=i===t?al[Math.min(S.cb,al.length-1)]:al[0];return `<div class="cc ${i===t?'cur':''} ${i>t?'lk':''}"><img src="${embK({a:c.a,b:c.b,n:c.s},56)}"><b>${i===t?c.n:al.map(x=>x.n).join(' / ')}</b><small>${TIERS[i].lg}</small><small>Кубок: ${TIERS[i].cup}</small><small>${i?'Нужен рейтинг '+(26+5*i)+' · $'+al[0].sal+'/матч':'Стартовый уровень'}</small><span>${i===t?'ТЫ ЗДЕСЬ':i<t?'ПРОЙДЕН':'🔒'}</span></div>`}).join('')+`</div><hr><b>КАК ЭТО РАБОТАЕТ</b><div class="stk">• Сезон = 6 матчей лиги (7 туров, 1 свободный) + до 3 матчей кубка.<br>• Кубок: победа — дальше, поражение — вылет, ничья — пенальти.<br>• <b>1–2 место</b> (или кубок + топ-4): <b>2 предложения</b> клубов уровнем выше — выбираешь сам.<br>• <b>3 место</b> или кубок: 1 предложение. <b>4 место</b>: остаёшься, спокойный сезон.<br>• <b>5–6 место</b>: ультиматум — в следующем сезоне нужно ≥ 4-го места.<br>• <b>7 место</b> или проваленный ультиматум: <b>аренда</b> на уровень ниже.<br>• Нужен рейтинг 26 + 5×уровень, иначе скауты ждут.<br>• Дуэли с Волковым (последний соперник лиги и финал кубка) меняют сюжет и дают бонусы.<br>• Долг: 40% дохода уходит автоматически; платишь мало — набегают проценты 6%.</div>`;return h}
 function R_cups(){const c=id=>S.tr.filter(x=>x.id===id);return `<div class="row"><b>Кубковый шкаф</b><span>${S.tr.length} / ${TROPHS.length}</span></div><div class="tro">`+TROPHS.map(x=>{const o=c(x.id);return `<div class="tr ${o.length?'on':'off'}"><b>${x.ic}</b>${x.n}<br><small>${o.length?o.map(z=>z.y).join(', '):'не получен'}</small></div>`}).join('')+`</div>`+(S.done?`<hr><b style="color:#ffd23f">Эпилог:</b> ${EPI()}`:'')}
 function R_me(sb){if(sb==='card'){const pc=(nm,r,sk,i)=>`<div class="pc"><img class="em" src="${emb(S.club)}"><div class="pr">${r}</div><img class="fc" src="${face(i)}"><div class="pn">${nm}</div>${Object.entries(sk).map(([a,v])=>`<div class="row"><span>${SKN[a]||a}</span><b>${v}</b><div class="bar"><i style="width:${v}%"></i></div></div>`).join('')}</div>`;return `<div class="cards">${pc('ТЫ · №'+(S.num||'—'),rating(),Object.fromEntries(SKL[S.pos||'FW'].map(a=>[a,S.sk[a]])),0)}${pc('НАПАРНИК',58,{aim:55,power:60},1)}</div><small>Навыки растут после матчей и тренировок.</small>`}
- if(sb==='fint')return `<small>Новые финты открываются с уровнем клуба или покупаются раньше. Клавиши меняются в НАСТРОЙКИ → Управление.</small>`+Object.entries(FTD).map(([id,f])=>{const ok=!f.t||S.fu[id];return `<div class="row"><span><b>${f.n}</b> <small>[${kn(KB[FKEY[id]])}] ${f.d}</small></span>${ok?'<b style="color:#6be08a">✔</b>':`<button ${S.money>=300*f.t?'':'disabled'} onclick="learnFt('${id}')">$${300*f.t}</button><small>или ур.${f.t}</small>`}</div>`}).join('');
- if(sb==='num'){const tk=takenN();return `<div class="row"><span>${S.pick?'Выбери номер для «'+CLUBS[S.club].n+'»':'Твой номер'}</span><b style="font-size:48px;color:#ffd23f">${S.num?'№'+S.num:'—'}</b></div><div class="nums">`+Array.from({length:99},(_,i)=>i+1).map(x=>`<button class="${S.num===x&&!S.pick?'on':''}" ${tk.has(x)?'disabled':''} onclick="pickNum(${x})">${x}</button>`).join('')+`</div><small>Серые номера заняты партнёрами по клубу.</small>`}
+ if(sb==='fint')return `<small>Новые финты открываются с уровнем клуба или покупаются раньше. Клавиши меняются в НАСТРОЙКИ → Управление.</small>`+Object.entries(FTD).map(([id,f])=>{const ok=!f.t||S.fu[id];return `<div class="row"><span><b>${f.n}</b> <small>[${kn(KB[FKEY[id]])}] ${f.d}</small></span>${ok?'<b style="color:#6be08a">✔</b>':`<button ${S.money>=300*f.t?'':'disabled'} onclick="coopAction('learnFt','${id}')">$${300*f.t}</button><small>или ур.${f.t}</small>`}</div>`}).join('');
+ if(sb==='num'){const tk=takenN();return `<div class="row"><span>${S.pick?'Выбери номер для «'+CLUBS[S.club].n+'»':'Твой номер'}</span><b style="font-size:48px;color:#ffd23f">${S.num?'№'+S.num:'—'}</b></div><div class="nums">`+Array.from({length:99},(_,i)=>i+1).map(x=>`<button class="${S.num===x&&!S.pick?'on':''}" ${tk.has(x)?'disabled':''} onclick="coopAction('pickNum',${x})">${x}</button>`).join('')+`</div><small>Серые номера заняты партнёрами по клубу.</small>`}
  return `<div class="cards">`+[['Возраст',age()],['Год',S.yr],['Матчей',S.m],['Побед',S.w],['Голы',S.g],['Передачи',S.a],['Сейвы',S.sv],['Известность',S.fame],['Трофеи',S.tro],['Рейтинг',rating()],['Волков',S.rv>0?'+'+S.rv:S.rv]].map(([a,v])=>`<div class="cc" style="width:130px"><small>${a}</small><b style="font-size:34px;color:#ffd23f">${v}</b></div>`).join('')+`</div><small>«Волков» — счёт дуэлей: плюс — уважение, минус — вражда.</small>`}
-function R_shop(sb){if(sb==='fin')return `<div class="row"><span>Деньги</span><b style="font-size:28px;color:#6be08a">$${S.money}</b></div><div class="row"><span>Долг семьи</span><b style="font-size:28px;color:#ff8a7a">$${S.debt}</b></div><button onclick="pay()">Отдать $100 в долг</button><hr><b>Магазин</b>`+SHOP.filter(s=>s.id!=='gloves'||S.pos==='GK').map(s=>`<div class="row"><span>${s.n} <small>(+${s.v} ${SKN[s.sk]})</small></span>${S.own[s.id]?'<b>куплено</b>':`<button ${S.money>=s.c?'':'disabled'} onclick="buy('${s.id}')">$${s.c}</button>`}</div>`).join('')+`<small>40% дохода за матч автоматически идёт на долг.</small>`;
- if(sb==='wear')return `<div class="row"><span>Деньги</span><b style="color:#6be08a">$${S.money}</b></div>`+WG.map(g=>`<hr><b>${g.t}</b><div>`+g.l.map(it=>{const own=!it.p||S.cw[it.id],cur=g.k==='bo'?(S.cl.bo||'b0')===it.id:(S.cl[g.k]===undefined?-1:S.cl[g.k])===it.val,lock=S.club<it.t;return `<button class="${cur?'on':''}" ${lock||(!own&&S.money<it.p)?'disabled':''} onclick="wear('${g.k}','${it.id}')">${it.n}${own?'':' $'+it.p}${it.sk?' (+'+it.v+' '+SKN[it.sk]+')':''}${lock?' 🔒ур.'+it.t:''}</button>`}).join('')+`</div>`).join('');
- const sl=2+Math.floor(S.club/2),ac=SPONS.filter(x=>S.sp[x.id]>0).length;return `<div class="row"><span>Известность</span><b style="font-size:28px;color:#ffd23f">${S.fame}</b></div><div class="row"><span>Доход спонсоров за матч</span><b>$${spInc()}</b></div><div class="row"><small>Слоты контрактов: ${ac}/${sl} (растут с уровнем клуба). Контракт — 3 сезона, +40% за победу.</small></div><hr>`+SPONS.map(x=>`<div class="row"><span><b>${x.n}</b> <small>+$${x.inc}/матч · известность ${x.f}<br>${x.t}</small></span>${S.sp[x.id]>0?`<b>✔ ещё ${S.sp[x.id]} сез.</b>`:S.fame>=x.f?`<button ${ac<sl?'':'disabled'} onclick="signSp('${x.id}')">Подписать</button>`:'<small>🔒</small>'}</div>`).join('')}
+function R_shop(sb){if(sb==='fin')return `<div class="row"><span>Деньги</span><b style="font-size:28px;color:#6be08a">$${S.money}</b></div><div class="row"><span>Долг семьи</span><b style="font-size:28px;color:#ff8a7a">$${S.debt}</b></div><button onclick="coopAction('pay')">Отдать $100 в долг</button><hr><b>Магазин</b>`+SHOP.filter(s=>s.id!=='gloves'||S.pos==='GK'||isG||net.host).map(s=>`<div class="row"><span>${s.n} <small>(+${s.v} ${SKN[s.sk]})</small></span>${S.own[s.id]?'<b>куплено</b>':`<button ${S.money>=s.c?'':'disabled'} onclick="coopAction('buy','${s.id}')">$${s.c}</button>`}</div>`).join('')+`<small>40% дохода за матч автоматически идёт на долг.</small>`;
+ if(sb==='wear')return `<div class="row"><span>Деньги</span><b style="color:#6be08a">$${S.money}</b></div>`+WG.map(g=>`<hr><b>${g.t}</b><div>`+g.l.map(it=>{const own=!it.p||S.cw[it.id],cur=g.k==='bo'?(S.cl.bo||'b0')===it.id:(S.cl[g.k]===undefined?-1:S.cl[g.k])===it.val,lock=S.club<it.t;return `<button class="${cur?'on':''}" ${lock||(!own&&S.money<it.p)?'disabled':''} onclick="coopAction('wear','${g.k}','${it.id}')">${it.n}${own?'':' $'+it.p}${it.sk?' (+'+it.v+' '+SKN[it.sk]+')':''}${lock?' 🔒ур.'+it.t:''}</button>`}).join('')+`</div>`).join('');
+ const sl=2+Math.floor(S.club/2),ac=SPONS.filter(x=>S.sp[x.id]>0).length;return `<div class="row"><span>Известность</span><b style="font-size:28px;color:#ffd23f">${S.fame}</b></div><div class="row"><span>Доход спонсоров за матч</span><b>$${spInc()}</b></div><div class="row"><small>Слоты контрактов: ${ac}/${sl} (растут с уровнем клуба). Контракт — 3 сезона, +40% за победу.</small></div><hr>`+SPONS.map(x=>`<div class="row"><span><b>${x.n}</b> <small>+$${x.inc}/матч · известность ${x.f}<br>${x.t}</small></span>${S.sp[x.id]>0?`<b>✔ ещё ${S.sp[x.id]} сез.</b>`:S.fame>=x.f?`<button ${ac<sl?'':'disabled'} onclick="coopAction('signSp','${x.id}')">Подписать</button>`:'<small>🔒</small>'}</div>`).join('')}
 function R_set(sb){const bt=(o,k)=>`<button class="${GF[k]===o[0]?'on':''}" onclick="setG('${k}','${o[0]}')">${o[1]}</button>`;
- if(sb==='gfx')return `<b>Качество графики</b><br>${[['low','Низкое'],['med','Среднее'],['high','Высокое'],['ultra','Ультра']].map(o=>bt(o,'q')).join('')}<br><b>Погода и время</b><br>${[['day','Ясный день'],['overcast','Пасмурно'],['evening','Вечер'],['night','Ночь'],['rain','Дождь']].map(o=>bt(o,'w')).join('')}<hr><button onclick="if(confirm('Сбросить прогресс?')){S=def();save();migrate();dress();tab('set')}">Сбросить карьеру</button>`;
+ if(sb==='gfx')return `<b>Качество графики</b><br>${[['low','Низкое'],['med','Среднее'],['high','Высокое'],['ultra','Ультра']].map(o=>bt(o,'q')).join('')}<br><b>Погода и время</b><br>${[['day','Ясный день'],['overcast','Пасмурно'],['evening','Вечер'],['night','Ночь'],['rain','Дождь']].map(o=>bt(o,'w')).join('')}<hr><button onclick="if(isG){say('Сброс карьеры доступен только вне совместной игры.',3)}else if(confirm('Сбросить прогресс?')){S=def();save();migrate();dress();tab('set')}">Сбросить карьеру</button>`;
  if(sb==='keys')return `<small>${rebind?'<b style="color:#ffd23f">Нажми клавишу или кнопку мыши (кроме левой) для «'+ACT.find(a=>a[0]===rebind)[1]+'». Esc — отмена.</b>':'Нажми «Изменить» и затем нужную клавишу. Занятая клавиша меняется местами.'}</small><div class="kb" style="margin-top:8px">`+ACT.map(([a,n])=>`<span>${n}</span><button onclick="askKey('${a}')" class="${rebind===a?'on':''}">${kn(KB[a])}</button><button onclick="resetKey('${a}')" title="По умолчанию">↺</button>`).join('')+`</div><hr><button onclick="resetKeys()">Вернуть всё по умолчанию</button>`;
  return `<div class="row"><span>Чувствительность мыши</span><input type="range" min=".3" max="2.5" step=".1" value="${S.sens}" oninput="S.sens=+this.value;save()" style="width:200px;text-transform:none"></div><div class="row"><span>Громкость</span><input type="range" min="0" max="1" step=".05" value="${GF.v}" oninput="GF.v=+this.value;snd.vol();saveG()" style="width:200px;text-transform:none"></div><div class="row"><span>Поле зрения (FOV)</span><input type="range" min="70" max="105" step="1" value="${GF.fov||84}" oninput="GF.fov=+this.value;applyQ()" style="width:200px;text-transform:none"></div>`}
 function tab(n,sub){if(ALI[n]){sub=ALI[n][1];n=ALI[n][0]}curTab=n;if(sub)curSub[n]=sub;const sb=curSub[n]||(SUBS[n]&&SUBS[n][0][0]),hm=n==='home'||n==='net',p=$('pn');
  $('tabs').innerHTML=hm?'':`<button onclick="leave()">← Меню</button>`+NAV.map(([a,t])=>`<button class="${a===n?'on':''}" onclick="tab('${a}')">${t}</button>`).join('');
  const subh=SUBS[n]?`<div class="sub">${SUBS[n].map(([a,t])=>`<button class="${a===sb?'on':''}" onclick="tab('${n}','${a}')">${t}</button>`).join('')}</div>`:'';let h='';
- if(n==='home')h=`<button class="big hb" onclick="tab('play')">▶ ОДИНОЧНАЯ ИГРА<small>Своя карьера: лиги, кубки, сюжет, путь в топ-клубы и выплата долга семьи</small></button><button class="big hb" onclick="tab('net')">🌐 ИГРА ПО СЕТИ<small>Та же карьера, но вдвоём с другом по коду комнаты</small></button><button onclick="tab('set')">⚙ Настройки и управление</button>`;
- else if(n==='net')h=`<button onclick="leave()">← Меню</button><br><b>Игра с другом</b><br><button onclick="hostRoom()">Создать комнату</button> <input id="cd" maxlength="4" placeholder="КОД"> <button onclick="joinRoom($('cd').value)">Подключиться</button><div id="st" style="margin-top:8px"></div><small>Один создаёт комнату и отправляет код, второй вводит код. Матчи идут по календарю хоста.</small>`;
+ if(n==='home')h=`<section class="homeHero"><div class="eyebrow"><i></i> STREET FOOTBALL EXPERIENCE</div><div class="homeTitle">ТВОЯ ИГРА.<br><em>ТВОЯ ЛЕГЕНДА.</em></div><p class="homeLead">Начни во дворе, пробейся в большой футбол и создай собственную историю.</p></section><div class="homeActions"><button class="homeCard soloCard" onclick="tab('play')"><span class="homeCardIcon">⚽</span><span class="homeCardTitle">ОДИНОЧНАЯ КАРЬЕРА</span><small>Лиги · клубы · кубки · развитие игрока</small><b class="homeCardGo">НАЧАТЬ ИГРУ <i>↗</i></b></button><button class="homeCard onlineCard" onclick="tab('net')"><span class="homeCardIcon">⌁</span><span class="homeCardTitle">ИГРА ПО СЕТИ</span><small>Совместная карьера: нападающий + вратарь, один сюжет и общий прогресс</small><b class="homeCardGo">ИГРАТЬ ВДВОЁМ <i>↗</i></b></button></div><div class="homeFooter"><button class="utilityBtn" onclick="tab('set')">⚙ НАСТРОЙКИ И УПРАВЛЕНИЕ</button><span>Выбери режим и выходи на поле.</span></div>`;
+ else if(n==='net')h=`<div class="sectionHead"><div><div class="eyebrow"><i></i> ONLINE MATCH</div><b>ИГРА С ДРУГОМ</b><small>Создай комнату, выйди на поле и дождись подключения друга.</small></div><span class="onlineMark"><i></i> ONLINE</span></div><div class="netActions"><div class="netCreate"><div class="netIcon">＋</div><b>СОЗДАТЬ КОМНАТУ</b><small>Ты будешь нападающим или вратарём. Друг займёт вторую роль.</small><button class="big" onclick="hostRoom()">СОЗДАТЬ КОМНАТУ</button></div><div class="netJoin"><div class="netIcon">↗</div><b>ПОДКЛЮЧИТЬСЯ</b><small>Подключись к общей карьере по коду создателя.</small><div class="joinLine"><input id="cd" maxlength="4" placeholder="КОД" autocomplete="off" aria-label="Код комнаты"><button onclick="joinRoom($('cd').value)">ВОЙТИ</button></div></div></div><div id="st" class="netStatus" style="margin-top:14px"></div><div class="netHint">ⓘ Создатель комнаты выйдет на поле и дождётся второго игрока. После подключения общий матч начнётся автоматически.</div>`;
  else if(n==='play')h=R_play();else if(n==='liga')h=R_liga();else if(n==='ctr')h=R_ctr();else if(n==='cups')h=R_cups();else if(n==='me')h=R_me(sb);else if(n==='shop')h=R_shop(sb);else if(n==='set')h=R_set(sb);
  p.innerHTML=subh+h;p.style.animation='none';void p.offsetWidth;p.style.animation=''}
 
