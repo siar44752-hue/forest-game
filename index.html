@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>STREET FOOTBALL: PRO CAREER</title>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>STREET FOOTBALL v5.0: PRO CAREER</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&display=swap');
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#000;font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;color:#fff;letter-spacing:.4px}canvas{display:block}
@@ -197,8 +197,9 @@ input{border-color:rgba(120,165,220,.38);border-radius:8px}
 .bdT{font:800 clamp(30px,5vw,60px) 'Barlow Condensed';color:#ffd23f;letter-spacing:6px;text-shadow:0 0 30px #ffb300}#bds{min-height:210px;display:flex;align-items:center;justify-content:center}.aw{background:linear-gradient(160deg,#2a2112,#120d05);border:2px solid #ffd23f;border-radius:14px;padding:16px 36px;text-align:center;font-size:24px;display:flex;flex-direction:column;gap:4px;animation:fi .6s}.aw b{color:#ffd23f;font-size:28px}.aw.me{box-shadow:0 0 40px #ffd23f}.aw.env{font-size:90px}.aw.gold{background:radial-gradient(#6b4a05,#1b1204);box-shadow:0 0 80px #ffb300}.gb{font-size:80px;animation:spn 3s linear infinite;filter:drop-shadow(0 0 20px gold)}@keyframes spn{50%{transform:scale(1.2) rotate(180deg)}}
 .hall{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;max-width:900px}.st{width:78px;text-align:center;font-size:11px;color:#bbb}.st i{display:block;width:34px;height:34px;margin:0 auto 2px;border-radius:50% 50% 8px 8px;background:#4a3a22}.st.me i{background:#ffd23f}.st.me{color:#ffd23f;font-weight:800}
 #bdl{font-size:24px;text-align:center;max-width:800px;min-height:64px;color:#fff3c8}.bdB{display:flex;gap:8px}
+#pn .nm .row{flex-wrap:wrap;gap:4px}#pn .nm .row button{margin:3px 4px 3px 0}
 </style></head><body>
-<div id="vg"></div><div id="versionTag" aria-label="Версия игры">v4.0 · ЛИГА ЧЕМПИОНОВ</div><div id="menu"><h1>STREET <span>FOOTBALL</span></h1><small>PRO CAREER</small><div class="tabs" id="tabs"></div><div class="panel" id="pn"></div></div>
+<div id="vg"></div><div id="versionTag" aria-label="Версия игры">v4.2 · ЛИГА ЧЕМПИОНОВ</div><div id="menu"><h1>STREET <span>FOOTBALL</span></h1><small>PRO CAREER</small><div class="tabs" id="tabs"></div><div class="panel" id="pn"></div></div>
 <div id="hub"></div><div id="cine"><i class="cb t"></i><i class="cb b"></i><div id="cT"></div><div id="cF"></div><div id="cK"></div><div id="cH">ПРОБЕЛ / КЛИК — ПРОПУСТИТЬ</div></div><div id="nd"><b style="font-size:20px;margin:0 8px">СЕТЬ</b><button onclick="copyRep()">Копировать отчёт</button><button onclick="netRe()">Переподключить</button><button onclick="setTurn()">TURN…</button><button onclick="togDiag()">Закрыть (N)</button><pre id="ndt"></pre></div>
 <div id="hud"><div id="ping"></div><div id="sc"></div><div id="inf"></div><div id="msg"></div><div id="ch">+</div><div id="own"></div><div id="tip"></div><div id="bm">◉ МЯЧ</div><div id="keys">ЛКМ — удар (зажми — сильнее)<br>ПКМ / X — пас · F — отбор<br>Q / E — финт влево / вправо<br>C — финт-разворот · Shift — бег</div><div class="b" id="stb"><i></i></div><div class="b" id="pw"><i></i></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -271,8 +272,8 @@ const EPI=()=>S.rv>=3?'Волков стал тебе братом: вы вме�
 const def=()=>({pos:'',nm:'',rn:0,y0:2026,yr:2026,fame:0,sp:{},so:{},news:[],tp:3,sv:0,sg:0,tro:0,pick:true,last:'',money:300,debt:25000,m:0,g:0,a:0,w:0,club:0,cb:0,num:0,sens:1,own:{},cw:{},cl:{},kb:{},fu:{},tr:[],of:[],rep:[],sum:null,cur:null,cal:null,ci:0,tb:null,rd:null,cup:null,cq:null,rv:0,db:0,ult:0,pd:0,inj:0,
 sk:{speed:35,accel:35,control:30,pass:30,power:35,aim:30,stamina:35,dribble:30,reflex:30,hands:30,throw:30}});
 
-let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem('sfpc')))}catch(e){S=def()}S.sk=Object.assign(def().sk,S.sk);
-const save=()=>{if(isG)return;try{localStorage.setItem('sfpc',JSON.stringify(G.skBak?Object.assign({},S,{sk:G.skBak}):S))}catch(e){};if(typeof net!=='undefined'&&net.host&&net.ready)broadcastCareer()};
+let coop=0,soloS=null;let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem('sfpc')))}catch(e){S=def()}S.sk=Object.assign(def().sk,S.sk);
+const save=()=>{if(isG)return;try{localStorage.setItem(coop?'sfpc_coop':'sfpc',JSON.stringify(G.skBak?Object.assign({},S,{sk:G.skBak}):S))}catch(e){};if(typeof net!=='undefined'&&net.host&&net.ready)broadcastCareer()};
 const rating=()=>Math.round(SKL[S.pos||'FW'].reduce((a,k)=>a+S.sk[k],0)/8),age=()=>16+(S.yr-S.y0);
 const up=(k,v=1)=>S.sk[k]=Math.min(99,S.sk[k]+v);
 const KB=Object.assign({},KBD,S.kb);
@@ -446,7 +447,7 @@ const P=[0,1,2,3].map(i=>({i,team:i<2?0:1,pos:V(),vel:V(),vy:0,yaw:0,pitch:0,ph:
 let ME=0,isG=false,soloCareerBackup=null;
 const START=[[-2,-4],[3,-8],[-2,4],[3,8]];
 function resetPos(){P.forEach(p=>{const t=p.team,g=p.role==='GK';p.pos.set(g?0:(t?2:-2),0,g?(t?HL-1.8:-HL+1.8):(t?3:-3));p.vel.set(0,0,0);p.vy=0;p.yaw=t?0:Math.PI;p.lock=p.stun=p.fint=p.dive=p.dv=p.hold=0});G.own=-1;P[ME].pitch=0;b.p.set(0,R,0);b.v.set(0,0,0);b.w.set(0,0,0);b.in=false;b.goal=false}
-function dress(){const hk=KITS[S.club],ok=OPPK(),NM=[(S.nm||'ТЫ').toUpperCase().slice(0,10),'ПАРТНЁР','РИВАЛ','РИВАЛ'];P.forEach(p=>{const u=p.mesh.userData,gk=p.role==='GK',k=gk?GKK[p.team]:(p.team?ok:hk),aw=!gk&&!!p.team,num=gk?(p.i===ME&&S.num?S.num:1):p.team?[9,11][p.i-2]||9:(p.i===ME?(S.num||10):7);
+function dress(){const hk=KITS[S.club],ok=OPPK(),NM=[(S.nm||(isG?'ДРУГ':'ТЫ')).toUpperCase().slice(0,10),(S.nm2?S.nm2.toUpperCase().slice(0,10):isG?'ТЫ':'ПАРТНЁР'),'РИВАЛ','РИВАЛ'];P.forEach(p=>{const u=p.mesh.userData,gk=p.role==='GK',k=gk?GKK[p.team]:(p.team?ok:hk),aw=!gk&&!!p.team,num=gk?(p.i===ME&&S.num?S.num:1):p.team?[9,11][p.i-2]||9:(p.i===ME?(S.num||10):7);
  if(u.jm.map)u.jm.map.dispose();u.jm.map=kitTex(p.i===ME&&!gk&&S.cl.kp>=0?Object.assign({},k,{s:S.cl.kp}):k,aw,num,NM[p.i]);u.jm.needsUpdate=true;u.shm.color.set(gk?'#111111':aw?k.a:k.b);u.sox.color.set(gk?'#111111':aw?k.b:k.a);
  u.bo.color.set(p.i===ME&&S.cl.bo&&BOOTC[S.cl.bo]!=null?BOOTC[S.cl.bo]:p.i===ME&&S.sp.nova?0xff6a00:p.i===ME&&S.own.boots?0xffd23f:p.team?0x2a2a2a:0x111111);if(u.hair){u.hair.color.set(p.i===ME&&S.cl.hr>=0?HAIR[S.cl.hr]:HR[p.i]);u.skin.color.set(p.i===ME&&S.cl.sk>=0?SK[S.cl.sk]:SK[p.i])}});bus.paint(hk)}
 function celeb(ev){crowdE=1;shake=.6;P.forEach(p=>{if(p.team===ev.tm&&p.on)p.cel=p.i===ev.s?4:3});rip.t=0;rip.s=ev.tm===0?1:-1;rip.x=b.p.x;rip.y=Math.min(b.p.y,GH)-GH/2;snd.roar();snd.whistle(.5)}
@@ -528,7 +529,7 @@ function endMatch(){if(G.ended)return;G.ended=true;snd.whistle(1.2);if(isG){say(
  let adv=win,pen='';if(e&&(e.k==='C'||e.k==='T')&&dr){adv=PEN.won!=null?PEN.won:Math.random()<cl(.5+(rating()-OPP.lv)/200,.25,.75);pen=(adv?' · пенальти: победа':' · пенальти: поражение')+PEN.txt}
  const rt=cl(6+G.mg*.8+G.ma*.4+G.sv*.3-(gk?conc*.35:0)+(win?.6:dr?.2:-.2),3,10),inc=CLUBS[S.club].sal+(win?40+(pk==='win'?60:0):dr?20:10)+G.mg*25+G.ma*10+G.sv*15+spInc(win)+(S.own.agent?30:0),pay=earn(inc);
  S.money=Math.max(0,S.money-15);S.fame+=1+(win?2:0)+G.mg+Math.floor(G.sv/2)+(rt>=8?2:0)+(pk==='fame'?1:0)+(S.own.agent?1:0);S.tp=Math.min(8,S.tp+1);if(S.inj>0)S.inj--;
- const sk=SKL[S.pos||'FW'];up(sk[Math.floor(Math.random()*sk.length)]);if(win)up(sk[Math.floor(Math.random()*sk.length)]);
+ const sk=SKL[S.pos||'FW'];up(sk[Math.floor(Math.random()*sk.length)]);if(win)up(sk[Math.floor(Math.random()*sk.length)]);if(coop&&net.hadFriend){const sk2=SKL[S.pos==='GK'?'FW':'GK'];up(sk2[Math.floor(Math.random()*sk2.length)]);if(win)up(sk2[Math.floor(Math.random()*sk2.length)])}
  rep.push((win?'ПОБЕДА ':dr?'НИЧЬЯ ':'ПОРАЖЕНИЕ ')+G.score[0]+':'+G.score[1]+pen+` · оценка ${rt.toFixed(1)} · +$${inc-pay}`+(pay?` · долг −$${pay}`:'')+(G.mg?` · голов ${G.mg}`:'')+(G.sv?` · сейвов ${G.sv}`:''));
  if(S.m===1)news('Первый матч сыгран. Палыч: «Для начала неплохо».');if(win&&S.w===1)news('Первая победа! Соседи начали узнавать тебя во дворе.');
  const sb0=S.sum,t0=S.club;if(e)careerAfter(e,win,dr,adv,rep);else rep.push('Сетевой матч: карьерный календарь ведёт хост.');
@@ -561,7 +562,7 @@ function endSeason(rep){const t=S.club,y=S.yr,gk=S.pos==='GK',pl=placeNow(),pz=M
  news(`Сезон ${y}: ${pl}-е место${S.cup.won?' и кубок':''}.`);S.sum=sm;genSeason()}
 function migrate(){if(S.own.boots)S.cw.b1=1;S.kb=S.kb||{};if(!S.cal||!S.cup)genSeason();applyClub();unlockFt();syncOpp()}
 /* ---------- удары ---------- */
-const lvl=p=>p.team?OPP.lv:50,skl=(p,k)=>p.npc?lvl(p):S.sk[k];
+const lvl=p=>p.team?OPP.lv+(window.CO?CO.op():0):50+(window.CO?CO.bn():0),skl=(p,k)=>p.npc?lvl(p):S.sk[k];
 let tipTO;const tip=t=>{const e=$('tip');if(!e)return;e.textContent=t;clearTimeout(tipTO);tipTO=setTimeout(()=>e.textContent='',900)};
 const FWD=p=>V(-Math.sin(p.yaw),0,-Math.cos(p.yaw));
 function dribTarget(p){if(p.hold){const f0=FWD(p);return V(p.pos.x+f0.x*.45,1.15,p.pos.z+f0.z*.45)}const f=FWD(p),r=V(Math.cos(p.yaw),0,-Math.sin(p.yaw)),k=(p.sp>5?1.25:.75)+.12*Math.abs(Math.sin(p.ph*.5)),sd=.1*Math.sin(p.ph*.5)+(p.dash>0?p.ds*.45*(p.dd?Math.sin(Math.PI*cl(1-p.dash/p.dd,0,1)):1):0);return V(p.pos.x+f.x*k+r.x*sd,R,p.pos.z+f.z*k+r.z*sd)}
@@ -662,7 +663,7 @@ function contacts(host){if(host&&G.resetT<=0&&G.own<0&&!b.in)for(const p of P){i
    if(rv<0&&(p.lock>0||p.stun>0||-rv>13)){b.p.x=p.pos.x+nx*.6;b.p.z=p.pos.z+nz*.6;b.v.x-=nx*rv*1.5;b.v.z-=nz*rv*1.5;if(p.sp>1&&G.last!==p.i){G.prev=G.last;G.last=p.i}}}}
  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=P[i],c=P[j];if(!a.on||!c.on)continue;if(isG&&a.i!==ME&&c.i!==ME)continue;const dx=c.pos.x-a.pos.x,dz=c.pos.z-a.pos.z,d=Math.hypot(dx,dz);
   if(d<.7&&d>.001){const o=(.7-d)/2,nx=dx/d*o,nz=dz/d*o;if(!isG||a.i===ME){a.pos.x-=nx;a.pos.z-=nz}if(!isG||c.i===ME){c.pos.x+=nx;c.pos.z+=nz}}}}
-/* ---------- сеть v2: PeerJS 1.5.4 + быстрый DataChannel mv (host-authoritative) ---------- */
+/* ---------- сеть v4.2: PeerJS 1.5.4 + быстрый DataChannel mv (host-authoritative) ---------- */
 const ICE=()=>{const a=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];try{const t=JSON.parse(localStorage.sfTurn||'null');if(Array.isArray(t))a.push(...t)}catch(e){}return a};
 const rnd4=()=>Math.random().toString(36).slice(2,10);
 // Четырёхсимвольный код комнаты: только латинские буквы и цифры.
@@ -675,12 +676,113 @@ const ND={open:false};
 const nlog=m=>{D.evs.push(((performance.now()/1000)|0)+'с '+m);if(D.evs.length>30)D.evs.shift()};
 const nerr=m=>{D.errs.push(((performance.now()/1000)|0)+'с '+m);if(D.errs.length>20)D.errs.shift();nlog('ОШИБКА '+m)};
 const UP=()=>!!(net.ready&&net.conn&&net.conn.open);
+/* ===== v4.2: КАРЬЕРА НА ДВОИХ · сигнализация (PeerJS) и игровое P2P — РАЗДЕЛЬНЫЕ состояния ===== */
+Object.assign(net,{sig:'none',sigWhy:'',sigT:0,sigTries:0,sigRT:0,cjT:0,rebinding:0,stall:0,pn:0,roomT:0,swap:null,restore:0});
+D.sigE=[];D.sigRc=0;
+const SIGT={none:'—',connecting:'подключение…',open:'на связи',disconnected:'потеряна',reconnecting:'возвращаю…',destroyed:'закрыта',error:'ошибка'};
+const SIG_SOFT=['network','server-error','socket-error','socket-closed','disconnected'];
+const escA=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* P2P жив, пока открыты DataChannel и ICE не в failed/closed. Сигнальный сервер для этого НЕ нужен. */
+function p2pOk(c){c=c||net.conn;if(!c||!c.open)return false;const dc=c.dataChannel;if(dc&&dc.readyState!=='open')return false;const pc=c.peerConnection;if(pc){const s=pc.iceConnectionState,q=pc.connectionState;if(s==='failed'||s==='closed'||q==='failed'||q==='closed')return false}return true}
+function sigSet(st,why){if(net.sig!==st)nlog('сигнализация: '+net.sig+' → '+st+(why?' ('+why+')':'')+(p2pOk()?' · P2P жив, игра идёт':''));net.sig=st;if(why)net.sigWhy=why;net.sigT=performance.now()}
+function sigErr(e){const ty=(e&&(e.type||e.message))||'unknown';D.sigE.push(((performance.now()/1000)|0)+'с peer '+ty);if(D.sigE.length>12)D.sigE.shift();nlog('сигнализация: peer '+ty+(p2pOk()?' — это не P2P, канал жив':''));net.sigWhy=ty;if(net.sig==='open'||net.sig==='connecting'||net.sig==='reconnecting')sigSet('error',ty)}
+function bindPeer(pr){
+ pr.on('open',()=>{if(net.peer!==pr)return;pr._live=1;net.sigTries=0;sigSet('open');if(net.host)roomSt()});
+ pr.on('disconnected',()=>{if(net.peer!==pr||!pr._live)return;sigSet('disconnected');if(p2pOk())nlog('PeerJS потерял сервер, но DataChannel открыт — канал и матч не трогаю');sigSchedule(400)});
+ pr.on('close',()=>{if(net.peer!==pr||!pr._live)return;sigSet('destroyed');sigSchedule(400)})}
+function sigSchedule(d){if(net.sigRT||!(net.host||net.want))return;const dl=d!==undefined?d:Math.min(15000,1500+net.sigTries*1500);net.sigRT=setTimeout(()=>{net.sigRT=0;sigRecover()},dl)}
+function sigRecover(){
+ if(!(net.host||net.want))return;const pr=net.peer;
+ if(pr&&!pr.destroyed&&!pr._live)return;
+ if(pr&&pr._live&&pr.open&&!pr.disconnected&&!pr.destroyed){net.sigTries=0;sigSet('open');return}
+ net.sigTries++;D.sigRc++;
+ if(pr&&!pr.destroyed&&pr.disconnected){
+  if(net.host&&!p2pOk()&&net.sigTries>3){hostRebind('reconnect() не помог');return}
+  sigSet('reconnecting');nlog('сигнализация: reconnect() #'+net.sigTries);try{pr.reconnect()}catch(e){nlog('reconnect(): '+(e&&e.message))}
+  sigSchedule(8000);return}
+ if(pr&&!pr.destroyed&&!pr.disconnected&&!pr.open){if(net.sigTries>1){try{pr.disconnect()}catch(e){}}sigSchedule(4000);return}
+ if(p2pOk()){nlog('Peer недоступен, но игровой канал жив — сигнализацию пересоздам, если канал оборвётся');return}
+ if(net.host)hostRebind('peer уничтожен');else if(net.want&&!net.joining)cJoin()}
+/* Хост: заново занять код комнаты на сервере. Никогда не вызывается при живом P2P (destroy() закрыл бы DataChannel). */
+function hostRebind(why){if(!net.host||!net.code||net.rebinding||typeof Peer!=='function')return;if(p2pOk())return;
+ net.rebinding=1;const old=net.peer;net.peer=null;if(old){try{old.destroy()}catch(e){}}
+ sigSet('connecting','пересоздание: '+why);nlog('сигнализация: заново регистрирую sfpc-'+net.code+' ('+why+')');
+ const pr=net.peer=new Peer('sfpc-'+net.code,{config:{iceServers:ICE()},debug:0});bindPeer(pr);
+ const tm=setTimeout(()=>{if(net.peer===pr&&net.rebinding&&!pr.open){net.rebinding=0;net.peer=null;try{pr.destroy()}catch(e){}sigSet('error','тайм-аут регистрации');sigSchedule(1500)}},15000);
+ pr.on('open',()=>{clearTimeout(tm);if(net.peer!==pr)return;net.rebinding=0;nlog('комната '+net.code+' снова зарегистрирована');roomSt()});
+ pr.on('connection',c=>{if(net.peer===pr)hAccept(c)});
+ pr.on('error',e=>{if(net.peer!==pr)return;sigErr(e);if(pr._live)return;clearTimeout(tm);net.rebinding=0;net.peer=null;try{pr.destroy()}catch(x){}sigSchedule(e&&e.type==='unavailable-id'?3000:undefined)})}
+/* ---------- запомнить комнату (повторный вход / восстановление) ---------- */
+function saveRoom(k,c){try{localStorage.setItem('sfRoom',JSON.stringify({k,c,t:Date.now()}))}catch(e){}}
+function lastRoom(){try{const r=JSON.parse(localStorage.getItem('sfRoom')||'null');if(r&&/^[A-Z0-9]{4}$/.test(r.c)&&(r.k==='host'||r.k==='guest')&&Date.now()-r.t<2*3600e3)return r}catch(e){}return null}
+function clearRoom(){try{localStorage.removeItem('sfRoom')}catch(e){}}
+/* ---------- выбор роли и имени в сетевой игре ---------- */
+const NR=Object.assign({host:'FW',join:'any',nm:'',code:''},(()=>{try{return JSON.parse(localStorage.getItem('sfNR'))||{}}catch(e){return{}}})());
+const saveNR=()=>{try{localStorage.setItem('sfNR',JSON.stringify({host:NR.host,join:NR.join,nm:NR.nm}))}catch(e){}};
+function NRset(k,v){NR[k]=v;saveNR();tab('net')}
+/* ---------- отдельная карьера на двоих (одиночная не затрагивается) ---------- */
+function coopSaved(){try{return JSON.parse(localStorage.getItem('sfpc_coop')||'null')}catch(e){return null}}
+function enterCoop(){if(coop||isG)return;try{save()}catch(e){}
+ soloS=JSON.parse(JSON.stringify(S));const sens=S.sens,kb=S.kb,sv=coopSaved();
+ S=Object.assign(def(),sv||{});S.sk=Object.assign(def().sk,S.sk||{});S.sens=sens;S.kb=kb;coop=1;
+ if(NR.nm&&NR.nm.trim())S.nm=NR.nm.trim().slice(0,10);
+ S.pos=NR.host==='GK'?'GK':'FW';S.pick=false;S.num=S.num||10;S.rn=0;
+ migrate();save();nlog('карьера на двоих: '+(sv?'продолжение':'новая')+' · хост — '+S.pos)}
+function exitCoop(){if(!coop)return;try{save()}catch(e){}coop=0;
+ if(soloS){const sens=S.sens,kb=S.kb;S=Object.assign(def(),soloS);S.sk=Object.assign(def().sk,S.sk||{});S.sens=sens;S.kb=kb;soloS=null;save()}
+ applyClub();dress()}
+function newCoop(){if(!confirm('Удалить карьеру на двоих и начать заново? Одиночная карьера не затрагивается.'))return;try{localStorage.removeItem('sfpc_coop')}catch(e){}tab('net')}
+/* ---------- обмен ролями (только между матчами, только по согласию) ---------- */
+const swapAllowed=()=>G.mode!=='match'&&G.mode!=='pen'&&G.mode!=='over';
+function refreshMenu(){if($('menu').style.display!=='none'&&!hubMode&&!cn.on)tab(curTab)}
+function swapNotify(){say('Друг предлагает поменяться ролями — открой меню',4);if(document.pointerLockElement)document.exitPointerLock();else refreshMenu()}
+function postSwap(s){if(s&&s.pre&&net.host&&UP()&&!S.of.length&&G.mode!=='match'&&G.mode!=='pen'&&G.mode!=='over')startMatch()}
+function askSwap(){if(!UP()){say('Нет связи с другом',2);return}if(!swapAllowed()){say('Роли меняются между матчами',3);refreshMenu();return}
+ if(net.swap&&net.swap.dir==='in'){swapAnswer(1);return}
+ net.swap={dir:'out',t:performance.now()};sendR({t:'rq'});refreshMenu()}
+function onSwapReq(){if(!swapAllowed()){sendR({t:'rr',ok:0,why:'match'});return}
+ if(net.host&&net.swap&&net.swap.dir==='out'){hostSwap();return}
+ net.swap={dir:'in',t:performance.now()};swapNotify()}
+function swapAnswer(ok){const s=net.swap;if(!s||s.dir!=='in')return;net.swap=null;
+ if(!ok){sendR({t:'rr',ok:0});say('Ты отказался меняться ролями',2);postSwap(s);refreshMenu();return}
+ if(net.host){hostSwap();postSwap(s)}else{sendR({t:'rr',ok:1});refreshMenu()}}
+function onSwapRes(o){const s=net.swap;if(!s||s.dir!=='out')return;net.swap=null;
+ if(o.ok){if(net.host)hostSwap();else say('Друг согласен. Меняем роли…',2)}else say(o.why==='match'?'Идёт матч — роли меняются между матчами':'Друг отказался меняться ролями',3);refreshMenu()}
+function hostSwap(){if(!net.host)return;if(!swapAllowed()){sendR({t:'rr',ok:0,why:'match'});return}
+ net.swap=null;S.pos=S.pos==='GK'?'FW':'GK';save();assignRoles();dress();resetPos();P.forEach(p=>p.buf=null);
+ sendR({t:'role',pos:S.pos});pushW2(true);say('Роли поменялись: ты — '+(S.pos==='GK'?'вратарь':'нападающий'),3);refreshMenu()}
+function onRoleSet(o){if(net.host||(o.pos!=='GK'&&o.pos!=='FW'))return;net.swap=null;S.pos=o.pos;assignRoles();dress();resetPos();P.forEach(p=>p.buf=null);say('Роли поменялись: ты — '+(o.pos==='GK'?'нападающий':'вратарь'),3);refreshMenu()}
+/* ---------- меню: возврат в матч, состояние комнаты ---------- */
+const netOn=()=>isG||net.host||!!net.want;
+const RESUME_MODES=['match','free','pen','net','train','over'];
+function resumeGame(){const m=G.mode;if(!inGame){say('Игра ещё не началась',2);return}if(m!=='menu')go(m,1)}
+function netBar(){if(!netOn())return '';
+ const up=UP(),m=G.mode,can=inGame&&RESUME_MODES.includes(m),myR=isG?(S.pos==='GK'?'FW':'GK'):(S.pos||'FW'),fr=myR==='GK'?'FW':'GK',rl=r=>r==='GK'?'🧤 Вратарь':'⚽ Нападающий';
+ const p2p=up?'<b style="color:#6bff8a">● P2P: игра идёт</b>':net.state==='failed'?'<b style="color:#ff5a5a">● P2P: нет связи</b>':net.host?'<b style="color:#ffd23f">● ждём друга</b>':'<b style="color:#ffd23f">● P2P: подключение…</b>';
+ const sg=net.sig==='open'?'<span style="color:#6bff8a">сервер комнат: на связи</span>':'<span style="color:#ffb86b">сервер комнат: '+(SIGT[net.sig]||net.sig)+(up?' — игру это не затрагивает':'')+'</span>';
+ const s=net.swap;let sw='',swBtn='';
+ if(up&&s&&s.dir==='in')sw=`<div class="ban"><span>⇄ Друг предлагает поменяться ролями — ты станешь: ${rl(fr)}</span><span><button onclick="swapAnswer(1)">Согласен</button><button onclick="swapAnswer(0)">Отказ</button></span></div>`;
+ else if(up&&s&&s.dir==='out')sw='<div class="stk">⇄ Запрос отправлен — ждём ответ друга…</div>';
+ else if(up)swBtn=`<button ${swapAllowed()?'':'disabled'} onclick="askSwap()" title="Роли меняются только между матчами">⇄ Поменяться ролями</button>`;
+ const wait=m==='over'?'<small>Матч завершён — следующий запустит создатель комнаты.</small>':'';
+ return `<div class="nm" style="margin:0 0 10px"><div class="row"><span>🌐 <b>КАРЬЕРА НА ДВОИХ</b>${net.code?' · комната <b style="color:#ffd23f">'+escA(net.code)+'</b>':''}</span>${p2p}</div><div class="row"><small>${sg}${net.stall&&up?' · <span style="color:#ffb86b">канал нестабилен</span>':''}</small></div><div class="row"><span>Ты: <b>${rl(myR)}</b></span><span>Друг: <b>${up||net.hadFriend?rl(fr):'—'}</b></span></div>${sw}${wait}<div class="row" style="flex-wrap:wrap;justify-content:flex-start">${can?'<button class="big" onclick="resumeGame()">▶ ВЕРНУТЬСЯ В МАТЧ</button>':''}${swBtn}${net.state==='failed'||(!up&&!net.host&&net.state!=='connect')?'<button onclick="netRe()">↻ Переподключить игру</button>':''}${net.sig!=='open'&&net.sig!=='none'?'<button onclick="netRe(1)">↻ Сервер комнат</button>':''}<button onclick="tab('home')">⌂ Главное меню</button><button onclick="leave()">✖ Выйти из комнаты</button></div></div>`}
+function coGuestNext(){try{const e=nextEv();if(!e)return '';const o=oppOf(e),t=S.club;return `<div class="nm"><small>${stage(e)}</small><div class="vs"><img src="${emb(t,56)}"><b>ВЫ</b><span>VS</span><b>${o.full}</b><img src="${embK(o,56)}"></div><div class="stk">${stakes(e)}</div><small>Матч запускает создатель комнаты.</small></div>`}catch(x){return ''}}
+const roleBtns=(k,opts)=>`<div class="posRow" style="margin:6px 0 12px;width:100%;grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v,i,t,sm])=>`<button class="posC ${NR[k]===v?'on':''}" onclick="NRset('${k}','${v}')"><span>${i}</span><b>${t}</b><small>${sm}</small></button>`).join('')}</div>`;
+function R_net(){const cs=coopSaved(),lr=lastRoom();
+ let h=`<div class="sectionHead"><div><div class="eyebrow"><i></i> ONLINE · КАРЬЕРА НА ДВОИХ</div><b>ИГРА С ДРУГОМ</b><small>Общая карьера для двоих: один клуб, общие деньги, долг, сезоны и трофеи. Роль выбираешь сам.</small></div><span class="onlineMark"><i></i> ONLINE</span></div>`;
+ if(netOn())return h+`<div id="st" class="netStatus"></div><div class="netHint">Комната активна — управление в блоке выше. По меню можно свободно ходить: игровое соединение не прерывается.</div>`;
+ if(lr)h+=`<div class="ban"><span>↻ ${lr.k==='host'?'Восстановить свою комнату':'Вернуться в комнату'} <b>${lr.c}</b></span><button onclick="${lr.k==='host'?`hostRoom(0,0,'${lr.c}')`:`joinRoom('${lr.c}',1)`}">${lr.k==='host'?'ВОССТАНОВИТЬ':'ВЕРНУТЬСЯ'}</button></div>`;
+ let cn2='';if(cs){const al=ALT[cs.club]||ALT[0];cn2=al[Math.min(cs.cb||0,al.length-1)].n}
+ h+=`<div class="row" style="justify-content:flex-start;gap:10px"><b>ИМЯ НА ФУТБОЛКЕ</b><input id="nrn" maxlength="10" placeholder="Твоё имя" value="${escA(NR.nm)}" oninput="NR.nm=this.value;saveNR()" style="width:190px;text-transform:none;letter-spacing:1px"></div>`;
+ h+=`<div class="netActions"><div class="netCreate"><div class="netIcon">＋</div><b>СОЗДАТЬ КОМНАТУ</b><small>Ты ведёшь карьеру и запускаешь матчи. Выбери свою роль — другу достанется вторая (или он предложит обмен).</small>${roleBtns('host',[['FW','⚽','НАПАДАЮЩИЙ','Финты, удары'],['GK','🧤','ВРАТАРЬ','Сейвы, выброс']])}${cs?`<div class="stk">💾 Карьера на двоих: <b>${escA(cn2)}</b> · сезон ${cs.yr|0} · $${cs.money|0} · матчей ${cs.m|0}</div>`:'<div class="stk">💾 Новая карьера на двоих начнётся с первой комнаты. Одиночная карьера не затрагивается.</div>'}<button class="big" onclick="hostRoom()">${cs?'ПРОДОЛЖИТЬ · СОЗДАТЬ КОМНАТУ':'СОЗДАТЬ КОМНАТУ'}</button>${cs?'<button onclick="newCoop()">Начать новую карьеру на двоих</button>':''}</div>`;
+ h+=`<div class="netJoin"><div class="netIcon">↗</div><b>ПОДКЛЮЧИТЬСЯ</b><small>Подключись к карьере друга по коду. Если нужная роль занята, хост получит предложение поменяться.</small>${roleBtns('join',[['any','🎲','ЛЮБАЯ','Что останется'],['FW','⚽','НАПАДАЮЩИЙ',''],['GK','🧤','ВРАТАРЬ','']])}<div class="joinLine"><input id="cd" maxlength="4" placeholder="КОД" autocomplete="off" aria-label="Код комнаты" value="${escA(NR.code)}" oninput="NR.code=this.value.toUpperCase()"><button onclick="joinRoom($('cd').value)">ВОЙТИ</button></div></div></div>`;
+ h+=`<div id="st" class="netStatus" style="margin-top:14px"></div><div class="netHint">ⓘ Матч начнётся автоматически, когда друг подключится. Если связь с сервером комнат пропадёт, а игровой канал жив — игра продолжится, а комната восстановится сама.</div>`;return h}
 function tx(o,f){const c=net.conn;if(!c||!c.open)return false;let s;try{s=JSON.stringify(o);
  if(f){const ch=net.fast;if(ch&&ch.readyState==='open'){if(ch.bufferedAmount>32768){D.skip++;return false}ch.send(s)}else{if((c.bufferSize||0)>4){D.skip++;return false}c.send(s)}}else c.send(s)}catch(e){nerr('send '+(e&&e.message));return false}
  D.bo+=s.length;D.mo++;D.sz[o.t]=s.length;if(s.length>(D.mx[o.t]||0))D.mx[o.t]=s.length;return true}
 const sendF=o=>{o.sn=net.sid;o.q=++net.fseq;return tx(o,1)};
 const sendR=o=>{o.sn=net.sid;return tx(o,0)};
-function applyCareer(data){if(!data||typeof data!=='object')return;S=Object.assign(def(),data);S.sk=Object.assign(def().sk,S.sk||{});applyClub();assignRoles();dress();if(curTab==='play'||curTab==='ctr'||curTab==='liga'||curTab==='shop'||curTab==='me')tab(curTab)}
+function applyCareer(data){if(!data||typeof data!=='object')return;const lSens=S.sens,lKb=S.kb;S=Object.assign(def(),data);S.sk=Object.assign(def().sk,S.sk||{});if(lSens!==undefined)S.sens=lSens;if(lKb)S.kb=lKb;applyClub();assignRoles();dress();if(curTab==='play'||curTab==='ctr'||curTab==='liga'||curTab==='shop'||curTab==='me')tab(curTab)}
 function broadcastCareer(){if(net.host&&net.ready)sendR({t:'career',career:S})}
 function coopAction(name,...args){if(isG){if(UP())sendR({t:'careerAction',a:name,args});else say('Нет связи с создателем комнаты.',3);return}const f={acceptOffer,declineOffers,signSp,pay,buy,wear,learnFt,pickNum,clearSummary:()=>{S.sum=null;save();tab('play')}}[name];if(f)f(...args)}
 function handleCareerAction(o){if(!net.host||!Array.isArray(o.args))return;const a=o.args;switch(o.a){case'acceptOffer':if(Number.isInteger(a[0])&&Number.isInteger(a[1])&&S.of.some(x=>x[0]===a[0]&&x[1]===a[1]))acceptOffer(a[0],a[1]);break;case'declineOffers':declineOffers();break;case'clearSummary':S.sum=null;save();tab('play');break;case'signSp':{const x=SPONS.find(x=>x.id===a[0]);if(x&&S.fame>=x.f&&!S.sp[x.id])signSp(x.id);break;}case'pay':pay();break;case'buy':if(SHOP.some(x=>x.id===a[0]))buy(a[0]);break;case'wear':if(WG.some(x=>x.k===a[0]&&x.l.some(y=>y.id===a[1])))wear(a[0],a[1]);break;case'learnFt':if(FTD[a[0]])learnFt(a[0]);break;case'pickNum':if(Number.isInteger(a[0])&&a[0]>=1&&a[0]<=99&&!takenN().has(a[0]))pickNum(a[0]);break}}
@@ -689,62 +791,95 @@ function openFast(c){try{const ch=c.peerConnection.createDataChannel('mv',{order
 function closeFast(){const f=net.fast;net.fast=null;if(f){f.onmessage=f.onclose=f.onerror=null;try{f.close()}catch(e){}}}
 function closeC(c){try{c.removeAllListeners()}catch(e){}if(net.conn===c)closeFast();try{c.close()}catch(e){}}
 function watchPc(c){const pc=c.peerConnection;if(!pc)return;pc.addEventListener('iceconnectionstatechange',()=>{nlog('ICE '+pc.iceConnectionState);if(pc.iceConnectionState==='failed')dead(c,'ICE failed')});pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')dead(c,'PC '+pc.connectionState)})}
-function attach(c,h,to){c.on('open',()=>{if(net.conn!==c)return;clearTimeout(to);net.openT=net.lastRx=performance.now();D.gapT=0;openFast(c);watchPc(c);nlog('канал открыт ('+(h?'хост':'клиент')+')');if(!h)tx({t:'hello',tok:net.tok,a0:net.aid},0)});
+function attach(c,h,to){c.on('open',()=>{if(net.conn!==c)return;clearTimeout(to);net.openT=net.lastRx=performance.now();D.gapT=0;openFast(c);watchPc(c);nlog('канал открыт ('+(h?'хост':'клиент')+')');if(!h)tx({t:'hello',tok:net.tok,a0:net.aid,want:NR.join,nm:(NR.nm||'').slice(0,10)},0)});
  c.on('data',d=>{if(net.conn===c&&typeof d==='string')onRaw(d,0)});c.on('close',()=>onClosed(c));c.on('error',e=>nerr('conn '+(e&&(e.type||e.message)||e)))}
 function dead(c,why){if(net.conn!==c)return;nerr(why);D.rcWhy.push(((performance.now()/1000)|0)+'с '+why);if(D.rcWhy.length>8)D.rcWhy.shift();closeC(c);onClosed(c)}
-function onClosed(c){if(net.conn!==c)return;nlog('соединение закрыто');closeC(c);net.conn=null;net.ready=false;net.joining=false;net.state='lost';P.forEach(p=>p.buf=null);
- if(net.host){P[1].npc=true;if(net.hadFriend)say('Друг отключился');roomSt()}else{if(net.busy)setSt('Комната занята: там уже играет другой игрок');else cSched()}}
+function onClosed(c){if(net.conn!==c)return;nlog('P2P-соединение закрыто');closeC(c);net.conn=null;net.ready=false;net.joining=false;net.state='lost';P.forEach(p=>p.buf=null);net.swap=null;
+ if(net.host){P[1].npc=true;net.state='wait';if(net.hadFriend)say('Друг отключился. Комната открыта — он может вернуться');roomSt();
+  const pr=net.peer;if(!pr||pr.destroyed||pr.disconnected||!pr.open)sigSchedule(0);refreshMenu()}
+ else{if(net.busy)setSt('Комната занята: там уже играет другой игрок');else cSched()}}
 /* --- хост --- */
-function hostRoom(n=0,wait=0){
+function hostRoom(n=0,wait=0,prefer='',pt=0){
  // PeerJS подключается с CDN; не начинаем регистрацию, пока библиотека не загрузилась.
  if(typeof Peer!=='function'){
   if(wait>=24){setSt('PeerJS не загрузился. Проверь интернет и обнови страницу.');nerr('PeerJS library unavailable');return}
-  setSt('Загружается сетевая библиотека…');setTimeout(()=>hostRoom(n,wait+1),250);return
+  setSt('Загружается сетевая библиотека…');setTimeout(()=>hostRoom(n,wait+1,prefer,pt),250);return
  }
- teardown();net.host=true;net.code=mk();setSt('Создаю комнату…');
- let settled=false;const pr=net.peer=new Peer('sfpc-'+net.code,{config:{iceServers:ICE()},debug:0});
+ enterCoop();teardown();net.host=true;net.code=prefer||mk();sigSet('connecting');setSt(prefer?'Восстанавливаю комнату '+prefer+'…':'Создаю комнату…');
+ let settled=false;const pr=net.peer=new Peer('sfpc-'+net.code,{config:{iceServers:ICE()},debug:0});bindPeer(pr);
  const regTimer=setTimeout(()=>{
-  if(net.peer!==pr||settled)return;settled=true;nerr('тайм-аут регистрации комнаты');
+  if(net.peer!==pr||settled)return;settled=true;nerr('тайм-аут регистрации комнаты');sigSet('error','тайм-аут регистрации');
   try{pr.destroy()}catch(e){}if(net.peer===pr)net.peer=null;net.host=false;
-  if(n<5){setSt('Сервер не ответил. Пробую создать новую комнату…');setTimeout(()=>hostRoom(n+1),500)}
+  if(n<5){setSt('Сервер не ответил. Пробую ещё раз…');setTimeout(()=>hostRoom(n+1,0,prefer,pt),500)}
   else setSt('Сервер PeerJS не отвечает. Попробуй позже или проверь интернет.');
  },12000);
- pr.on('open',()=>{if(net.peer!==pr||settled)return;settled=true;clearTimeout(regTimer);net.state='wait';if(!S.pos)S.pos='FW';S.pick=false;S.num=S.num||10;save();assignRoles();P[1].npc=false;roomSt();say('ОЖИДАНИЕ ВТОРОГО ИГРОКА · КОД '+net.code,999);go('free')});
+ pr.on('open',()=>{if(net.peer!==pr||settled)return;settled=true;clearTimeout(regTimer);net.state='wait';net.sigTries=0;saveRoom('host',net.code);if(!S.pos)S.pos='FW';S.pick=false;S.num=S.num||10;save();assignRoles();P[1].npc=false;roomSt();say('ОЖИДАНИЕ ВТОРОГО ИГРОКА · КОД '+net.code,999);go('free')});
  pr.on('connection',c=>{if(net.peer===pr)hAccept(c)});
- pr.on('error',e=>{if(net.peer!==pr||settled)return;settled=true;clearTimeout(regTimer);nerr('peer '+(e&&e.type||e&&e.message||'unknown'));
-  if(e&&e.type==='unavailable-id'&&n<5){try{pr.destroy()}catch(x){}if(net.peer===pr)net.peer=null;net.host=false;setSt('Код занят. Генерирую новый…');setTimeout(()=>hostRoom(n+1),250);return}
+ pr.on('error',e=>{if(net.peer!==pr)return;
+  if(settled){sigErr(e);return} // после регистрации ошибки сигнализации НЕ закрывают ни комнату, ни канал
+  settled=true;clearTimeout(regTimer);nerr('peer '+(e&&e.type||e&&e.message||'unknown'));
+  if(e&&e.type==='unavailable-id'){
+   try{pr.destroy()}catch(x){}if(net.peer===pr)net.peer=null;net.host=false;
+   if(prefer&&pt<8){setSt('Восстанавливаю комнату '+prefer+': сервер ещё держит старую сессию ('+(pt+1)+'/8)…');setTimeout(()=>hostRoom(n,0,prefer,pt+1),3000);return}
+   if(n<5){setSt('Код занят. Генерирую новый…');setTimeout(()=>hostRoom(n+1),250);return}}
   setSt('Ошибка сети: '+(e&&e.type||e&&e.message||'неизвестная ошибка'));
  });
 }
-function hAccept(c){const tok=c.metadata&&c.metadata.tok;
- if(net.conn&&net.conn.open&&net.ftok!==tok){c.on('open',()=>{try{c.send(JSON.stringify({t:'busy'}))}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400)});nlog('отклонено второе подключение');return}
- if(net.conn)closeC(net.conn);net.conn=c;net.ftok=tok;net.ready=false;attach(c,true)}
+function hAccept(c){const tok=c.metadata&&c.metadata.tok,old=net.conn,now=performance.now();
+ // Старое соединение «зависло» (нет данных / канал не open) — новый вход имеет право его заменить (перезагрузка вкладки, другой токен).
+ const stale=!!old&&(!old.open||!p2pOk(old)||now-net.lastRx>4000);
+ if(old&&old.open&&net.ftok!==tok&&!stale){c.on('open',()=>{try{c.send(JSON.stringify({t:'busy'}))}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400)});nlog('отклонено второе подключение');return}
+ if(old){nlog('вход друга: заменяю '+(stale?'зависшее':'старое')+' соединение');closeC(old);P[1].npc=true}net.conn=c;net.ftok=tok;net.ready=false;attach(c,true)}
 function hHello(o){if(!net.conn||!net.host)return;net.lastAid=o.a0|0;net.maxAid=net.lastAid;net.seen.clear();net.off=null;net.qEnv=0;net.sid++;net.fseq=net.fq=0;net.ready=true;const re=net.hadFriend;net.hadFriend=true;net.state='up';P[1].npc=!!P[1].red;P.forEach(p=>p.buf=null);
+ if(typeof o.nm==='string'&&o.nm.trim())S.nm2=o.nm.trim().slice(0,10);
  if(!S.pos)S.pos='FW';S.pick=false;S.num=S.num||10;if(!S.cal||!S.cal.length)genSeason();assignRoles();dress();sendR({t:'hi',career:S});
- say(re?'Друг вернулся!':'Друг подключился!');if(curTab==='net'||curTab==='home')tab('play');nlog('друг в игре, сессия '+net.sid);roomSt();if(!S.of.length){if(!re||G.mode!=='match')startMatch()}else say('Сначала выбери предложение клуба в разделе КЛУБЫ.',5);pushW2(true);if(G.fk)sendR({t:'fk',f:G.fk})}
-function roomSt(){if(!net.host)return;setSt(`Код комнаты: <b style="font-size:26px;color:#ffd23f">${net.code}</b> <button onclick="copyTxt(net.code);say('Код скопирован',1.5)">Копировать код</button><br><small>${UP()?'Друг в игре. Вы в одной команде.':'Комната открыта. Код виден на поле; как только друг подключится, матч начнётся автоматически.'} · N — диагностика сети</small>`)}
+ say(re?'Друг вернулся!':'Друг подключился!');if(curTab==='net'||curTab==='home')tab('play');nlog('друг в игре, сессия '+net.sid);roomSt();
+ // Друг хочет ту же роль, что у хоста — спрашиваем хоста ДО старта матча.
+ if(!re&&(o.want==='FW'||o.want==='GK')&&o.want===S.pos&&swapAllowed()){net.swap={dir:'in',pre:1,t:performance.now()};pushW2(true);swapNotify();return}
+ if(!S.of.length){if(!re||(G.mode!=='match'&&G.mode!=='pen'&&G.mode!=='over'))startMatch()}else say('Сначала выбери предложение клуба в разделе КЛУБЫ.',5);pushW2(true);if(G.fk)sendR({t:'fk',f:G.fk})}
+function roomSt(){if(!net.host)return;
+ const sg=net.sig==='open'?'':`<br><small style="color:#ffb86b">⚠ Сервер комнат: ${SIGT[net.sig]||net.sig}. ${UP()?'Друг в игре — матч не затронут.':'Друг сможет войти, когда связь вернётся (возвращаю автоматически).'}</small>`;
+ setSt(`Код комнаты: <b style="font-size:26px;color:#ffd23f">${net.code}</b> <button onclick="copyTxt(net.code);say('Код скопирован',1.5)">Копировать код</button><br><small>${UP()?'Друг в игре. Вы в одной команде.':'Комната открыта. Код виден на поле; как только друг подключится, матч начнётся автоматически.'} · N — диагностика сети</small>`+sg)}
 /* --- клиент --- */
-function joinRoom(code){code=(code||'').trim().toUpperCase();if(!code)return setSt('Введи код комнаты');teardown();net.host=false;net.code=code;net.want=true;net.tries=0;setSt('Подключаюсь…');cJoin()}
-function cJoin(){if(net.host||net.joining||!net.want||(net.conn&&net.conn.open))return;net.joining=true;net.state=isG?'reconnect':'connect';const pr=net.peer;if(!pr||pr.destroyed||pr.disconnected||!pr.open)newPeer();else cConn()}
-function newPeer(){if(net.peer){try{net.peer.destroy()}catch(e){}}const pr=net.peer=new Peer(undefined,{config:{iceServers:ICE()},debug:0});
- pr.on('open',()=>{if(net.peer===pr)cConn()});
- pr.on('error',e=>{if(net.peer!==pr)return;nerr('peer '+e.type);net.joining=false;if(e.type==='peer-unavailable'&&!isG)setSt('Комната не найдена. Проверь код.');else{if(!isG)setSt('Ошибка: '+e.type);cSched()}})}
-function cConn(){const pr=net.peer;if(!pr||net.host||!net.want)return;if(net.conn){closeC(net.conn);net.conn=null}
+function joinRoom(code,restore){code=(code||'').trim().toUpperCase();if(!code)return setSt('Введи код комнаты');if(typeof Peer!=='function')return setSt('PeerJS не загрузился. Проверь интернет и обнови страницу.');
+ teardown();net.host=false;net.code=code;net.want=true;net.tries=0;net.restore=restore?1:0;saveRoom('guest',code);setSt(restore?'Возвращаюсь в комнату '+code+'…':'Подключаюсь…');cJoin()}
+function cJoin(){if(net.host||net.joining||!net.want||(net.conn&&net.conn.open))return;net.joining=true;net.state=isG?'reconnect':'connect';const pr=net.peer;
+ if(!pr||pr.destroyed){newPeer();return}
+ if(pr.open&&!pr.disconnected){cConn();return}
+ // Сначала возвращаем сигнализацию на ТОМ ЖЕ Peer (id сохраняется), и только потом соединяемся.
+ clearTimeout(net.cjT);
+ if(pr.disconnected){sigSet('reconnecting');try{pr.reconnect()}catch(e){newPeer();return}}
+ net.cjT=setTimeout(()=>{if(net.peer===pr&&net.joining&&!(net.conn&&net.conn.open)&&!pr.open)newPeer()},7000)}
+function newPeer(){const old=net.peer;net.peer=null;if(old){try{old.destroy()}catch(e){}}
+ if(typeof Peer!=='function'){net.joining=false;setSt('PeerJS не загрузился. Обнови страницу.');return}
+ sigSet('connecting');const pr=net.peer=new Peer(undefined,{config:{iceServers:ICE()},debug:0});bindPeer(pr);
+ pr.on('open',()=>{if(net.peer===pr&&net.want&&net.joining&&!(net.conn&&net.conn.open))cConn()});
+ pr.on('error',e=>{if(net.peer!==pr)return;const ty=e&&e.type;sigErr(e);
+  if(ty==='peer-unavailable'){net.joining=false;
+   if(!isG&&(!net.restore||net.tries>=3)){setSt(net.restore?'Комната не найдена: хост ещё не открыл её или код неверный.':'Комната не найдена. Проверь код.');return}
+   cSched();return}
+  if(p2pOk())return; // упала сигнализация, а игровой канал жив — ничего не закрываем
+  if(pr._live&&SIG_SOFT.indexOf(ty)>=0)return; // сигнальная ошибка после открытия: вернёт sigRecover, P2P не трогаем
+  net.joining=false;if(!isG)setSt('Ошибка связи с сервером: '+ty);cSched()})}
+function cConn(){const pr=net.peer;if(!pr||net.host||!net.want||pr.destroyed||pr.disconnected||!pr.open)return;if(net.conn){closeC(net.conn);net.conn=null}
  const c=pr.connect('sfpc-'+net.code,{reliable:true,serialization:'raw',metadata:{tok:net.tok}});net.conn=c;net.ready=false;net.busy=0;
  const to=setTimeout(()=>{if(net.conn===c&&!c.open){nerr('таймаут подключения');closeC(c);onClosed(c)}},12000);attach(c,false,to)}
-function cSched(){if(net.host||net.rT||net.busy||!net.want)return;const mx=isG?20:3;if(net.tries>=mx){net.state='failed';if(isG)say('Не удалось переподключиться — N → «Переподключить»',5);else setSt('Не удалось подключиться (нет ответа). Проверь код и интернет.');return}
- const dl=Math.min(5000,800+net.tries*700);net.tries++;D.rc++;net.state='retry';if(isG)say('Связь потеряна… переподключаюсь',2);nlog('переподключение #'+net.tries+' через '+dl+'мс');net.rT=setTimeout(()=>{net.rT=0;cJoin()},dl)}
-function cHi(o){net.sid=o.sn|0;net.fseq=net.fq=0;net.ready=true;net.tries=0;net.joining=false;net.state='up';P.forEach(p=>p.buf=null);D.gapT=0;net.off=null;net.qEnv=0;net.pk=null;b.tg=null;
+function cSched(){if(net.host||net.rT||net.busy||!net.want||p2pOk())return;const mx=isG?40:4;if(net.tries>=mx){net.state='failed';if(isG)say('Не удалось переподключиться — меню → «Переподключить игру»',5);else setSt('Не удалось подключиться (нет ответа). Проверь код и интернет.');return}
+ const dl=Math.min(5000,800+net.tries*700);net.tries++;D.rc++;net.state='retry';if(isG)say('Связь с другом потеряна… переподключаюсь',2);nlog('P2P: переподключение #'+net.tries+' через '+dl+'мс');net.rT=setTimeout(()=>{net.rT=0;cJoin()},dl)}
+function cHi(o){net.sid=o.sn|0;net.fseq=net.fq=0;net.ready=true;net.tries=0;net.joining=false;net.state='up';net.sigTries=0;net.swap=null;net.stall=0;saveRoom('guest',net.code);P.forEach(p=>p.buf=null);D.gapT=0;net.off=null;net.qEnv=0;net.pk=null;b.tg=null;
  if(!isG){try{soloCareerBackup=JSON.parse(localStorage.getItem('sfpc')||'null')}catch(e){soloCareerBackup=null}}if(o.career)applyCareer(o.career);if(!isG){isG=true;ME=1;P[0].npc=P[1].npc=false;P[2].npc=P[3].npc=false;assignRoles();G.mode='net';P.forEach(p=>p.on=true);resetPos();go('net')}else say('Связь восстановлена',2);nlog('в игре, сессия '+net.sid)}
-function teardown(){net.want=false;clearTimeout(net.rT);net.rT=0;const c=net.conn;net.conn=null;if(c)closeC(c);closeFast();net.ready=false;net.joining=false;if(net.peer){try{net.peer.destroy()}catch(e){}}net.peer=null;net.state='idle';net.rtt=net.rttA=-1;net.rttMin=1e9;net.rttMax=0;net.hadFriend=false;net.busy=0;net.host=false;P.forEach(p=>p.buf=null)}
-function netRe(){net.tries=0;net.busy=0;if(net.conn)dead(net.conn,'ручной сброс');else if(!net.host){clearTimeout(net.rT);net.rT=0;net.want=true;cJoin()}}
+function teardown(){net.want=false;clearTimeout(net.rT);net.rT=0;clearTimeout(net.sigRT);net.sigRT=0;clearTimeout(net.cjT);net.cjT=0;net.rebinding=0;const c=net.conn;net.conn=null;if(c)closeC(c);closeFast();net.ready=false;net.joining=false;const pr=net.peer;net.peer=null;if(pr){try{pr.destroy()}catch(e){}}
+ net.state='idle';net.sig='none';net.sigWhy='';net.sigTries=0;net.swap=null;net.stall=0;net.rtt=net.rttA=-1;net.rttMin=1e9;net.rttMax=0;net.hadFriend=false;net.busy=0;net.host=false;P.forEach(p=>p.buf=null)}
+function netRe(sigOnly){net.tries=0;net.busy=0;
+ if(sigOnly||(net.sig!=='open'&&net.sig!=='none')){clearTimeout(net.sigRT);net.sigRT=0;net.sigTries=0;net.rebinding=0;sigRecover();if(sigOnly)return}
+ if(net.conn)dead(net.conn,'ручной сброс');else if(!net.host){clearTimeout(net.rT);net.rT=0;net.want=true;cJoin()}}
 /* --- приём --- */
 function onRaw(d,f){const t0=performance.now();onRaw0(d,f);const e=performance.now()-t0;D.proc+=(e-D.proc)*.05;if(e>D.procMax)D.procMax=e}
 function onRaw0(d,f){const now=performance.now();let o;try{o=JSON.parse(d)}catch(e){D.bad++;return}if(!o||typeof o.t!=='string'){D.bad++;return}
  net.lastRx=now;D.bi+=d.length;D.mi++;D.lastT=o.t;const t=o.t;
  if(t==='p'){tx({t:'o',n:o.n},f);return}if(t==='o'){rttS(now-o.n);return}
  if(t==='hello'){hHello(o);return}if(t==='hi'){if(!net.host)cHi(o);return}if(t==='busy'){if(!net.host){net.busy=1;nerr('комната занята')}return}
- if(!net.ready||o.sn!==net.sid){D.stale++;return}if(t==='career'){if(!net.host)applyCareer(o.career);return}if(t==='careerAction'){if(net.host)handleCareerAction(o);return}
+ if(!net.ready||o.sn!==net.sid){D.stale++;return}if(t==='rq'){onSwapReq(o);return}if(t==='rr'){onSwapRes(o);return}if(t==='role'){onRoleSet(o);return}if(t==='career'){if(!net.host)applyCareer(o.career);return}if(t==='careerAction'){if(net.host)handleCareerAction(o);return}
  if(f&&o.q!==undefined){if(!(o.q>net.fq)){D.stale++;return}if(net.fq&&o.q>net.fq+1)D.lost+=o.q-net.fq-1;net.fq=o.q;D.rxF++}
  switch(t){case's':hS(o,now);break;case'b':cB(o,now);break;case'w2':cW(o);break;case'rs':if(!net.host)cRs();break;case'k':case'g':case'tk':case'sl':case'f':hAct(o,now);break;case'fx':if(!net.host){say(o.m,o.s||2);if(o.c)cardF(o.c)}break;case'bd':if(!net.host)BD.play(o.d);break;case'fk':cFk(o);break}}
 function rttS(r){if(!(r>=0&&r<10000))return;net.rtt=r;net.rttA=net.rttA<0?r:net.rttA+(r-net.rttA)*.2;net.jit+=(Math.abs(r-net.rttA)-net.jit)*.2;if(r<net.rttMin)net.rttMin=r;if(r>net.rttMax)net.rttMax=r;net.lastPong=performance.now()}
@@ -799,8 +934,16 @@ function netTick(dt){if(!UP())return;tS+=dt;tB+=dt;const T=Math.round(performanc
   if(k!==lastB||tBs>.25){lastB=k;tBs=0;sendF({t:'b',b:bb,i:b.in?1:0,o:G.own,p:pp,la:net.maxAid,T})}}pushW2(false)}}
 /* --- служебное: пинг, сторожок, статистика --- */
 setInterval(()=>{const now=performance.now(),c=net.conn;
- if(c&&c.open){if(now-net.lastP>1000){net.lastP=now;tx({t:'p',n:now},1)}if(now-net.lastRx>7000)dead(c,'нет данных 7 с');else if(!net.ready&&now-net.openT>8000)dead(c,'нет hello')}
- if(net.host&&net.peer&&net.peer.disconnected&&!net.peer.destroyed&&now-net.rcT>4000){net.rcT=now;nlog('сигнальный сервер: переподключение');try{net.peer.reconnect()}catch(e){}}},500);
+ if(c&&c.open){
+  if(now-net.lastP>1000){net.lastP=now;net.pn++;tx({t:'p',n:now},net.pn%3?1:0)}
+  // Сторож смотрит на ИГРОВОЙ канал, а не на сигнальный сервер. Канал формально жив (DC open, ICE ok) — даём до 20 с тишины, фоновой вкладке — до 45 с.
+  const idle=now-net.lastRx,ok=p2pOk(c),lim=document.hidden?45000:ok?20000:7000;
+  net.stall=(ok&&idle>5000)?1:0;
+  if(idle>lim)dead(c,'нет данных '+Math.round(idle/1000)+' с'+(ok?' (канал формально открыт)':''));
+  else if(!net.ready&&now-net.openT>(ok?15000:8000))dead(c,'нет hello')}
+ // запасной сторож: сигнализация упала, а восстановление не запланировано
+ if((net.host||net.want)&&!net.sigRT&&!net.rebinding){const pr=net.peer;if(pr&&!pr.destroyed&&pr._live&&pr.disconnected)sigSchedule(0);else if(!pr&&net.host&&!p2pOk())sigSchedule(0)}
+ if((net.host||isG)&&net.code&&now-net.roomT>60000){net.roomT=now;saveRoom(net.host?'host':'guest',net.code)}},500);
 setInterval(()=>{const r=D.r;r.bo=D.bo;r.bi=D.bi;r.mo=D.mo;r.mi=D.mi;r.sn=D.sn;D.sn=0;D.bo=D.bi=D.mo=D.mi=0},1000);
 setInterval(async()=>{const c=net.conn;if(!c||!c.open||!c.peerConnection)return;try{const st=await c.peerConnection.getStats();let pair=null;const m={};st.forEach(s=>m[s.id]=s);st.forEach(s=>{if(s.type==='transport'&&s.selectedCandidatePairId)pair=m[s.selectedCandidatePairId]});if(!pair)st.forEach(s=>{if(s.type==='candidate-pair'&&s.nominated&&s.state==='succeeded')pair=s});
  if(pair){const l=m[pair.localCandidateId],r=m[pair.remoteCandidateId],lt=l&&l.candidateType,rt=r&&r.candidateType;net.pair=(lt==='relay'||rt==='relay')?'Relay (TURN)':'Direct (P2P)';net.pairInfo=(lt||'?')+' / '+(rt||'?')+' '+((l&&l.protocol)||'');net.pRtt=pair.currentRoundTripTime!=null?Math.round(pair.currentRoundTripTime*1000):-1;net.outBr=pair.availableOutgoingBitrate|0}}catch(e){}},2000);
@@ -808,11 +951,13 @@ function fpsT(ms){D.fN++;D.fT+=ms;if(ms>50){D.fd++;if(ms>D.fdw)D.fdw=ms;D.fdLast
 setInterval(()=>{const e=$('ping');if(!e)return;const on=isG||(net.host&&net.hadFriend);e.style.display=on?'block':'none';if(!on)return;const age=performance.now()-net.lastPong;let t,col;
  if(UP()){if(net.rttA<0||age>3000){t='нет ответа';col='#ff5a5a'}else{t=Math.round(net.rttA)+' мс';col=net.rttA<80?'#6bff8a':net.rttA<150?'#ffd23f':'#ff7a3a';if(net.pair.startsWith('Relay'))t+=' · R'}}
  else{t=net.state==='failed'?'нет связи':net.host?'друг не в сети':'переподключение…';col='#ff5a5a'}
- if(D.fps<30)t+=' ⚠FPS';e.textContent=t;e.style.color=col;if(ND.open)$('ndt').textContent=report()},250);
+ if(UP()&&net.sig!=='open'&&net.sig!=='none')t+=' · сервер ⚠';if(UP()&&net.stall)t+=' · нестабильно';if(D.fps<30)t+=' ⚠FPS';e.textContent=t;e.style.color=col;if(ND.open)$('ndt').textContent=report()},250);
 function report(){const c=net.conn,pc=c&&c.peerConnection,pr=net.peer,f=net.fast,now=performance.now(),a=x=>x<0||x>=1e9?'—':Math.round(x),kb=x=>(x/1024).toFixed(1),r=D.r;const Q=qual();let turn=0;try{turn=(JSON.parse(localStorage.sfTurn||'[]')||[]).length}catch(e){}
- return ['СЕТЕВОЙ ОТЧЁТ · STREET FOOTBALL · сеть v2 · '+new Date().toLocaleString(),
+ return ['СЕТЕВОЙ ОТЧЁТ · STREET FOOTBALL · сеть v4.2 · '+new Date().toLocaleString(),
  'Роль: '+(net.host?'ХОСТ (авторитет)':'КЛИЕНТ')+' · комната '+net.code+' · сессия '+net.sid+' · состояние: '+net.state+(UP()?' (в игре)':''),
- 'PeerJS: '+(pr?(pr.destroyed?'destroyed':pr.disconnected?'disconnected':pr.open?'open':'connecting'):'—')+' · reliable DC: '+(c&&c.dataChannel?c.dataChannel.readyState:'—')+' · fast DC mv: '+(f?f.readyState:'—'),
+ 'Сигнализация PeerJS: '+(pr?(pr.destroyed?'destroyed':pr.disconnected?'disconnected':pr.open?'open':'connecting'):'—')+' · статус игры: '+(SIGT[net.sig]||net.sig)+(net.sigWhy?' ('+net.sigWhy+')':'')+' · попыток возврата '+net.sigTries+' (всего '+D.sigRc+') · это НЕ состояние матча и НЕ состояние канала',
+ 'Игровое P2P: '+net.state+' · p2pOk='+(p2pOk()?'да':'нет')+' · reliable DC: '+(c&&c.dataChannel?c.dataChannel.readyState:'—')+' · fast DC mv: '+(f?f.readyState:'—')+' · игра '+(UP()?'продолжается':'не активна')+(net.stall?' · канал нестабилен':''),
+ 'Ошибки сигнализации (DataChannel не затрагивают): '+(D.sigE.length?D.sigE.join(' | '):'нет'),
  'ICE: '+(pc?pc.iceConnectionState+' / gather '+pc.iceGatheringState+' / signaling '+pc.signalingState+' / pc '+pc.connectionState:'—'),
  'Тип: '+net.pair+' ('+net.pairInfo+') · TURN в настройках: '+(turn?turn+' шт.':'нет, только STUN'),
  'RTT: сейчас '+a(net.rtt)+' мс · сглаж. '+a(net.rttA)+' · мин '+a(net.rttMin)+' · макс '+a(net.rttMax)+' · джиттер '+a(net.jit)+' · ICE-RTT '+a(net.pRtt)+' · последний pong '+(net.lastPong?((now-net.lastPong)/1000).toFixed(1)+' с назад':'—'),
@@ -853,7 +998,7 @@ function loop(now){requestAnimationFrame(loop);fpsT(now-last);const dt=Math.min(
  fx(dt,now);ren.render(scene,cam)}
 function hud(){const mm=G.mode;$('sc').innerHTML=mm==='train'?`ТРЕНИРОВКА · мяч ${Math.min(G.tr.n,8)}/8 · ${P[ME].role==='GK'?'сейвы':'голы'} ${G.tr.goals}`:`<b class="t0">${G.score[0]}</b> : <b class="t1">${G.score[1]}</b>`+(mm==='match'||mm==='over'?` <small>${Math.floor(Math.max(0,G.time)/60)}:${String(Math.floor(Math.max(0,G.time)%60)).padStart(2,'0')}</small>`:'');
  $('msg').textContent=G.msg;{const kh=P[ME].role==='GK'?kG():kF();if(kh!==khCur){khCur=kh;$('keys').innerHTML=kh}}$('own').textContent=G.own===ME?'● МЯЧ У ТЕБЯ':'';{const bp=b.p.clone().project(cam),e=$('bm');let x=bp.x,y=bp.y;if(bp.z>=1){x=-x;y=-y}e.style.display=(bp.z<1&&Math.abs(x)<.9&&y>-.55&&y<.9)?'none':'block';e.style.left=(50+cl(x,-.9,.9)*50)+'%';e.style.top=(50-cl(y,-.85,.85)*50)+'%'}$('stb').firstChild.style.width=st+'%';$('pw').firstChild.style.width=charge*100+'%';
- $('inf').innerHTML=`${CLUBS[S.club].n}${S.num?' №'+S.num:''} · рейтинг ${rating()}${G.mode==='match'&&S.cur?'<br>'+stage(S.cur)+' · vs '+OPP.full:''}${net.conn&&net.conn.open?'<br>🌐 ОБЩАЯ КАРЬЕРА'+(isG?'':' · код '+net.code):net.host&&net.peer?'<br>КОМНАТА '+net.code+' · ОЖИДАНИЕ ИГРОКА':''}`}
+ $('inf').innerHTML=`${CLUBS[S.club].n}${S.num?' №'+S.num:''} · рейтинг ${rating()}${G.mode==='match'&&S.cur?'<br>'+stage(S.cur)+' · vs '+OPP.full:''}${net.conn&&net.conn.open?'<br>🌐 КАРЬЕРА НА ДВОИХ'+(isG?'':' · код '+net.code):net.host&&net.peer?'<br>КОМНАТА '+net.code+' · ОЖИДАНИЕ ИГРОКА':''}`}
 /* ---------- ввод ---------- */
 let rebind=null;
 function onAct(a,dn){if(dn){switch(a){case'kick':charging=true;charge=0;break;case'pass':case'pass2':pass();break;case'tackle':tackle();break;case'slide':slide();break;case'fL':feint('L');break;case'fR':feint('R');break;case'fT':feint('T');break;
@@ -881,12 +1026,16 @@ const STORY0='2026 год. Тебе 16. Отец Виктор болеет, на
 function setPos(x){S.pos=x;S.pick=true;news('Начало пути: '+(x==='GK'?'вратарь':'нападающий')+' двора «Серый квартал».');save();assignRoles();dress();tab('num')}
 function signSp(id){const x=SPONS.find(q=>q.id===id);if(SPONS.filter(s=>S.sp[s.id]>0).length>=2+Math.floor(S.club/2))return;S.sp[id]=3;news('Контракт со спонсором '+x.n+' на 3 сезона.');save();dress();tab('spons')}
 function startTrain(){if(S.tp<=0)return;S.tp--;save();go('train')}
-const embK=(k,z=64)=>{const c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d');x.scale(z/64,z/64);x.beginPath();x.moveTo(8,6);x.lineTo(56,6);x.lineTo(56,34);x.quadraticCurveTo(56,54,32,60);x.quadraticCurveTo(8,54,8,34);x.closePath();x.fillStyle=k.a;x.fill();x.lineWidth=4;x.strokeStyle=k.b;x.stroke();x.fillStyle=k.b;x.font='bold 22px Impact,Arial Black,sans-serif';x.textAlign='center';x.fillText(k.n,32,40);return c.toDataURL()};
+const embK=(k,z=64)=>{if(window.CO&&CO.emb){const u=CO.emb(k,z);if(u)return u}const c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d');x.scale(z/64,z/64);x.beginPath();x.moveTo(8,6);x.lineTo(56,6);x.lineTo(56,34);x.quadraticCurveTo(56,54,32,60);x.quadraticCurveTo(8,54,8,34);x.closePath();x.fillStyle=k.a;x.fill();x.lineWidth=4;x.strokeStyle=k.b;x.stroke();x.fillStyle=k.b;x.font='bold 22px Impact,Arial Black,sans-serif';x.textAlign='center';x.fillText(k.n,32,40);return c.toDataURL()};
 const emb=(i,z)=>embK(KITS[i],z);
 const face=i=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,96);g.addColorStop(0,'#2a3a55');g.addColorStop(1,'#0c1422');x.fillStyle=g;x.fillRect(0,0,96,96);x.fillStyle=KITS[S.club].a;x.beginPath();x.ellipse(48,100,40,26,0,0,7);x.fill();const h=n=>'#'+n.toString(16).padStart(6,'0'),sk=i===0&&S.cl.sk>=0?SK[S.cl.sk]:SK[i],hr=i===0&&S.cl.hr>=0?HAIR[S.cl.hr]:HR[i];x.fillStyle=h(sk);x.fillRect(42,56,12,16);x.beginPath();x.ellipse(48,42,17,21,0,0,7);x.fill();x.fillStyle=h(hr);x.beginPath();x.ellipse(48,28,18,13,0,Math.PI,0);x.fill();x.fillStyle='#111';x.fillRect(40,42,4,3);x.fillRect(53,42,4,3);x.fillRect(44,53,9,2);return c.toDataURL()};
 const takenN=()=>{const a=new Set();for(let i=0;i<9;i++)a.add(((S.club+3)*(i*11+7))%99+1);return a};
 function pickNum(n){S.num=n;S.pick=false;save();dress();tab('num')}
-function leave(){const wasGuest=isG;teardown();isG=false;if(wasGuest&&soloCareerBackup){S=Object.assign(def(),soloCareerBackup);S.sk=Object.assign(def().sk,S.sk||{});save();applyClub();dress()}soloCareerBackup=null;ME=0;P.forEach((p,i)=>{p.npc=i>0;p.on=true});inGame=false;G.mode='menu';charging=false;tab('home')}
+function leave(force){const inRoom=isG||net.host||net.want;
+ if(!force&&inRoom&&!confirm('Выйти из комнаты? Друг будет отключён, общий матч остановится. Карьера на двоих сохранится.'))return;
+ const wasGuest=isG;teardown();if(inRoom)clearRoom();isG=false;
+ if(wasGuest&&soloCareerBackup){S=Object.assign(def(),soloCareerBackup);S.sk=Object.assign(def().sk,S.sk||{});save();applyClub();dress()}soloCareerBackup=null;
+ exitCoop();ME=0;P.forEach((p,i)=>{p.npc=i>0;p.on=true});inGame=false;G.mode='menu';charging=false;tab('home')}
 function startMatch(){if(isG){say('Матч и календарь запускает создатель комнаты.',3);return}if(S.pick){tab('num');return}if(S.of.length){tab('ctr');return}let e=nextEv();if(!e){genSeason();e=nextEv()}S.cur=e;OPP=oppOf(e);KIT.set(e);go('match');if(UP())pushW2(true)}
 ren.domElement.addEventListener('click',()=>{if(inGame&&!locked&&$('menu').style.display==='none')ren.domElement.requestPointerLock()});
 function pay(){if(S.money>=100&&S.debt>0){const a=Math.min(100,S.debt);S.money-=a;S.debt-=a;S.pd=(S.pd||0)+a;save();tab('fin')}}
@@ -897,7 +1046,7 @@ function askKey(a){rebind=a;tab('set','keys')}function resetKey(a){KB[a]=KBD[a];
 function resetKeys(){Object.assign(KB,KBD);S.kb={};save();tab('set','keys')}
 function R_play(){const nv=!!(net.conn&&net.conn.open),t=S.club,gk=(isG?P[ME].role:S.pos)==='GK',rn=gk?'Вратарь':'Нападающий';
  if(!S.pos&&!isG)return `<b style="font-size:24px">Глава 1. Двор</b><br>${STORY0}<hr><b>Кем ты хочешь стать?</b><br><button class="big hb" onclick="setPos('FW')">⚽ НАПАДАЮЩИЙ<small>Дриблинг, финты, отбор, удары по воротам — сильные и высокие.</small></button><button class="big hb" onclick="setPos('GK')">🧤 ВРАТАРЬ<small>Броски влево/вправо, прыжок, ловля, кулак, выброс рукой и вынос ногой.</small></button>`;
- if(isG)return `<div class="hd"><img src="${emb(t,56)}"><div><b style="font-size:22px">${CLUBS[t].n}</b><small>ОБЩАЯ КАРЬЕРА · сезон ${S.yr}</small></div><div class="rt">${rating()}<small>РЕЙТИНГ</small></div></div><div class="row"><span>Твоя роль</span><b>${rn}</b></div><div class="row"><span>Общий баланс</span><b style="color:#6be08a">$${S.money}</b></div><div class="row"><span>Долг семьи</span><b style="color:#ff8a7a">$${S.debt}</b></div><div class="stk">Вы с создателем комнаты играете за одну команду. Все матчи, результаты, деньги, долг и переходы по клубам общие. Вы оба можете выбирать клубы, подписывать спонсоров и распоряжаться общими деньгами.</div><button class="big" onclick="if(G.mode==='match'||G.mode==='free')go(G.mode,1);else say('Ожидаем следующий матч от создателя комнаты.',3)">▶ ВЕРНУТЬСЯ В ИГРУ</button><div class="row"><button onclick="tab('liga')">ТУРНИР</button><button onclick="tab('ctr')">КЛУБЫ</button><button onclick="tab('shop','fin')">ДЕНЬГИ</button></div><hr><small>${gk?kG().replace(/<br>/g,' · '):kF().replace(/<br>/g,' · ')}</small>`;
+ if(isG)return `<div class="hd"><img src="${emb(t,56)}"><div><b style="font-size:22px">${CLUBS[t].n}</b><small>КАРЬЕРА НА ДВОИХ · сезон ${S.yr}</small></div><div class="rt">${rating()}<small>РЕЙТИНГ</small></div></div><div class="row"><span>Твоя роль</span><b>${rn}</b></div><div class="row"><span>Общий баланс</span><b style="color:#6be08a">$${S.money}</b></div><div class="row"><span>Долг семьи</span><b style="color:#ff8a7a">$${S.debt}</b></div>${coGuestNext()}<div class="stk">Вы с создателем комнаты играете за одну команду. Все матчи, результаты, деньги, долг и переходы по клубам общие. Вы оба можете выбирать клубы, подписывать спонсоров и распоряжаться общими деньгами.</div><button class="big" onclick="resumeGame()">▶ ВЕРНУТЬСЯ В МАТЧ</button><div class="row"><button onclick="tab('liga')">ТУРНИР</button><button onclick="tab('ctr')">КЛУБЫ</button><button onclick="tab('shop','fin')">ДЕНЬГИ</button></div><hr><small>${gk?kG().replace(/<br>/g,' · '):kF().replace(/<br>/g,' · ')}</small>`;
  const e=nextEv(),o=e?oppOf(e):null;
  let h=`<div class="hd"><img src="${emb(t,56)}"><div><b style="font-size:22px">${CLUBS[t].n}${S.num?' · №'+S.num:''}</b><small>${CH[t]} · ${rn} · ${age()} лет · ${S.yr}</small></div><div class="rt">${rating()}<small>РЕЙТИНГ</small></div></div>`;
  h+=`<div class="row" style="margin-top:8px"><span>Долг семьи</span><b style="color:#ff8a7a">$${S.debt}</b></div><div class="bar" style="margin:0 0 6px"><i style="width:${cl(100-S.debt/250,0,100)}%"></i></div><small>Деньги $${S.money} · известность ${S.fame} · тренировки ${S.tp}${S.inj>0?' · 🤕 травма':''}${S.ult?' · ⚠ ультиматум':''}</small>`;
@@ -905,7 +1054,7 @@ function R_play(){const nv=!!(net.conn&&net.conn.open),t=S.club,gk=(isG?P[ME].ro
  if(S.pick)h+=`<div class="ban"><span>Выбери номер перед матчем</span><button onclick="tab('num')">НОМЕР</button></div>`;
  if(S.sum)h+=`<div class="nm"><b>🏁 ИТОГ СЕЗОНА ${S.sum.y}</b><br>${S.sum.pl}-е место в «${TIERS[S.sum.t].lg}» · кубок: ${S.sum.cup} · приз $${S.sum.pz}<br><button onclick="coopAction('clearSummary')">Понятно</button></div>`;
  if(e)h+=`<div class="nm"><small>${stage(e)}</small><div class="vs"><img src="${emb(t,56)}"><b>ТЫ</b><span>VS</span><b>${o.full}</b><img src="${embK(o,56)}"></div><div class="row"><small>Сила соперника ${o.lv}</small><div class="bar"><i style="width:${cl(o.lv,0,100)}%"></i></div></div><div class="stk">${stakes(e)}</div><button class="big" onclick="startMatch()">⚽ ИГРАТЬ МАТЧ (2 мин)</button></div>`;
- h+=`<button onclick="go('free')">Свободная игра</button>${nv?'':`<button ${S.tp>0?'':'disabled'} onclick="startTrain()">Тренировка (осталось ${S.tp})</button>`}${inGame?' <button class="big" onclick="go(G.mode,1)">▶ ВЕРНУТЬСЯ В МАТЧ</button>':''}<br><small>${nv?'🌐 Друг подключён. Ты — '+rn.toLowerCase()+', друг — '+(gk?'нападающий':'вратарь')+'.':net.peer?'Ждём друга… код комнаты '+net.code:'Одиночная игра: напарник — ИИ.'}</small>`;
+ h+=`<button onclick="go('free')">Свободная игра</button>${nv?'':`<button ${S.tp>0?'':'disabled'} onclick="startTrain()">Тренировка (осталось ${S.tp})</button>`}${inGame?' <button class="big" onclick="resumeGame()">▶ ВЕРНУТЬСЯ В МАТЧ</button>':''}<br><small>${nv?'🌐 Друг подключён. Ты — '+rn.toLowerCase()+', друг — '+(gk?'нападающий':'вратарь')+'.':net.peer?'Ждём друга… код комнаты '+net.code:'Одиночная игра: напарник — ИИ.'}</small>`;
  if(S.rep&&S.rep.length)h+=`<hr><b>Последний матч</b><ul class="rep">${S.rep.map(x=>'<li>'+x+'</li>').join('')}</ul>`;
  if(S.news.length)h+=`<hr><b>Новости карьеры</b><br>${S.news.slice(0,4).map(x=>'<small>'+x+'</small>').join('<br>')}`;return h}
 function R_liga(){const t=S.club,tb=tbSorted(),cu=S.cup;
@@ -927,12 +1076,12 @@ function R_set(sb){const bt=(o,k)=>`<button class="${GF[k]===o[0]?'on':''}" oncl
  if(sb==='keys')return `<small>${rebind?'<b style="color:#ffd23f">Нажми клавишу или кнопку мыши (кроме левой) для «'+ACT.find(a=>a[0]===rebind)[1]+'». Esc — отмена.</b>':'Нажми «Изменить» и затем нужную клавишу. Занятая клавиша меняется местами.'}</small><div class="kb" style="margin-top:8px">`+ACT.map(([a,n])=>`<span>${n}</span><button onclick="askKey('${a}')" class="${rebind===a?'on':''}">${kn(KB[a])}</button><button onclick="resetKey('${a}')" title="По умолчанию">↺</button>`).join('')+`</div><hr><button onclick="resetKeys()">Вернуть всё по умолчанию</button>`;
  return `<div class="row"><span>Чувствительность мыши</span><input type="range" min=".3" max="2.5" step=".1" value="${S.sens}" oninput="S.sens=+this.value;save()" style="width:200px;text-transform:none"></div><div class="row"><span>Громкость</span><input type="range" min="0" max="1" step=".05" value="${GF.v}" oninput="GF.v=+this.value;snd.vol();saveG()" style="width:200px;text-transform:none"></div><div class="row"><span>Поле зрения (FOV)</span><input type="range" min="70" max="105" step="1" value="${GF.fov||84}" oninput="GF.fov=+this.value;applyQ()" style="width:200px;text-transform:none"></div>`}
 function tab0(n,sub){if(ALI[n]){sub=ALI[n][1];n=ALI[n][0]}curTab=n;if(sub)curSub[n]=sub;const sb=curSub[n]||(SUBS[n]&&SUBS[n][0][0]),hm=n==='home'||n==='net',p=$('pn');
- $('tabs').innerHTML=hm?'':`<button onclick="leave()">← Меню</button>`+NAV.map(([a,t])=>`<button class="${a===n?'on':''}" onclick="tab('${a}')">${t}</button>`).join('');
+ $('tabs').innerHTML=hm?'':(netOn()&&inGame?'<button class="big" onclick="resumeGame()">▶ В ИГРУ</button>':'')+`<button onclick="leave()">← Меню</button>`+NAV.map(([a,t])=>`<button class="${a===n?'on':''}" onclick="tab('${a}')">${t}</button>`).join('');
  const subh=SUBS[n]?`<div class="sub">${SUBS[n].map(([a,t])=>`<button class="${a===sb?'on':''}" onclick="tab('${n}','${a}')">${t}</button>`).join('')}</div>`:'';let h='';
- if(n==='home')h=`<section class="homeHero"><div class="eyebrow"><i></i> STREET FOOTBALL EXPERIENCE</div><div class="homeTitle">ТВОЯ ИГРА.<br><em>ТВОЯ ЛЕГЕНДА.</em></div><p class="homeLead">Начни во дворе, пробейся в большой футбол и создай собственную историю.</p></section><div class="homeActions"><button class="homeCard soloCard" onclick="tab('play')"><span class="homeCardIcon">⚽</span><span class="homeCardTitle">ОДИНОЧНАЯ КАРЬЕРА</span><small>Лиги · клубы · кубки · развитие игрока</small><b class="homeCardGo">НАЧАТЬ ИГРУ <i>↗</i></b></button><button class="homeCard onlineCard" onclick="tab('net')"><span class="homeCardIcon">⌁</span><span class="homeCardTitle">ИГРА ПО СЕТИ</span><small>Совместная карьера: нападающий + вратарь, один сюжет и общий прогресс</small><b class="homeCardGo">ИГРАТЬ ВДВОЁМ <i>↗</i></b></button></div><div class="homeFooter"><button class="utilityBtn" onclick="tab('set')">⚙ НАСТРОЙКИ И УПРАВЛЕНИЕ</button><span>Выбери режим и выходи на поле.</span></div>`;
- else if(n==='net')h=`<div class="sectionHead"><div><div class="eyebrow"><i></i> ONLINE MATCH</div><b>ИГРА С ДРУГОМ</b><small>Создай комнату, выйди на поле и дождись подключения друга.</small></div><span class="onlineMark"><i></i> ONLINE</span></div><div class="netActions"><div class="netCreate"><div class="netIcon">＋</div><b>СОЗДАТЬ КОМНАТУ</b><small>Ты будешь нападающим или вратарём. Друг займёт вторую роль.</small><button class="big" onclick="hostRoom()">СОЗДАТЬ КОМНАТУ</button></div><div class="netJoin"><div class="netIcon">↗</div><b>ПОДКЛЮЧИТЬСЯ</b><small>Подключись к общей карьере по коду создателя.</small><div class="joinLine"><input id="cd" maxlength="4" placeholder="КОД" autocomplete="off" aria-label="Код комнаты"><button onclick="joinRoom($('cd').value)">ВОЙТИ</button></div></div></div><div id="st" class="netStatus" style="margin-top:14px"></div><div class="netHint">ⓘ Создатель комнаты выйдет на поле и дождётся второго игрока. После подключения общий матч начнётся автоматически.</div>`;
+ if(n==='home')h=`<section class="homeHero"><div class="eyebrow"><i></i> STREET FOOTBALL EXPERIENCE</div><div class="homeTitle">ТВОЯ ИГРА.<br><em>ТВОЯ ЛЕГЕНДА.</em></div><p class="homeLead">Начни во дворе, пробейся в большой футбол и создай собственную историю.</p></section><div class="homeActions"><button class="homeCard soloCard" onclick="tab('play')"><span class="homeCardIcon">⚽</span><span class="homeCardTitle">ОДИНОЧНАЯ КАРЬЕРА</span><small>Лиги · клубы · кубки · развитие игрока</small><b class="homeCardGo">НАЧАТЬ ИГРУ <i>↗</i></b></button><button class="homeCard onlineCard" onclick="tab('net')"><span class="homeCardIcon">⌁</span><span class="homeCardTitle">ИГРА ПО СЕТИ</span><small>Карьера на двоих: сам выбираешь роль — нападающий или вратарь. Общий клуб, деньги и сезоны</small><b class="homeCardGo">ИГРАТЬ ВДВОЁМ <i>↗</i></b></button></div><div class="homeFooter"><button class="utilityBtn" onclick="tab('set')">⚙ НАСТРОЙКИ И УПРАВЛЕНИЕ</button><span>Выбери режим и выходи на поле.</span></div>`;
+ else if(n==='net')h=R_net();
  else if(n==='play')h=R_play();else if(n==='liga')h=R_liga();else if(n==='team')h=TM.view();else if(n==='tour')h=TN.view();else if(n==='ctr')h=R_ctr();else if(n==='cups')h=R_cups();else if(n==='me')h=R_me(sb);else if(n==='shop')h=R_shop(sb);else if(n==='set')h=R_set(sb);
- p.innerHTML=subh+h;p.style.animation='none';void p.offsetWidth;p.style.animation=''}
+ p.innerHTML=netBar()+subh+h;if(n==='net'&&net.host)roomSt();p.style.animation='none';void p.offsetWidth;p.style.animation=''}
 
 
 /* ===== v3.0: хаб, создание героя, кубок-кино ===== */
@@ -1125,7 +1274,7 @@ hud=(f=>function(){f();if(G.mode==='pen')$('sc').innerHTML=`ПЕНАЛЬТИ <b 
 fx=(f=>function(dt,now){f(dt,now);if(cn.on)return;const r=TK.ref,on=G.mode==='match'||G.mode==='pen';r.visible=on&&!hubMode;if(!on)return;const tx=G.mode==='pen'?7:cl(b.p.x+5,-11,11),tz=G.mode==='pen'?0:cl(b.p.z*.8-3,-18,18),k=Math.min(1,dt*.8);r.position.x+=(tx-r.position.x)*k*2;r.position.z+=(tz-r.position.z)*k*2;r.rotation.y=Math.atan2(-(b.p.x-r.position.x),-(b.p.z-r.position.z));
  P.forEach(p=>{p.mesh.rotation.x=p===P[ME]?0:p.fall>0?1.45*fallK(p):p.slT>0?1.1:0});const m=P[ME];if(!hubMode&&G.mode!=='menu'){if(m.slT>0){const u=Math.sin(Math.PI*cl(1-m.slT/.55,0,1));cam.position.y-=u;cam.rotation.x-=.25*u}if(m.fall>0){const u=fallK(m);cam.position.y-=.8*u;cam.rotation.z+=.5*u}}})(fx);
 
-/* ===== v4.1: сеть v3 (метки времени, адаптивный буфер, предсказание ударов) + судья, штрафной по свистку, падения, удаления, возврат в меню ===== */
+/* ===== v4.2 (основа v4.1): карьера на двоих, роли, возврат в матч, сигнализация/P2P раздельно. Ниже — v4.1: сеть v3 (метки времени, адаптивный буфер, предсказание ударов) + судья, штрафной по свистку, падения, удаления, возврат в меню ===== */
 const FALL=2.4,fallK=p=>{if(!(p.fall>0))return 0;const T=p.fallT||FALL,u=1-p.fall/T,sm=x=>x*x*(3-2*x);return u<.12?sm(u/.12):u<.72?1:1-sm((u-.72)/.28)};
 function ballCorr(dt){const g=b.tg;if(!g||G.own>=0||!b.vt)return;b.tgA=(b.tgA||0)+dt;if(b.tgA>.5){b.tg=null;return}
  b.vt.y-=9.8*dt;g.x+=b.vt.x*dt;g.z+=b.vt.z*dt;g.y=Math.max(R,g.y+b.vt.y*dt);
@@ -1176,4 +1325,379 @@ function afterMatch(){if(G.mode!=='over')return;setMode('free');if(cn.on||cn.pla
 document.addEventListener('visibilitychange',()=>{if(document.hidden){D.hid++;D.hidT=performance.now();nlog('вкладка скрыта')}else{D.hidMs+=performance.now()-(D.hidT||performance.now());nlog('вкладка активна: сброс буферов');P.forEach(p=>p.buf=null);net.off=null;net.qEnv=0;D.gapT=0;b.tg=null;last=performance.now()}});
 TK.init();applyClub();
 
-</script></body></html>
+</script><script>
+/* ===== v5.0: КУБКИ МИРА, ФИЛЬМ, КАПИТАН, ПОДКАТЫ, НОВЫЙ ПЕРСОНАЖ ===== */
+(()=>{
+const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+const PAL=[['#d32f2f','#ffffff'],['#1565c0','#ffffff'],['#111111','#ffd23f'],['#2e7d32','#ffffff'],['#ffffff','#1565c0'],['#f57c00','#111111'],['#6a1b9a','#ffffff'],['#00838f','#ffffff'],['#ffd23f','#1b1b1b'],['#8e1b2c','#f2c230'],['#37474f','#ffffff'],['#ffffff','#d32f2f'],['#0d47a1','#ffd23f'],['#c62828','#111111'],['#1b5e20','#ffd23f'],['#3949ab','#e0e0e0']];
+/* id, имя, флаг(3 цвета), направление, континент, лига, кубок, города, суффиксы */
+const CN=[
+['ENG','Англия',['#ffffff','#cf142b','#ffffff'],'h','EU','Премьер-лига','Кубок Англии',['Лондон','Манчестер','Ливерпуль','Бирмингем','Лидс','Ньюкасл','Шеффилд','Лестер','Бристоль','Брайтон','Ноттингем','Саутгемптон','Норвич','Ковентри','Дерби','Брэдфорд'],['Роверс','Харриерс','Кингс','Лайонс']],
+['ESP','Испания',['#cf142b','#ffc400','#cf142b'],'h','EU','Ла Лига','Кубок Короля',['Мадрид','Барселона','Севилья','Валенсия','Бильбао','Сарагоса','Малага','Вильярреал','Гранада','Виго','Мальорка','Овьедо','Леванте','Кордова','Альмерия','Жирона'],['Нова','Эстрелья','Сол','Рохос']],
+['ITA','Италия',['#1a8f3c','#ffffff','#d32f2f'],'v','EU','Серия A','Кубок Италии',['Милан','Рим','Турин','Неаполь','Флоренция','Болонья','Генуя','Бергамо','Верона','Парма','Лечче','Кальяри','Удине','Венеция','Комо','Салерно'],['Аквила','Росса','Нера','Дельфино']],
+['GER','Германия',['#111111','#d32f2f','#ffcc00'],'h','EU','Бундеслига','Кубок Германии',['Мюнхен','Берлин','Дортмунд','Гамбург','Лейпциг','Кёльн','Штутгарт','Франкфурт','Бремен','Майнц','Аугсбург','Фрайбург','Бохум','Ганновер','Нюрнберг','Дюссельдорф'],['Адлер','Блау','Штерн','Рот']],
+['FRA','Франция',['#1e3fa8','#ffffff','#d32f2f'],'v','EU','Лига 1','Кубок Франции',['Париж','Марсель','Лион','Лилль','Ницца','Ренн','Монако','Нант','Лорьян','Страсбург','Тулуза','Лан','Бордо','Брест','Реймс','Монпелье'],['Этуаль','Руж','Ройяль','Орор']],
+['RUS','Россия',['#ffffff','#1e3fa8','#d32f2f'],'h','EU','Российская Премьер-лига','Кубок России',['Москва','Санкт-Петербург','Краснодар','Казань','Самара','Екатеринбург','Ростов','Сочи','Уфа','Грозный','Тула','Нижний Новгород','Воронеж','Омск','Волгоград','Калининград'],['Звезда','Заря','Богатыри','Сокол']],
+['BRA','Бразилия',['#1a8f3c','#ffdf00','#1a8f3c'],'h','SA','Бразилейрао','Кубок Бразилии',['Сан-Паулу','Рио','Белу-Оризонти','Порту-Алегри','Ресифи','Сальвадор','Куритиба','Форталеза','Гояния','Сантос','Бразилиа','Манаус','Белен','Витория','Натал','Масейо'],['Эстрела','Верде','Ураган','Онса']],
+['ARG','Аргентина',['#75aadb','#ffffff','#75aadb'],'h','SA','Примера','Кубок Аргентины',['Буэнос-Айрес','Росарио','Кордова','Ла-Плата','Мендоса','Тукуман','Санта-Фе','Сальта','Авельянеда','Ланус','Мар-дель-Плата','Сан-Хуан','Ресистенсия','Корриентес','Парана','Неукен'],['Гаучо','Селесте','Пампа','Кондор']],
+['POR','Португалия',['#1a8f3c','#d32f2f','#d32f2f'],'v','EU','Примейра-лига','Кубок Португалии',['Лиссабон','Порту','Брага','Гимарайнш','Коимбра','Фару','Авейру','Визеу','Лейрия','Сетубал','Эвора','Фуншал','Томар','Виана','Аморим','Эштрела'],['Лузо','Дорадо','Маринос','Лобос']],
+['NED','Нидерланды',['#d32f2f','#ffffff','#1e3fa8'],'h','EU','Эредивизи','Кубок Нидерландов',['Амстердам','Роттердам','Эйндховен','Утрехт','Гаага','Тилбург','Гронинген','Неймеген','Алкмаар','Арнем','Зволле','Девентер','Бреда','Лейден','Маастрихт','Харлем'],['Оранье','Кломпен','Дейк','Лейв']],
+['TUR','Турция',['#d32f2f','#ffffff','#d32f2f'],'h','EU','Суперлига','Кубок Турции',['Стамбул','Анкара','Измир','Трабзон','Бурса','Анталья','Конья','Адана','Самсун','Кайсери','Газиантеп','Мерсин','Эскишехир','Диярбакыр','Малатья','Ризе'],['Юлдуз','Аслан','Кара','Шахин']],
+['USA','США',['#b22234','#ffffff','#3c3b6e'],'h','SA','MLS','Кубок США',['Нью-Йорк','Лос-Анджелес','Чикаго','Сиэтл','Остин','Атланта','Майами','Портленд','Денвер','Даллас','Бостон','Орландо','Нэшвилл','Канзас-Сити','Сан-Хосе','Филадельфия'],['Иглс','Райдерс','Колорс','Рейнджеры']],
+['NGA','Нигерия',['#1a8f3c','#ffffff','#1a8f3c'],'v','AF','Премьер-лига Нигерии','Кубок Нигерии',['Лагос','Абуджа','Кано','Ибадан','Порт-Харкорт','Энугу','Калабар','Кадуна','Ойо','Варри','Бенин-Сити','Йола','Сокото','Джос','Увело','Абеокута'],['Игл','Пантерс','Стар','Тайгерс']],
+['JPN','Япония',['#ffffff','#d32f2f','#ffffff'],'h','AS','Джей-лига','Кубок Императора',['Токио','Осака','Нагоя','Киото','Саппоро','Фукуока','Кобе','Иокогама','Хиросима','Сендай','Кавасаки','Ниигата','Сидзуока','Касима','Урава','Нара'],['Сакура','Рюу','Хикари','Кайдзю']],
+['MAR','Марокко',['#c1272d','#1a8f3c','#c1272d'],'h','AF','Ботола','Кубок Трона',['Касабланка','Рабат','Марракеш','Фес','Танжер','Агадир','Мекнес','Уджда','Тетуан','Сале','Эль-Джадида','Бени-Меллаль','Надор','Кенитра','Сафи','Тифлет'],['Атлас','Лайонс','Саху','Зелидж']]
+];
+const EXTRA={EU:['Хорватия','Бельгия','Дания','Швейцария','Польша','Швеция','Украина','Австрия','Чехия','Сербия'],SA:['Уругвай','Колумбия','Чили','Мексика','Парагвай','Эквадор','Перу','Венесуэла','Боливия','Канада','Коста-Рика','Панама','Ямайка'],AF:['Египет','Сенегал','Гана','Камерун','Алжир','Тунис','Кот-д’Ивуар','Мали','ЮАР','ДР Конго','Буркина-Фасо','Гвинея','Габон','Ангола'],AS:['Южная Корея','Иран','Австралия','Саудовская Аравия','Катар','Узбекистан','Ирак','ОАЭ','Китай','Оман','Иордания','Сирия','Таиланд','Вьетнам','Индия']};
+const TCOL={},CLB={},CUPD={},CNI={};
+CN.forEach((a,ci)=>{CNI[a[0]]=a;CLB[a[0]]=a[7].map((x,i)=>{const nm=x+' '+a[8][i%4];TCOL[nm]=[PAL[(i*3+ci)%16][0],PAL[(i*3+ci)%16][1],i%5];return nm});TCOL[a[1]]=[a[2][0],a[2][1],1]});
+const flagOf=nm=>CN.find(c=>c[1]===nm);
+const TR=['cup','big','globe','crown','star'],TC=[0xffc933,0xdfe3e8,0xe6b422,0xc8d6ff,0xffb36b],LC=[0xffd9a0,0xbfe0ff,0xffc0e0,0xc8ffc8];
+const FIX={WC:['globe',0xffc933],CL:['big',0xdfe3e8],EURO:['star',0xdfe3e8],D_ENG:['big',0xdfe3e8],L_ESP:['crown',0xffc933],COPA:['cup',0xe6b422],EL:['big',0xffb36b],LIB:['crown',0xe6b422],CWC:['globe',0xdfe3e8]};
+const addC=(id,o)=>{const h=hh(id),f=FIX[id];CUPD[id]=Object.assign({id,tr:f?f[0]:TR[h%5],tc:f?f[1]:TC[(h>>3)%5],fxm:(h>>5)%4,lc:LC[(h>>7)%4]},o)};
+CN.forEach(a=>{const fl=a[2].concat(['#ffd23f']);addC('D_'+a[0],{n:a[6],kind:'dom',cn:a[0],pool:()=>CLB[a[0]],pal:fl,ic:'🏆'});addC('L_'+a[0],{n:a[5]+' — плей-офф',kind:'lg',cn:a[0],pool:()=>CLB[a[0]],pal:fl,ic:'👑'})});
+const natPool=co=>()=>CN.filter(c=>c[4]===co).map(c=>c[1]).concat(EXTRA[co]);
+const clubPool=cos=>()=>CN.filter(c=>cos.includes(c[4])).flatMap(c=>CLB[c[0]]);
+addC('EURO',{n:'Кубок Евро',kind:'nat',co:'EU',pool:natPool('EU'),pal:['#1e5bd8','#ffd23f','#ffffff','#ff4057'],ic:'⭐'});
+addC('COPA',{n:'Копа Америка',kind:'nat',co:'SA',pool:natPool('SA'),pal:['#ffd23f','#1a8f3c','#1e5bd8','#ffffff'],ic:'🏆'});
+addC('AFCON',{n:'Кубок Африки',kind:'nat',co:'AF',pool:natPool('AF'),pal:['#1a8f3c','#ffd23f','#d32f2f','#ffffff'],ic:'🦁'});
+addC('ASIA',{n:'Кубок Азии',kind:'nat',co:'AS',pool:natPool('AS'),pal:['#d32f2f','#ffffff','#ffd23f','#35d8ff'],ic:'🏯'});
+addC('WC',{n:'Чемпионат мира',kind:'nat',co:'*',pool:()=>CN.map(c=>c[1]).concat(EXTRA.EU,EXTRA.SA,EXTRA.AF,EXTRA.AS),pal:['#ffd23f','#ffffff','#35d8ff','#ff4057','#7cff00'],ic:'🌍'});
+addC('CL',{n:'Лига чемпионов',kind:'club',co:'EU',pool:clubPool(['EU']),pal:['#1e5bd8','#ffffff','#ffd23f','#9b5cff'],ic:'⭐'});
+addC('EL',{n:'Лига Европы',kind:'club',co:'EU',pool:clubPool(['EU']),pal:['#ff8a1f','#ffffff','#111111','#ffd23f'],ic:'🥈'});
+addC('LIB',{n:'Кубок Либертадорес',kind:'club',co:'SA',pool:clubPool(['SA']),pal:['#1a8f3c','#ffd23f','#ffffff','#d32f2f'],ic:'🏆'});
+addC('CWC',{n:'Клубный чемпионат мира',kind:'club',co:'*',pool:clubPool(['EU','SA','AF','AS']),pal:['#ffd23f','#ffffff','#35d8ff','#ff4057'],ic:'🌐'});
+Object.values(CUPD).forEach(d=>{if(!TROPHS.find(x=>x.id===d.id))TROPHS.push({id:d.id,n:d.n,ic:d.ic})});
+/* --- сложность и форма --- */
+TN.nm=()=>{const d=CUPD[S.tn.id];return d?d.n:'Турнир'};
+TN.lv=(f=>n=>f(n)+((S.tn&&S.tn.dif)||0))(TN.lv);
+TN.opp=(f=>function(e){const o=f.call(TN,e),c=TCOL[o.full];if(c){o.a=c[0];o.b=c[1];o.s=c[2]||0}return o})(TN.opp);
+const short=n=>n.replace(/[^А-Яа-яA-Za-z]/g,'').slice(0,3).toUpperCase();
+function applyCupKit(){const t=S.tn;if(!t||!t.alive||!t.mine)return;const c=TCOL[t.mine]||PAL[0];Object.assign(KITS[S.club],{a:c[0],b:c[1],s:c[2]||0,n:short(t.mine)});CLUBS[S.club].n=t.mine}
+applyClub=(f=>function(){f();if(S.tn&&S.tn.alive&&S.tn.mine){applyCupKit();STAD.set(S.club,KITS[S.club].a,KITS[S.club].b,STN[S.club])}})(applyClub);
+/* --- капитан --- */
+const capName=t=>t===0?(S.nm||'ТЫ'):(FN[hh(OPP.full||'x')%16][0]+'. '+LN[(hh(OPP.full||'x')>>5)%16]);
+TM.view=(f=>function(){return f().replace('(ТЫ)','(ТЫ · капитан)').replace('<div class="kits">',`<div class="row"><span>🅲 Капитан команды</span><b>${capName(0)}</b></div><div class="kits">`)})(TM.view);
+go=(f=>function(m,keep){f(m,keep);if(m==='match'&&!keep&&!isG)setTimeout(()=>{if(G.mode==='match')say(`Капитаны: ${capName(0)} · ${capName(1)} — жеребьёвка, играем!`,3.5)},2800)})(go);
+/* --- старт турнира --- */
+function startCup(id,mine,dif){const d=CUPD[id];if(isG||UP()){say('Кубки мира — в одиночной игре',3);return}
+ if(!S.pos){say('Сначала создай героя: ОДИНОЧНАЯ ИГРА',3);return}if(S.pick){tab('num');return}
+ if(S.tn&&S.tn.alive){say('Сначала доиграй текущий турнир',3);return}
+ const tm=[mine,...shuf(d.pool().filter(x=>x!==mine)).slice(0,15)];
+ S.tn={id,alive:1,tm,br:[Array.from({length:8},(_,i)=>({a:2*i,b:2*i+1}))],dif:dif||0,mine};
+ const ev=r=>({k:'T',c:10+r,home:r%2===0});S.cal.splice(S.ci,0,ev(0),ev(1),ev(2),ev(3));
+ applyCupKit();STAD.set(S.club,KITS[S.club].a,KITS[S.club].b,STN[S.club]);news('Стартовал турнир «'+d.n+'» за '+mine);syncOpp();save();dress();tab('play')}
+TN.after=(f=>function(e,win,dr,adv,rep){const t=S.tn,r=e.c-10,id=t&&t.id;f.call(TN,e,win,dr,adv,rep);if(!t||!CUPD[id])return;
+ if(adv&&r===3&&!UP()&&!isG){cn.plan=1;cn.cid=id;cn.revert=1;setTimeout(()=>startCine('cup',CUPD[id].n,false),2600)}
+ else if(!t.alive&&t.mine){applyClub();dress()}})(TN.after);
+cnFinish=(f=>function(){const rv=cn.revert;cn.revert=0;cn.cs=null;const c=$('cC');if(c)c.style.opacity=0;f();if(rv){applyClub();dress()}})(cnFinish);
+/* --- интерфейс кубков --- */
+const W={c:null,k:null,m:null,d:0};
+const flg=c=>`<i class="flg" style="background:linear-gradient(${c[3]==='v'?'90deg':'180deg'},${c[2][0]} 0 33.3%,${c[2][1]} 33.3% 66.6%,${c[2][2]} 66.6%)"></i>`;
+const won=id=>S.tr.filter(x=>x.id===id).length;
+window.WCUP={pc(i){W.c=i;W.k=null;W.m=null;tab('wc')},pk(id){W.k=id;const d=CUPD[id];W.m=d.kind==='nat'?CNI[W.c][1]:null;tab('wc')},pm(i){W.m=CLB[W.c][i];tab('wc')},pd(v){W.d=v;tab('wc')},back(){if(W.k)W.k=null;else W.c=null;tab('wc')},go(){startCup(W.k,W.m,W.d)},
+view(){
+ if(!W.c)return `<div class="row"><b style="font-size:24px">🌍 КУБКИ МИРА</b><span>${Object.keys(CUPD).length} турниров · ${CN.length} стран</span></div><small>Выбери страну — получишь её кубок, лигу, континентальные и мировые турниры. Побеждай в финалах и забирай трофеи!</small><div class="cards" style="margin-top:10px">`+CN.map(c=>`<button class="cc cty" onclick="WCUP.pc('${c[0]}')">${flg(c)}<b>${c[1]}</b><small>${c[5]}</small></button>`).join('')+`</div>`;
+ const c=CNI[W.c],ids=['D_'+c[0],'L_'+c[0]];Object.values(CUPD).forEach(d=>{if(d.kind!=='dom'&&d.kind!=='lg'&&(d.co==='*'||d.co===c[4]))ids.push(d.id)});
+ let h=`<div class="row"><span><button onclick="WCUP.back()">← Назад</button> ${flg(c)} <b style="font-size:24px">${c[1]}</b></span><span>${TROPHS.filter(x=>CUPD[x.id]&&won(x.id)).length} трофеев получено</span></div>`;
+ if(!W.k)return h+`<div class="cards">`+ids.map(id=>{const d=CUPD[id],n=won(id);return `<button class="cc ${n?'cur':''}" onclick="WCUP.pk('${id}')"><span style="font-size:28px">${d.ic}</span><b>${d.n}</b><small>${{dom:'Национальный кубок · 16 клубов',lg:'Чемпионат · плей-офф 16 клубов',nat:'Сборные · 16 команд',club:'Клубы · 16 команд'}[d.kind]}</small><span>${n?'🏆 ×'+n:'не выигран'}</span></button>`}).join('')+`</div>`;
+ const d=CUPD[W.k];h+=`<div class="row"><b style="font-size:22px">${d.ic} ${d.n}</b><span>1/8 → 1/4 → полуфинал → ФИНАЛ</span></div>`;
+ if(d.kind==='nat')h+=`<div class="row"><span>Ты играешь за сборную</span><b>${flg(c)} ${c[1]}</b></div>`;
+ else h+=`<b>Выбери свой клуб</b><div class="cards" style="margin:6px 0">`+CLB[c[0]].map((n,i)=>{const k=TCOL[n];return `<button class="cc ${W.m===n?'cur':''}" style="width:160px" onclick="WCUP.pm(${i})"><i class="flg" style="background:linear-gradient(90deg,${k[0]} 50%,${k[1]} 50%)"></i><b style="font-size:14px">${n}</b></button>`}).join('')+`</div>`;
+ h+=`<b>Сложность</b><div>`+[[-6,'Новичок'],[0,'Игрок'],[8,'Легенда']].map(([v,t])=>`<button class="${W.d===v?'on':''}" onclick="WCUP.pd(${v})">${t}</button>`).join('')+`</div><hr><small>🅲 Ты — капитан команды: выводишь её на поле и поднимаешь кубок. Ничья в плей-офф — серия пенальти.</small><br>`;
+ return h+`<button class="big" ${W.m?'':'disabled'} onclick="WCUP.go()">▶ НАЧАТЬ ТУРНИР</button>`}};
+NAV.splice(5,0,['wc','КУБКИ МИРА']);
+tab0=(f=>function(n,sub){if(n==='wc'){f('wc',sub);$('pn').innerHTML=WCUP.view();return}f(n,sub);
+ if(n==='home'){const p=$('pn');p.innerHTML=p.innerHTML.replace('ОДИНОЧНАЯ КАРЬЕРА','ОДИНОЧНАЯ ИГРА').replace('<div class="homeFooter">',`<div class="homeActions" style="margin-top:14px"><button class="homeCard cupCard" onclick="tab('wc')"><span class="homeCardIcon">🌍</span><span class="homeCardTitle">КУБКИ МИРА</span><small>${Object.keys(CUPD).length} турниров: Кубок Евро, Кубок Англии, Ла Лига и другие</small><b class="homeCardGo">ВЫБРАТЬ СТРАНУ <i>↗</i></b></button><button class="homeCard filmCard" onclick="FILM.start()"><span class="homeCardIcon">🎬</span><span class="homeCardTitle">ФИЛЬМ</span><small>Короткий фильм: что нового в игре</small><b class="homeCardGo">СМОТРЕТЬ <i>↗</i></b></button></div><div class="homeFooter">`)}})(tab0);
+hubHTML=(f=>function(){return f().replace(/<button class="" onclick="tab\('cups'\)">/,m=>`<button class="" onclick="tab('wc')"><span>🌍</span><small>КУБКИ МИРА</small></button>`+m)})(hubHTML);
+const vt=$('versionTag');if(vt)vt.textContent='v5.0 · КУБКИ МИРА';document.title='STREET FOOTBALL v5.0: PRO CAREER';
+/* --- кубки: мини-фильм с трофеями --- */
+function mkTrophy(type,col){const gm=new T.MeshStandardMaterial({color:col,metalness:.85,roughness:.22,emissive:0x3a2a00,emissiveIntensity:.5,side:T.DoubleSide}),g=new T.Group(),lat=p=>new T.Mesh(new T.LatheGeometry(p.map(a=>new T.Vector2(a[0],a[1])),32),gm),ad=(o,x,y,z)=>{o.position.set(x,y,z);g.add(o);return o};
+ const base=[[0,0],[.17,0],[.17,.04],[.1,.08],[.05,.14],[.05,.26]];
+ if(type==='cup'||type==='big'){const B=type==='big';g.add(lat(base.concat([[.09,.3],[.19,.42],[B?.3:.25,.58],[B?.28:.23,.72],[B?.26:.21,.72],[B?.27:.22,.58],[.17,.45],[0,.43]])));for(const s of[-1,1]){const h=new T.Mesh(new T.TorusGeometry(B?.16:.11,B?.03:.022,8,18,Math.PI),gm);ad(h,s*(B?.36:.26),.56,0).rotation.z=s>0?-Math.PI/2:Math.PI/2}if(B)ad(new T.Mesh(new T.ConeGeometry(.12,.14,16),gm),0,.8,0)}
+ else if(type==='globe'){g.add(lat(base.concat([[.07,.3],[0,.3]])));ad(new T.Mesh(new T.SphereGeometry(.22,24,18),gm),0,.52,0);const r1=ad(new T.Mesh(new T.TorusGeometry(.23,.014,6,28),gm),0,.52,0);r1.rotation.x=Math.PI/2;const r2=ad(new T.Mesh(new T.TorusGeometry(.23,.014,6,28),gm),0,.52,0);r2.rotation.y=Math.PI/3}
+ else if(type==='crown'){g.add(lat(base.concat([[.08,.34],[0,.34]])));const r=ad(new T.Mesh(new T.TorusGeometry(.25,.035,8,28),gm),0,.4,0);r.rotation.x=Math.PI/2;for(let i=0;i<9;i++){const a=i/9*6.283;ad(new T.Mesh(new T.ConeGeometry(.032,.18,6),gm),Math.cos(a)*.25,.52,Math.sin(a)*.25)}ad(new T.Mesh(new T.SphereGeometry(.1,14,10),gm),0,.5,0)}
+ else{g.add(lat(base.concat([[.08,.4],[.15,.46],[.12,.5],[0,.5]])));const sh=new T.Shape();for(let i=0;i<10;i++){const a=i/10*6.283+1.5708,r=i%2?.1:.24;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}const sg=new T.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false});sg.translate(0,0,-.03);ad(new T.Mesh(sg,gm),0,.72,0)}
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
+function mkBanner(cols,dir){const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');cols.forEach((k,i)=>{x.fillStyle=k;if(dir==='v')x.fillRect(i*64/3,0,64/3+1,128);else x.fillRect(0,i*128/3,64,128/3+1)});x.strokeStyle='#ffd23f';x.lineWidth=6;x.strokeRect(0,0,64,128);const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;return new T.Mesh(new T.PlaneGeometry(.8,1.6),new T.MeshBasicMaterial({map:tx,side:T.DoubleSide}))}
+function cnStyle(id){const d=CUPD[id];if(!d||!cnG)return;cn.cs=d;
+ const old=cnCup,nc=mkTrophy(d.tr,d.tc);nc.scale.setScalar(1.25);nc.position.copy(old.position);cnG.remove(old);cnG.add(nc);cnCup=nc;
+ const kk=KITS[S.club],pal=[kk.a,kk.b].concat(d.pal).map(x=>new T.Color(x)),col=cnConf.geometry.attributes.color;for(let i=0;i<cnConf.userData.n;i++){const q=pal[i%pal.length];col.array.set([q.r,q.g,q.b],i*3)}col.needsUpdate=true;
+ cnFw.userData.cl=cnFw.userData.cl.map((_,i)=>pal[(i*2)%pal.length].clone().offsetHSL(0,0,.06));cnLt.color.set(d.lc);
+ const fc=flagOf(S.tn&&S.tn.mine),cols=fc?fc[2]:[kk.a,kk.b,kk.a],dr=fc?fc[3]:'v';
+ for(let i=0;i<4;i++){const a=i/4*6.283+.8,bn=mkBanner(cols,dr);bn.position.set(Math.cos(a)*3.6,2.2,Math.sin(a)*3.6);bn.lookAt(0,2.2,0);cnG.add(bn);const pl=new T.Mesh(new T.CylinderGeometry(.03,.03,2.6,6),new T.MeshStandardMaterial({color:0xd9a520,metalness:.8,roughness:.3}));pl.position.set(Math.cos(a)*3.6,1.3,Math.sin(a)*3.6);cnG.add(pl)}
+ cn.kind='cup';cn.title=d.n}
+startCine=(f=>function(kind,title,dbl){const id=cn.cid;cn.cid=null;f(kind,title,dbl);if(cn.on&&id)cnStyle(id)})(startCine);
+cnStep=(f=>function(dt,now){if(FILM.on){FILM.step(dt,now);return}f(dt,now);if(!cn.on)return;const t=cn.t,T0=now/1000;let c=$('cC');if(!c){c=document.createElement('div');c.id='cC';$('cine').appendChild(c)}
+ const sh=t>8.2&&t<12.2;c.style.opacity=sh?nzs(cl(Math.min(t-8.2,12.2-t)/.5,0,1)):0;if(sh&&!c._s){c._s=1;c.innerHTML=`<small>🅲 КАПИТАН</small><b>${capName(0)} поднимает ${cn.cs?cn.cs.n:'кубок'}</b>`}if(!sh)c._s=0;
+ const d=cn.cs;if(!d)return;
+ if(d.fxm===1&&cnLt)cnLt.intensity*=1+.3*Math.sin(T0*6);
+ if(d.fxm===2&&t>12&&cnLt)cnLt.color.setHSL((T0*.2)%1,.8,.65);
+ if(d.fxm===3&&!cn.f4&&t>15.2){cn.f4=1;cnBurst();snd.roar()}
+ if(d.fxm===0&&cnCup&&t>12.4)cnCup.position.y+=Math.sin(T0*3)*.0025})(cnStep);
+/* --- подкаты: только когда мяч у соперника рядом --- */
+TK.canSlide=function(p){if(G.mode!=='match'||G.fk||p.off||G.resetT>0||p.slT>0||p.cdS>0||!p.on||p.role==='GK'||p.fall>.3)return null;
+ const o=G.own>=0?P[G.own]:null;if(!o||!o.on||o.off||o.team===p.team||o.role==='GK')return null;
+ const d=Math.hypot(o.pos.x-p.pos.x,o.pos.z-p.pos.z);if(d>3.4||d<.15)return null;const f=FWD(p);if(f.x*(o.pos.x-p.pos.x)/d+f.z*(o.pos.z-p.pos.z)/d<.3)return null;return{o,d}};
+TK.slide=function(p){const c=TK.canSlide(p);if(!c)return;p.slT=.5;p.cdS=2.6;p.slHit=0;p.slTot=0;p.slL=Math.min(c.d+.5,3.4);p.slD=V((c.o.pos.x-p.pos.x)/c.d,0,(c.o.pos.z-p.pos.z)/c.d);p.yaw=Math.atan2(-p.slD.x,-p.slD.z);snd.nz&&snd.nz(.4,200,.15)};
+TK.step=function(dt){TK.fkStep(dt);TK.offStep(dt);P.forEach(p=>{if(p.cdS>0)p.cdS-=dt;if(p.slT>0){p.slT-=dt;if(!p.slD){p.slT=0;return}
+ const v=Math.min(9*(.4+.8*Math.max(0,p.slT)/.5)*dt,Math.max(0,p.slL-p.slTot));p.slTot+=v;p.pos.x=cl(p.pos.x+p.slD.x*v,-HW+.5,HW-.5);p.pos.z=cl(p.pos.z+p.slD.z*v,-HL,HL);
+ if(!isG&&!p.slHit){const o=P.find(q=>q.on&&q.team!==p.team&&q.role!=='GK'&&Math.hypot(q.pos.x-p.pos.x,q.pos.z-p.pos.z)<1.05);if(o){p.slHit=1;TK.hit(p,o)}}
+ if(p.slT<=0&&!p.slHit)p.stun=Math.max(p.stun||0,.5)}})};
+slide=function(){const m=P[ME];if(m.role==='GK'||m.red||m.off)return;if(!TK.canSlide(m)){tip(G.mode==='match'?'Подкат — только когда мяч у соперника рядом':'');return}if(isG)act({t:'sl'});TK.slide(m)};
+anim=(f=>function(p,dt,t){f(p,dt,t);const m=p.mesh;if(m.rotation.order!=='YXZ')m.rotation.order='YXZ';
+ if(p.slT>0){const u=m.userData,w=Math.sin(Math.PI*cl(1-p.slT/.5,0,1));m.rotation.x=1.15*w;m.position.y+=.04*w;u.R.rotation.x=1.3*w;u.KR.rotation.x=-.1;u.L.rotation.x=.3*w;u.KL.rotation.x=-1.1*w;u.AL.rotation.z=-.6*w;u.AR.rotation.z=.6*w}else m.rotation.x=0})(anim);
+/* --- НОВЫЙ ПЕРСОНАЖ --- */
+SK.push(0xf6d7b8,0x5c3a21);const HSN=['Короткая','Ёжик','Колючая','Ирокез','Хвост','Афро','Пучок','Зачёс','Лысый'],EYE=[0x5a3a1e,0x2e6fb4,0x3f8f5a,0x7a7f86];
+function buildHair(u,st){const h=u.head,m=u.hair;if(u.hg)h.remove(u.hg);const g=new T.Group();h.add(g);u.hg=g;u.hs=st;
+ const A=(geo,x,y,z,sc,rx,rz)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);if(sc)o.scale.set(...sc);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;g.add(o);return o},cap=(r,th,rx=.35)=>A(new T.SphereGeometry(r,22,12,0,6.3,0,th),0,.012,.01,[.95,1.12,1.02],rx);
+ switch(st){case 0:cap(.123,1.3);break;case 1:cap(.118,1.05);break;
+ case 2:cap(.121,1.2);for(let k=0;k<9;k++){const a=k/9*6.28,r=.03+.05*((k*37)%10)/10;A(new T.ConeGeometry(.022,.085,6),Math.cos(a)*r*1.3,.13,Math.sin(a)*r*1.1+.01,null,Math.sin(a)*.4,-Math.cos(a)*.4)}break;
+ case 3:cap(.116,.8);for(let k=0;k<7;k++)A(new T.ConeGeometry(.02,.11+.02*Math.sin(k*.9),6),0,.125,-.075+k*.026,null,(k-3)*.1);break;
+ case 4:cap(.123,1.3);A(new T.SphereGeometry(.04,8,6),0,.07,.12);A(new T.CylinderGeometry(.028,.012,.22,8),0,-.02,.15,null,.25);break;
+ case 5:A(new T.SphereGeometry(.16,18,12,0,6.3,0,1.35),0,.01,.02,null,.5);break;
+ case 6:cap(.123,1.3);A(new T.SphereGeometry(.05,10,8),0,.13,.04);break;
+ case 7:cap(.123,1.45,.6);A(new T.BoxGeometry(.11,.04,.06),0,.1,-.09,null,-.3);break}}
+function person2(i){const g=new T.Group(),M=(c,r=.7,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}),skin=M(SK[i%SK.length],.62),jm=M(0xffffff,.85),shm=M(0x222222,.8),sox=M(0xffffff,.9),bo=M(0x111111,.35,.2),hair=M(HR[i%HR.length],.9),dk=M(0x101010,.6),wh=M(0xeeeeee,.5),glv=M(0x1fae5a,.6),lip=M(0x9a4a4a,.6),eyw=M(0xf4f4f0,.3),iris=M(EYE[i%4],.4),band=M(0xffb000,.5);jm.side=hair.side=T.DoubleSide;
+ const add=(geo,m,x,y,z,par,sc,cs)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);if(sc)o.scale.set(...sc);o.castShadow=!!cs;par.add(o);return o},grp=(par,x,y,z)=>{const q=new T.Group();q.position.set(x,y,z);par.add(q);return q};
+ const up=grp(g,0,.95,0),vis=grp(up,0,0,0),gl=[];
+ const tor=new T.Mesh(new T.LatheGeometry([[0,0],[.15,0],[.155,.1],[.165,.2],[.185,.3],[.2,.4],[.21,.5],[.2,.58],[.12,.64],[0,.66]].map(a=>new T.Vector2(a[0],a[1])),24),jm);tor.scale.set(1.2,1,.78);tor.castShadow=true;vis.add(tor);
+ add(new T.CylinderGeometry(.048,.055,.1,12),skin,0,.7,0,vis);add(new T.TorusGeometry(.062,.013,6,16),jm,0,.655,0,vis,[1.2,1,1.2]).rotation.x=Math.PI/2;
+ const head=grp(vis,0,.83,0);add(new T.SphereGeometry(.115,24,18),skin,0,0,0,head,[.92,1.12,1]);add(new T.SphereGeometry(.085,16,12),skin,0,-.07,-.02,head,[.95,.9,.95]);
+ for(const s of[-1,1]){const x=s*.042;add(new T.SphereGeometry(.02,12,10),eyw,x,.022,-.097,head,[1.05,.78,.55]);add(new T.SphereGeometry(.0105,10,8),iris,x,.022,-.108,head,[1,1,.5]);add(new T.SphereGeometry(.0055,8,6),dk,x,.022,-.1115,head);add(new T.BoxGeometry(.044,.008,.012),hair,x,.055,-.1,head).rotation.z=-s*.12;add(new T.SphereGeometry(.026,8,6),skin,s*.108,-.002,0,head,[.45,1,.75])}
+ add(new T.SphereGeometry(.017,10,8),skin,0,-.012,-.116,head,[.95,1.25,1.3]);add(new T.TorusGeometry(.024,.004,6,12,Math.PI),lip,0,-.046,-.106,head).rotation.z=Math.PI;
+ add(new T.CylinderGeometry(.2,.21,.3,16),shm,0,-.03,0,up,[1.1,1,.85]);
+ const hand=(e,sg)=>{const h=grp(e,0,-.285,0);add(new T.BoxGeometry(.074,.085,.032),skin,0,-.04,0,h);for(let f=0;f<4;f++){const fl=[.9,1.05,1,.85][f],fg=grp(h,-.027+f*.018,-.082,0);fg.rotation.x=-.25;add(new T.BoxGeometry(.015,.055*fl,.016),skin,0,-.027*fl,0,fg)}
+  const th=grp(h,-sg*.042,-.03,-.005);th.rotation.z=sg*.5;th.rotation.x=-.2;add(new T.BoxGeometry(.017,.05,.018),skin,0,-.02,0,th);
+  const G2=grp(h,0,0,0);G2.visible=false;add(new T.BoxGeometry(.095,.1,.05),glv,0,-.045,0,G2);for(let f=0;f<4;f++)add(new T.BoxGeometry(.02,.07,.03),glv,-.034+f*.023,-.11,0,G2);add(new T.BoxGeometry(.025,.06,.03),glv,-sg*.06,-.05,0,G2);gl.push(G2)};
+ const leg=x=>{const h=grp(g,x,.92,0);add(new T.CylinderGeometry(.088,.066,.43,14),skin,0,-.215,0,h,null,1);add(new T.CylinderGeometry(.101,.092,.25,14),shm,0,-.115,0,h,null,1);
+  const k=grp(h,0,-.43,0);add(new T.SphereGeometry(.06,10,8),skin,0,0,0,k);add(new T.CylinderGeometry(.062,.046,.4,14),sox,0,-.2,0,k,null,1);add(new T.SphereGeometry(.058,10,8),sox,0,-.11,.012,k,[1,1.5,.95]);add(new T.BoxGeometry(.07,.16,.012),wh,0,-.17,-.052,k);
+  const f=grp(k,0,-.4,0);add(new T.SphereGeometry(.05,10,8),sox,0,0,0,f);add(new T.BoxGeometry(.1,.07,.26),bo,0,-.03,-.06,f);add(new T.SphereGeometry(.05,10,8),bo,0,-.03,-.19,f,[1,.7,1]);add(new T.BoxGeometry(.104,.012,.27),wh,0,-.07,-.06,f);for(let j=0;j<3;j++)add(new T.BoxGeometry(.05,.008,.012),wh,0,.012,-.12+j*.03,f);return{h,k}};
+ const arm=x=>{const s=grp(up,x,.55,0);add(new T.SphereGeometry(.062,12,10),jm,0,0,0,s);add(new T.CylinderGeometry(.06,.055,.16,12),jm,0,-.08,0,s);add(new T.CylinderGeometry(.045,.04,.22,12),skin,0,-.2,0,s,null,1);const bd=add(new T.CylinderGeometry(.052,.052,.045,14),band,0,-.2,0,s);bd.visible=false;
+  const e=grp(s,0,-.3,0);add(new T.SphereGeometry(.04,10,8),skin,0,0,0,e);add(new T.CylinderGeometry(.04,.03,.26,12),skin,0,-.13,0,e,null,1);hand(e,Math.sign(x));return{s,e,bd}};
+ const l=leg(-.1),r=leg(.1),al=arm(-.3),ar=arm(.3);
+ const px=new T.Mesh(new T.CylinderGeometry(.22,.18,1.2,8),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));px.position.y=1.3;px.castShadow=true;px.visible=false;g.add(px);
+ g.userData={hair,skin,L:l.h,R:r.h,KL:l.k,KR:r.k,AL:al.s,AR:ar.s,EL:al.e,ER:ar.e,up,vis,head,jm,shm,sox,bo,px,bd:al.bd,gl,glv};buildHair(g.userData,[0,2,5,1][i%4]);scene.add(g);g.rotation.order='YXZ';return g}
+person=person2;P.forEach(p=>{scene.remove(p.mesh);p.mesh=person2(p.i)});if(TK.ref)scene.remove(TK.ref);TK.init();
+dress=(f=>function(){f();P.forEach(p=>{const u=p.mesh.userData,st=p.i===ME&&S.cl.hs>=0?S.cl.hs:[0,2,5,1][p.i%4];if(u.hs!==st)buildHair(u,st);if(u.bd)u.bd.visible=p.i===0||p.i===2;const gk=p.role==='GK';u.gl.forEach(x=>x.visible=gk);if(gk)u.glv.color.set(GKK[p.team].a)})})(dress);
+crApply=(f=>function(){if(CR.hs==null)CR.hs=0;S.cl.hs=CR.hs;f()})(crApply);crGo=(f=>function(){S.cl.hs=CR.hs||0;f()})(crGo);
+crHTML=(f=>function(){return f().replace('<label>ПОЗИЦИЯ</label>',`<label>ПРИЧЁСКА</label><div>`+HSN.map((n,i)=>`<button class="${(CR.hs||0)===i?'on':''}" onclick="crLook('hs',${i})">${n}</button>`).join('')+`</div><label>ПОЗИЦИЯ</label>`)})(crHTML);
+dress();
+/* --- ФИЛЬМ --- */
+const FILM=window.FILM={on:0,t:0,sc:-1,SC:[[4.5,'STREET FOOTBALL v5.0','Что нового в игре — короткий фильм'],[5,'Новое меню','Игра по сети · Одиночная игра · Фильм · Кубки мира'],[6,'Кубки всего мира','15 стран, 39 турниров: Кубок Евро, Кубок Англии, Ла Лига, Серия A…'],[6,'У каждого кубка своя анимация','Свой трофей, свои цвета, фейерверки и баннеры'],[5,'Капитан команды','Повязка на руке. Капитан выводит команду и поднимает кубок'],[6,'Честные подкаты','Только когда мяч у соперника рядом — подкатом быстрее не побегаешь'],[7,'Новый персонаж','Лицо, глаза, уши, руки с пальцами, ноги, 9 причёсок'],[4,'Играй!','Выбери режим в меню']],
+ start(){if(cn.on||isG||UP())return;if(inGame&&G.mode!=='menu'){say('Выйди в меню, чтобы посмотреть фильм',3);return}if(document.pointerLockElement)document.exitPointerLock();
+  this.on=1;this.t=0;this.sc=-1;this.total=this.SC.reduce((a,s)=>a+s[0],0);cn.on=1;cn.t=0;cn.cs=null;['menu','hub','hud'].forEach(x=>$(x).style.display='none');hubMode=0;cam.fov=55;cam.updateProjectionMatrix();
+  const d=document.createElement('div');d.id='film';d.innerHTML='<i class="fbr t"></i><i class="fbr b"></i><div id="fX"></div><div id="fT"></div><div id="fS"></div><div id="fP"></div><button id="fSk" onclick="FILM.end()">ПРОПУСТИТЬ ▶</button>';document.body.appendChild(d)},
+ end(){if(!this.on)return;this.on=0;cn.on=0;cn.plan=0;const f=$('film');if(f)f.remove();this.clean();P.forEach(p=>{p.on=true;p.slT=0;p.mesh.rotation.x=0;p.sp=0});ballM.visible=true;cam.fov=GF.fov||84;cam.updateProjectionMatrix();dress();G.mode='menu';$('menu').style.display='flex';tab('home')},
+ clean(){if(this.tg){scene.remove(this.tg);this.tg=null}if(this.lt){scene.remove(this.lt);this.lt=null}},
+ hide(){P.forEach(p=>{p.on=false;p.sp=0;p.vel.set(0,0,0);p.dv=p.dive=p.fint=p.dash=p.kt=p.hold=p.thr=p.punch=0;p.cel=0;p.slT=0});ballM.position.set(0,-50,0)},
+ enter(i){this.sc=i;this.clean();this.hide();const s=this.SC[i];$('fT').innerHTML=`<b>${s[1]}</b>`;$('fS').innerHTML=s[2];const x=$('fX');x.innerHTML='';this.k=-1;
+  if(i===0)x.innerHTML='<div class="fBig">STREET<br><em>FOOTBALL</em><span>v5.0</span></div>';
+  if(i===1)x.innerHTML='<div class="fRow">'+[['⌁','ИГРА ПО СЕТИ'],['⚽','ОДИНОЧНАЯ ИГРА'],['🎬','ФИЛЬМ'],['🌍','КУБКИ МИРА']].map((a,j)=>`<div class="fCard" style="animation-delay:${j*.5}s"><span>${a[0]}</span><b>${a[1]}</b></div>`).join('')+'</div>';
+  if(i===2)x.innerHTML='<div class="fFlags">'+CN.map((c,j)=>`<div class="fF" style="animation-delay:${j*.18}s">${flg(c)}<small>${c[1]}</small></div>`).join('')+'</div><div id="fR"></div>';
+  if(i===3){this.tg=new T.Group();const pd=new T.Mesh(new T.CylinderGeometry(.45,.5,.8,24),new T.MeshStandardMaterial({color:0x1b1b22,roughness:.4}));pd.position.y=.4;this.tg.add(pd);this.tg.position.set(0,0,0);scene.add(this.tg);this.lt=new T.PointLight(0xffd9a0,1.6,12);this.lt.position.set(1.5,2.6,1.5);scene.add(this.lt);x.innerHTML='<div id="fR" class="fBigN"></div>'}
+  if(i===4){x.innerHTML='<div class="fCap">🅲</div>';P[0].on=true}
+  if(i===5){x.innerHTML='<div id="fR" class="fBigN"></div>';P[0].on=P[2].on=true}
+  if(i===6){x.innerHTML='<div id="fR" class="fBigN"></div>';P[0].on=true}
+  if(i===7)x.innerHTML='<div class="fBig"><em>ИГРАЙ!</em><span>⚽ 🏆 🌍</span></div>'},
+ step(dt,now){const T0=now/1000;this.t+=dt;let acc=0,idx=this.SC.length;for(let i=0;i<this.SC.length;i++){acc+=this.SC[i][0];if(this.t<acc){idx=i;break}}if(idx>=this.SC.length){this.end();return}
+  const st=this.t-(acc-this.SC[idx][0]);if(idx!==this.sc)this.enter(idx);$('fP').style.width=(this.t/this.total*100)+'%';
+  const p0=P[0],p2=P[2],R=$('fR');cam.fov=55;
+  if(idx<3||idx===7){const ca=T0*.12;cam.position.set(Math.sin(ca)*26,3+Math.sin(T0*.2)*1.5,Math.cos(ca)*34);cam.lookAt(0,1.4,0);cam.fov=60}
+  if(idx===2){const k=Math.floor(st/.7)%Object.keys(CUPD).length;if(k!==this.k){this.k=k;const d=Object.values(CUPD)[k];R.innerHTML=`${d.ic} ${d.n}`}}
+  if(idx===3&&this.tg){const k=Math.floor(st/1.2)%5;if(k!==this.k){this.k=k;if(this.tc)this.tg.remove(this.tc);this.tc=mkTrophy(TR[k],TC[k]);this.tc.scale.setScalar(1.5);this.tc.position.y=.8;this.tg.add(this.tc);const d=Object.values(CUPD).find(z=>z.tr===TR[k]);R.innerHTML=`${d.ic} ${d.n}`;this.lt.color.set(LC[k%4])}this.tc.rotation.y+=dt*1.8;cam.position.set(Math.sin(T0*.3)*.8,1.7,3.6);cam.lookAt(0,1.5,0);cam.fov=45}
+  if(idx===4){p0.pos.set(0,0,0);p0.yaw=Math.sin(T0*.7)*.5;anim(p0,dt,T0);u0(p0).AL.rotation.x=-.2;cam.position.set(-1.05,1.35,-1.1);cam.lookAt(-.3,1.3,0);cam.fov=40}
+  if(idx===5){const a=p2,d=p0;ballM.visible=true;const th=st,ax=-5+1.7*th;a.pos.set(ax,0,0);a.yaw=-Math.PI/2;a.sp=5;ballM.position.set(ax-.8,.22,0);d.pos.set(th<2?6-2.6*th:6-2.6*2,0,0);d.yaw=Math.PI/2;d.sp=th<2?5:0;
+   if(th>=2&&th<2.5){d.slT=.5-(th-2);d.pos.x=6-5.2-(th-2)*3.2}else d.slT=0;if(th>=2.5)d.pos.x=Math.min(d.pos.x,-.6);
+   const hit=th>=2.5;if(hit){a.pos.x=-5+1.7*2.5;a.sp=0;ballM.position.set(d.pos.x-.5-(th-2.5)*1.2,.22,0)}
+   anim(a,dt,T0);anim(d,dt,T0);if(hit)a.mesh.rotation.x=-Math.min(1.4,(th-2.5)*3);
+   const msg=th<2?'Соперник с мячом бежит…':th<2.5?'Подкат! Мяч у соперника рядом ✔':'Чистый отбор — мяч наш';if(R.dataset.m!==msg){R.dataset.m=msg;R.innerHTML=msg}cam.position.set(-.5,1.6,6.5);cam.lookAt(-.5,.8,0);cam.fov=50}
+  if(idx===6){p0.pos.set(0,0,0);const ud=u0(p0);if(st<4.8){const k=Math.floor(st/.53)%9;if(k!==this.k){this.k=k;buildHair(ud,k);R.innerHTML=HSN[k]}p0.yaw=Math.sin(T0*1.1)*.6;p0.sp=0;anim(p0,dt,T0);cam.position.set(0,1.78,-.95);cam.lookAt(0,1.76,0);cam.fov=40}
+   else{if(this.k!==99){this.k=99;R.innerHTML='Руки · ноги · пальцы';buildHair(ud,0)}p0.yaw=.5;p0.sp=3.2;anim(p0,dt,T0);cam.position.set(.5,1.05,-2.4);cam.lookAt(0,1,0);cam.fov=50}}
+  cam.updateProjectionMatrix()}};
+const u0=p=>p.mesh.userData;
+addEventListener('keydown',e=>{if(!FILM.on)return;if(e.code==='Escape')FILM.end();else if(['Space','Enter','ArrowRight'].includes(e.code)){let a=0;for(let i=0;i<=FILM.sc&&i<FILM.SC.length;i++)a+=FILM.SC[i][0];FILM.t=a+.01}},true);
+addEventListener('mousedown',e=>{if(FILM.on&&e.target.id!=='fSk'){let a=0;for(let i=0;i<=FILM.sc&&i<FILM.SC.length;i++)a+=FILM.SC[i][0];FILM.t=a+.01}},true);
+/* --- стили --- */
+const st=document.createElement('style');st.textContent=`.flg{display:inline-block;width:34px;height:22px;border-radius:3px;border:1px solid #fff6;vertical-align:middle;margin-right:6px}.cty{width:150px!important;align-items:flex-start;text-align:left}.cty .flg{width:46px;height:30px}.homeActions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))!important;gap:14px}.cupCard,.filmCard{border-color:#ffd23f88!important}
+#film{position:fixed;inset:0;z-index:14;font-family:'Barlow Condensed','Arial Narrow',sans-serif;color:#fff;pointer-events:none;background:linear-gradient(180deg,#0008,transparent 30%,transparent 65%,#000a)}#film .fbr{position:absolute;left:0;right:0;height:9vh;background:#000}#film .fbr.t{top:0}#film .fbr.b{bottom:0}
+#fT{position:absolute;left:6vw;bottom:19vh;font-size:min(7vw,64px);font-weight:900;letter-spacing:2px;text-shadow:0 4px 18px #000;animation:fFi .8s}#fT b{color:#ffd23f}#fS{position:absolute;left:6vw;bottom:13vh;font-size:min(2.6vw,26px);opacity:.92;text-shadow:0 2px 10px #000;animation:fFi 1.2s}
+#fX{position:absolute;inset:9vh 0;display:flex;align-items:center;justify-content:center}#fP{position:absolute;left:0;bottom:0;height:5px;background:#ffd23f;z-index:2}#fSk{pointer-events:auto;position:absolute;right:3vw;bottom:11vh}
+.fBig{text-align:center;font-size:min(14vw,130px);font-weight:900;line-height:.95;animation:fZ 1.4s}.fBig em{color:#ffd23f;font-style:normal}.fBig span{display:block;font-size:.35em;letter-spacing:8px;opacity:.8}.fRow{display:flex;gap:2vw;flex-wrap:wrap;justify-content:center}.fCard{background:#0b1426e0;border:2px solid #ffd23f;border-radius:14px;padding:2vh 2vw;text-align:center;min-width:14vw;opacity:0;animation:fZ .7s forwards}.fCard span{font-size:min(6vw,56px);display:block}.fCard b{font-size:min(2.4vw,24px)}
+.fFlags{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4vh 2vw;margin-top:-18vh}.fF{opacity:0;animation:fZ .5s forwards;text-align:center}.fF .flg{width:min(7vw,70px);height:min(4.6vw,46px);margin:0}.fF small{display:block;font-size:min(1.8vw,18px)}.fBigN{position:absolute;top:6vh;right:6vw;font-size:min(5vw,50px);font-weight:900;color:#ffd23f;text-shadow:0 3px 14px #000;text-align:right}#fX .fBigN{top:4vh}.fCap{font-size:min(12vw,110px);position:absolute;right:10vw;top:8vh;color:#ffb000;font-weight:900;border:6px solid #ffb000;border-radius:50%;width:1.5em;height:1.5em;display:flex;align-items:center;justify-content:center;animation:fZ 1s;background:#000a}
+#fR{position:absolute;top:4vh;right:6vw;font-size:min(4.6vw,46px);font-weight:900;color:#ffd23f;text-shadow:0 3px 14px #000;text-align:right}
+#cC{position:absolute;left:0;right:0;bottom:15vh;text-align:center;opacity:0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-shadow:0 3px 14px #000}#cC small{display:block;color:#ffb000;font-size:min(2.6vw,26px);letter-spacing:6px}#cC b{font-size:min(4.4vw,44px);color:#fff}
+@keyframes fFi{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}@keyframes fZ{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}`;document.head.appendChild(st);
+tab('home');
+})();
+
+</script>
+<script>
+/* ===== v6: РЕЖИМ ТРЕНЕРА + ЭФИР (повторы, комментатор, фанаты) ===== */
+(()=>{
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CO=window.CO={v:0,ui:{},dr:null,msg:''};
+const ri=(a,z)=>Math.floor(rnd(a,z+1)),pick=a=>a[ri(0,a.length-1)],r10=x=>Math.round(x/10)*10;
+const solo=()=>!isG&&!coop;
+const POS=['GK','DF','MF','FW'],PN={GK:'Вратарь',DF:'Защитник',MF:'Полузащитник',FW:'Нападающий'};
+const W={GK:{gk:.85,ps:.15},DF:{df:.6,sp:.15,ps:.15,sh:.1},MF:{ps:.4,df:.2,sp:.2,sh:.2},FW:{sh:.4,sp:.3,ps:.2,df:.1}};
+const ovr=(q,p)=>{p=p||q.p;const w=W[p];let s=0;for(const k in w)s+=(q[k]||0)*w[k];return Math.round(s*(p===q.p?1:.85))};
+const FRM=['3-3-1','2-3-2','3-2-2','2-2-3','2-4-1','1-3-3'];
+const slots=f=>{const[a,b,c]=f.split('-').map(Number);return['GK',...Array(a).fill('DF'),...Array(b).fill('MF'),...Array(c).fill('FW')]};
+const TAC={press:['Прессинг','🔥','Высокий прессинг. Бьёт «Владение»'],poss:['Владение','🎯','Держишь мяч. Бьёт «Контратаку»'],counter:['Контратака','⚡','Быстрые выходы. Бьёт «Прессинг»']};
+const BEATS={press:'poss',poss:'counter',counter:'press'};
+const oppSt=n=>['press','poss','counter'][hh(n||'x')%3];
+function g(){const c=S.co=S.co||{};if(c.bud==null)c.bud=3000;c.tac=c.tac||'press';c.sq=c.sq||{};c.mk=c.mk||{};c.ed=c.ed||{};c.lu=c.lu||{};c.rf=c.rf||{};if(c.rep==null)c.rep=1;if(c.com==null)c.com=1;if(c.voi==null)c.voi=0;if(c.fan==null)c.fan=1;c.nid=c.nid||0;return c}
+const key=()=>ALT[S.club][Math.min(S.cb||0,ALT[S.club].length-1)].n+'#'+S.club;
+/* ---------- игроки ---------- */
+function mkPl(nm,n,p,base,seed,age){const c=g();let s=seed>>>0||7;const h=()=>{s=(s*1103515245+12345)>>>0;return((s>>8)%1000)/1000};const q={id:'x'+(++c.nid),nm,n,p,ag:age||17+Math.floor(h()*16)},pr={GK:'gk',DF:'df',MF:'ps',FW:'sh'}[p];for(const k of['sp','sh','ps','df','gk'])q[k]=cl(Math.round(base*(p==='GK'?(k==='gk'?1.08:.5):(k===pr?1.1:k==='gk'?.2:.82))+(h()-.5)*10),5,99);return q}
+function syncHero(q){const k=a=>S.sk[a]||0;q.nm=S.nm||'ТЫ';q.n=S.num||10;q.p=S.pos||'FW';q.ag=age();q.sp=Math.round((k('speed')+k('accel'))/2);q.sh=Math.round((k('power')+k('aim'))/2);q.ps=k('pass');q.df=k('stamina');q.gk=Math.round((k('reflex')+k('hands'))/2)}
+const baseLv=()=>28+S.club*7;
+function sq(){const c=g(),k=key();let a=c.sq[k];if(!a){const r=roster(CLUBS[S.club].n),b=baseLv();a=r.map((q,i)=>q.hero?{id:'hero',hero:1,nm:'',n:0,p:q.p,ag:16,sp:0,sh:0,ps:0,df:0,gk:0}:mkPl(q.nm,q.n,q.p,b,hh(q.nm)+i*7,0));const used=new Set(a.map(q=>q.n));['DF','MF','FW'].forEach((p,i)=>{let n;do{n=ri(2,99)}while(used.has(n));used.add(n);a.push(mkPl(FN[ri(0,15)][0]+'. '+LN[ri(0,15)],n,p,b-4,ri(1,1e9),0))});c.sq[k]=a}
+ a.forEach(q=>{if(q.hero)syncHero(q)});return a}
+function autoLu(f){const A=sq(),used=new Set(),ids=[];for(const p of slots(f)){let best=null,bv=-1;const h=A.find(q=>q.hero&&!used.has(q.id)&&q.p===p);if(h)best=h;else for(const q of A){if(used.has(q.id))continue;const v=ovr(q,p);if(v>bv){bv=v;best=q}}used.add(best.id);ids.push(best.id)}return ids}
+function tsx(l){const A=sq(),sl=slots(l.f);let s=0,n=0;l.ids.forEach((id,i)=>{const q=A.find(x=>x.id===id);if(q&&!q.hero){s+=ovr(q,sl[i]);n++}});return n?s/n:0}
+function lu(){const c=g(),k=key(),A=sq();let l=c.lu[k];if(!l||!l.ids||l.ids.length!==8||l.ids.some(id=>!A.some(q=>q.id===id))||new Set(l.ids).size!==8){const f=(l&&l.f)||'2-3-2';l=c.lu[k]={f,ids:autoLu(f)};if(c.rf[k]==null)c.rf[k]=tsx(l)}return l}
+const bonus=()=>{const c=g();lu();return cl(Math.round((tsx(lu())-(c.rf[key()]||0))*.6),-8,12)};
+const tmFor=n=>{const o=oppSt(n),c=g();return BEATS[c.tac]===o?1:BEATS[o]===c.tac?-1:0};
+let _c={k:'',b:0,o:0};
+function cache(){if(!S.co||!S.co.on||isG||coop||G.mode==='train'||G.mode==='menu')return{b:0,o:0};const k=S.club+'|'+OPP.full+'|'+CO.v+'|'+S.co.tac;if(_c.k!==k){const t=tmFor(OPP.full);_c={k,b:bonus()+t*3,o:-t*3}}return _c}
+CO.bn=()=>cache().b;CO.op=()=>cache().o;CO.tm=()=>tmFor(OPP.full);
+const val=q=>{const o=Math.max(10,ovr(q));return Math.max(100,r10(Math.pow(o/10,3.1)*14*(q.ag<23?1.3:q.ag>29?.7:1)))};
+const save2=()=>{CO.v++;save();tab('coach')};
+const flash=m=>{CO.msg=m};
+/* ---------- рынок ---------- */
+function mkt(){const c=g(),k=key();let m=c.mk[k];if(!m||m.y!==S.yr||!m.l){m=c.mk[k]={y:S.yr,l:[]};genMk(m)}return m}
+function genMk(m){const b=baseLv(),ps=['GK','DF','DF','MF','MF','FW','FW','FW'];m.l=ps.map(p=>{const q=mkPl(FN[ri(0,15)][0]+'. '+LN[ri(0,15)],ri(2,99),p,b+rnd(-6,14),ri(1,1e9),17+ri(0,16)),ask=val(q);return{pl:q,cl:pick(CLT),ask,flo:r10(ask*rnd(.7,.85)),pat:3,log:[]}})}
+CO.rfm=()=>{const c=g();if(c.bud<150)return flash('Нужно $150 на обновление скаутов');c.bud-=150;genMk(mkt());CO.ui.nb=null;flash('Скауты принесли новый список игроков');save2()};
+CO.neg=id=>{CO.ui.nb=id;CO.ui.sell=null;flash('');tab('coach')};
+CO.close=()=>{CO.ui.nb=null;CO.ui.sell=null;tab('coach')};
+function addPl(q,price,from){const c=g();sq().push(q);c.bud-=price;news('Трансфер: '+q.nm+' ('+q.p+') из «'+from+'» за $'+price);}
+CO.buy=(id,val2)=>{const c=g(),m=mkt(),l=m.l.find(x=>x.pl.id===id);if(!l)return;const price=val2||l.ask;if(sq().length>=14)return flash('В заявке максимум 14 игроков — продай кого-нибудь');if(c.bud<price)return flash('Не хватает бюджета: нужно $'+price);addPl(l.pl,price,l.cl);m.l=m.l.filter(x=>x!==l);CO.ui.nb=null;flash('✅ '+l.pl.nm+' теперь в твоей команде за $'+price);save2()};
+CO.offer=(id,v)=>{const m=mkt(),l=m.l.find(x=>x.pl.id===id);if(!l)return;v=Math.round(+v||0);if(v<=0)return;if(v>=l.ask)return CO.buy(id,l.ask);if(v>=l.flo)return CO.buy(id,v);l.pat--;if(l.pat<=0){m.l=m.l.filter(x=>x!==l);CO.ui.nb=null;flash('❌ «'+l.cl+'» прекратил переговоры: слишком низкая цена');return save2()}l.ask=Math.max(l.flo+10,r10(l.ask-(l.ask-l.flo)*.35));l.log.push('Ты предложил $'+v+' — «'+l.cl+'»: «Нет, но снизим до $'+l.ask+'»');save2()};
+CO.sell=id=>{const A=sq(),q=A.find(x=>x.id===id);if(!q||q.hero)return;if(A.length<=8)return flash('В составе должно остаться минимум 8 игроков');const v=val(q);CO.ui.sell={id,bids:[0,1,2].map(()=>{const a=r10(v*rnd(.75,1.05));return{cl:pick(CLT),amt:a,max:r10(a*rnd(1.08,1.3)),pat:2,log:''}})};CO.ui.nb=null;flash('');tab('coach')};
+function doSell(id,amt,cl2){const c=g(),A=sq(),q=A.find(x=>x.id===id);if(!q)return;const k=key();c.sq[k]=A.filter(x=>x.id!==id);delete c.lu[k];c.bud+=amt;news('Трансфер: '+q.nm+' продан в «'+cl2+'» за $'+amt);CO.ui.sell=null;flash('💰 '+q.nm+' продан в «'+cl2+'» за $'+amt);save2()}
+CO.acc=j=>{const s=CO.ui.sell;if(!s)return;const b=s.bids[j];doSell(s.id,b.amt,b.cl)};
+CO.hag=(j,v)=>{const s=CO.ui.sell;if(!s)return;const b=s.bids[j];v=Math.round(+v||0);if(v<=b.amt)return doSell(s.id,b.amt,b.cl);if(v<=b.max)return doSell(s.id,v,b.cl);b.pat--;if(b.pat<=0){s.bids.splice(j,1);b.log='';flash('«'+b.cl+'» ушёл: ты слишком много просил');if(!s.bids.length)CO.ui.sell=null}else{b.amt=r10(b.amt+(b.max-b.amt)*.4);b.log='«'+b.cl+'»: «Это дорого. Ладно, $'+b.amt+' — и всё»'}tab('coach')};
+/* ---------- состав / тактика ---------- */
+CO.frm=f=>{const c=g();c.lu[key()]={f,ids:autoLu(f)};save2()};
+CO.tac=t=>{g().tac=t;save2()};
+CO.auto=()=>{const c=g(),l=lu();c.lu[key()]={f:l.f,ids:autoLu(l.f)};save2()};
+CO.slot=(i,id)=>{const l=lu(),ids=l.ids.slice(),j=ids.indexOf(id);if(j>=0)ids[j]=ids[i];ids[i]=id;g().lu[key()]={f:l.f,ids};save2()};
+/* ---------- редактор клуба ---------- */
+const PAL=['#d32f2f','#ff6a00','#ffd23f','#2e7d32','#00b3a4','#1565c0','#6a1b9a','#e91e63','#111111','#ffffff','#9aa5b1','#6d4c41'],ICO=['⚽','⭐','🦅','🐺','🔥','👑','⚡','🦁','🐉','🛡','🌟','🚀'],SHP=['Щит','Круг','Ромб','Шестиугольник'],STY=['Однотонная','Пояс','Полоса','Диагональ','Две полоски'];
+function drawEmb(e,z){const c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d');x.scale(z/64,z/64);x.beginPath();
+ if(e.sh===1)x.arc(32,32,26,0,7);else if(e.sh===2){x.moveTo(32,4);x.lineTo(58,32);x.lineTo(32,60);x.lineTo(6,32);x.closePath()}else if(e.sh===3){for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/2;x[i?'lineTo':'moveTo'](32+27*Math.cos(a),32+27*Math.sin(a))}x.closePath()}else{x.moveTo(8,6);x.lineTo(56,6);x.lineTo(56,34);x.quadraticCurveTo(56,54,32,60);x.quadraticCurveTo(8,54,8,34);x.closePath()}
+ x.fillStyle=e.a;x.fill();x.lineWidth=4;x.strokeStyle=e.b;x.stroke();x.textAlign='center';x.fillStyle=e.b;x.font='24px Arial';x.fillText(e.ic,32,35);x.font='bold 13px Impact,Arial Black,sans-serif';x.fillText(e.ab,32,52);return c.toDataURL()}
+CO.emb=(k,z)=>{if(!S.co||!S.co.ed||k!==KITS[S.club])return null;const e=S.co.ed[key()];return e?drawEmb(e,z||64):null};
+const defEd=()=>({nm:CLUBS[S.club].n,ab:KITS[S.club].n,a:KITS[S.club].a,b:KITS[S.club].b,st:KITS[S.club].s||0,sh:0,ic:'⚽'});
+const rdIn=()=>{const d=CO.dr;if(!d)return;if($('co_nm'))d.nm=$('co_nm').value.slice(0,22)||d.nm;if($('co_ab'))d.ab=($('co_ab').value||d.ab).toUpperCase().slice(0,3)};
+CO.ed=(k,v)=>{rdIn();CO.dr[k]=v;tab('coach')};
+CO.applyKit=()=>{if(!S.co||!S.co.ed)return;const e=S.co.ed[key()];if(!e)return;const t=S.club,old=CLUBS[t].n;Object.assign(KITS[t],{a:e.a,b:e.b,s:e.st,n:e.ab});CLUBS[t].n=e.nm;if(old!==e.nm&&S.ros&&S.ros[old]&&!S.ros[e.nm])S.ros[e.nm]=S.ros[old]};
+CO.okEd=()=>{rdIn();const c=g();c.ed[key()]=Object.assign({},CO.dr);CO.applyKit();try{dress();KIT.apply()}catch(e){}news('Тренер обновил эмблему и форму клуба: «'+CO.dr.nm+'»');flash('✅ Эмблема и форма применены — смотри на поле!');save2()};
+CO.rst=()=>{const c=g();delete c.ed[key()];applyClub();CO.dr=null;try{dress();KIT.apply()}catch(e){}flash('Возвращена стандартная эмблема и форма');save2()};
+CO.tg=k=>{const c=g();c[k]=c[k]?0:1;if(k==='voi'&&c.voi)speak('Комментатор в эфире!');save();tab('coach')};
+/* ---------- фанаты ---------- */
+const FS=[{n:'Ультрас',ic:'🔥',bt:.42,ch:['«{s}! {s}! Вперёд, {s}!» — гремит фанатский сектор','Дым, барабаны и песни: «{n}» не сдаётся!','«Мы — {s}, мы — одна кровь!»'],bn:['ULTRAS {s}','ТОЛЬКО {s}','ГОРДОСТЬ ДВОРА']},
+{n:'Барабанщики',ic:'🥁',bt:.55,ch:['Бум-бум-хлоп! «{s}, давай, давай!»','Сектор с барабанами заводит весь стадион: «{n}»!','«Оле-оле-оле, {s}!»'],bn:['РИТМ {s}','БАРАБАНЫ НЕ СТИХАЮТ','{s} — ВПЕРЁД!']},
+{n:'Семейная трибуна',ic:'👨‍👩‍👧',bt:.7,ch:['Дети машут шарфами: «{s}, мы с тобой!»','«Папа, это наш {n}!» — кричит мальчишка','«{s}, вы лучшие!»'],bn:['СЕМЬЯ {s}','МЫ ВСЕГДА С ВАМИ','ВМЕСТЕ — СИЛА']},
+{n:'Студенческий сектор',ic:'🎓',bt:.5,ch:['«Сессия подождёт — сегодня играет {s}!»','Студенты тянут хором: «{n}, {n}!»','«Ты лучше всех, {s}!»'],bn:['ФАКУЛЬТЕТ {s}','ЗАЧЁТ ПО ПОБЕДЕ','{s} НА ВЕКА']},
+{n:'Старая гвардия',ic:'🧣',bt:.62,ch:['Старожилы поют гимн «{n}» с шарфами над головой','«Ещё наши деды болели за {s}!»','«{s}! {s}! Мы помним славу!»'],bn:['С 1980 — {s}','ВЕРНЫЕ ДО КОНЦА','ЛЕГЕНДА {s}']}];
+const YARD={n:'Двор',ic:'🏠',bt:.6,ch:['«Серый, давай!» — орут пацаны с лавочки','Палыч свистит в кулак: «Не подведи двор!»','«Мы из одного двора!»'],bn:['НАШ ДВОР — НАШИ ПРАВИЛА','ПАЛЫЧ ВЕРИТ В ТЕБЯ','СЕРЫЙ КВАРТАЛ']};
+const fanOf=(n,s,t)=>{const f=t===0&&n===CLUBS[0].n||/Серый/.test(n)?YARD:FS[hh(n)%5],fm=x=>x.replace(/\{s\}/g,s).replace(/\{n\}/g,n);return{n:f.n,ic:f.ic,bt:f.bt,ch:f.ch.map(fm),bn:f.bn.map(fm)}};
+const homeFan=()=>fanOf(CLUBS[S.club].n,KITS[S.club].n,S.club),awFan=()=>fanOf(OPP.full,OPP.n,9);
+/* ---------- комментатор ---------- */
+const LNS={start:['Добрый вечер! Начинаем трансляцию: {h} против {a}!','Свисток — и поехали! {h} и {a} выходят на поле.','Двор гудит! Сегодня играют {h} и {a}!'],goalH:['ГООООЛ! {p} забивает за {h}! Счёт {s}!','{p}! Какой удар! {h} вперёд — {s}!','Мяч в сетке! Это {p}, трибуны {h} взрываются!'],goalA:['Гол в наши ворота… {p} забивает за {a}. Счёт {s}.','{a} наказывает! {p} — {s}.','Тишина на трибунах: {p} выводит {a} вперёд!'],save:['Какой сейв! Вратарь вытаскивает мяч!','Невероятно! Вратарь спасает команду!','Руки вратаря — как стена! Мяч отбит.'],shot:['Удар! Ох, мощно!','Бьёт! Опасно!','Пушечный удар по воротам!'],min1:['Осталась минута! Всё решится прямо сейчас!'],s10:['Последние секунды матча!'],end:['Финальный свисток! Итог — {s}.','Матч окончен. Счёт {s}!'],rep:['А сейчас — повтор гола с разных камер.','Смотрим повтор этого момента!']};
+const CM={k:{},t:0,last:0,stT:0};
+const nmOf=i=>{if(i<0||!P[i])return'игрок';let n;if(i===ME)n=S.nm||'Серый';else if(P[i].team===0)n=S.nm2||'Партнёр';else{const r=roster(OPP.full).filter(q=>q.p!=='GK');n=(r[(i-2)%r.length]||{nm:'форвард'}).nm}return n.split(' ').pop()};
+function speak(t){if(!S.co||!S.co.voi||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?:'«»—-]/gu,''));u.lang='ru-RU';u.rate=1.12;u.pitch=1.05;speechSynthesis.speak(u)}catch(e){}}
+function cm(kind,d){const c=S.co;if(!c||!c.com||isG)return;const now=performance.now();if(!/goal|end|start|rep/.test(kind)&&now-CM.last<4500)return;CM.last=now;d=Object.assign({h:CLUBS[S.club].n,a:OPP.full,s:G.score[0]+':'+G.score[1]},d||{});const t=pick(LNS[kind]).replace(/\{(\w+)\}/g,(m,k)=>d[k]!=null?d[k]:m);$('tvC').querySelector('span').textContent=t;CM.t=5.5;if(/goal|end|start|min1/.test(kind))speak(t)}
+const CH={t:0,b:0,n:0,bt:.55},FT={t:0};
+function chant(kind){const c=S.co;if(!c||!c.fan||isG)return;const hf=homeFan();let t;if(kind==='goal'){t=pick(hf.ch);CH.t=5;CH.bt=hf.bt}else if(kind==='bad'){t=pick(['Трибуны замерли… «Ничего, ещё не вечер!»','Фанаты соперника ликуют — наш сектор подбадривает: «Вперёд!»','«'+KITS[S.club].n+', не сдавайся!» — несётся с трибун']);CH.t=2.5;CH.bt=.8}else{t=pick(hf.ch);CH.t=3;CH.bt=hf.bt}$('tvF').textContent='📣 '+hf.ic+' '+t;FT.t=6}
+/* ---------- 3D-баннеры ---------- */
+const BN={g:new THREE.Group(),sig:'',t:0};scene.add(BN.g);BN.g.visible=false;
+function bTex(txt,a,b,ic){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle=a;x.fillRect(0,0,512,128);x.fillStyle=b;x.fillRect(0,0,512,8);x.fillRect(0,120,512,8);x.textAlign='center';let fs=54;x.font='800 '+fs+'px Arial';while(x.measureText(txt).width>380&&fs>18){fs-=3;x.font='800 '+fs+'px Arial'}x.fillText(txt,280,80);x.font='56px Arial';x.fillText(ic,54,82);return new T.CanvasTexture(c)}
+function buildBn(){const gp=BN.g;while(gp.children.length){const o=gp.children.pop();if(o.material.map)o.material.map.dispose();o.material.dispose();o.geometry.dispose()}const hk=KITS[S.club],hf=homeFan(),af=awFan();
+ const add=(txt,a,b,ic,x,y,z,ry,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:bTex(txt,a,b,ic),side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;gp.add(m)};
+ [-11,0,11].forEach((z,i)=>{add(hf.bn[i%3],hk.a,hk.b,hf.ic,-(HW+1.2),2.4,z,Math.PI/2,5.2,1.3);add(af.bn[i%3],OPP.a,OPP.b,af.ic,HW+1.2,2.4,z,-Math.PI/2,5.2,1.3)});
+ add(hf.bn[0],hk.a,hk.b,hf.ic,0,4.4,-(HL+GD+1.2),0,9,1.8);add(af.bn[0],OPP.a,OPP.b,af.ic,0,4.4,HL+GD+1.2,Math.PI,9,1.8)}
+/* ---------- повторы ---------- */
+const REP={buf:[],t:0,on:0,pend:0,ext:0,F:null,sh:0,u:0,i:0,fresh:1,cp:V(),vd:V(0,0,-1),gz:HL,ev:null};
+const NP=12;
+function rec(dt){REP.t+=dt;const f=[REP.t,ballM.position.x,ballM.position.y,ballM.position.z,ballM.quaternion.x,ballM.quaternion.y,ballM.quaternion.z,ballM.quaternion.w];for(const p of P){const m=p.mesh,u=m.userData||{},r=o=>o?o.rotation.x:0;f.push(m.position.x,m.position.y,m.position.z,m.rotation.x,m.rotation.y,m.rotation.z,r(u.L),r(u.R),r(u.KL),r(u.KR),r(u.up),p.on?1:0)}REP.buf.push(f);while(REP.buf.length&&REP.buf[0][0]<REP.t-7)REP.buf.shift()}
+const SHN=['КАМЕРА 1 · БОКОВАЯ','КАМЕРА 2 · ЗА ВОРОТАМИ','КАМЕРА 3 · ЗА МЯЧОМ · ЗАМЕДЛЕНО ×0.5'];
+function startRep(){const el=REP.buf.filter(f=>f[0]>=REP.t-4.6);if(el.length<20){REP.pend=0;return}REP.F=el;const d=el[el.length-1][0]-el[0][0];REP.S=[{f:0,l:d,sp:1},{f:Math.max(0,d-3.4),l:Math.min(3.4,d),sp:.8},{f:Math.max(0,d-2),l:Math.min(2,d),sp:.5}];REP.on=1;REP.sh=0;REP.u=0;REP.i=0;REP.fresh=1;REP.pend=0;REP.vd.set(0,0,REP.gz>0?1:-1);cm('rep');document.body.classList.add('rpOn');cam.fov=55;cam.updateProjectionMatrix()}
+function endRep(){if(!REP.on)return;REP.on=0;REP.F=null;document.body.classList.remove('rpOn');cam.fov=GF.fov||84;cam.updateProjectionMatrix();if(G.resetT>.05)G.resetT=.05}
+function play(dt){const s=REP.S[REP.sh],F=REP.F;REP.u+=dt;let ft=s.f+REP.u*s.sp;if(ft>=s.f+s.l){REP.sh++;REP.u=0;REP.fresh=1;if(REP.sh>=3)return endRep();return}
+ const T0=F[0][0]+ft;while(REP.i<F.length-2&&F[REP.i+1][0]<=T0)REP.i++;if(REP.i>0&&F[REP.i][0]>T0)REP.i=0;while(REP.i<F.length-2&&F[REP.i+1][0]<=T0)REP.i++;
+ const a=F[REP.i],b=F[Math.min(REP.i+1,F.length-1)],k=b[0]>a[0]?cl((T0-a[0])/(b[0]-a[0]),0,1):0,L=(x,y)=>x+(y-x)*k;
+ ballM.position.set(L(a[1],b[1]),L(a[2],b[2]),L(a[3],b[3]));ballM.quaternion.set(a[4],a[5],a[6],a[7]);ballM.visible=true;
+ P.forEach((p,j)=>{const o=8+j*NP,m=p.mesh,u=m.userData||{};m.position.set(L(a[o],b[o]),L(a[o+1],b[o+1]),L(a[o+2],b[o+2]));const ya=a[o+4],yb=b[o+4];m.rotation.set(a[o+3],Math.abs(ya-yb)>3?ya:L(ya,yb),a[o+5]);if(u.L){u.L.rotation.x=L(a[o+6],b[o+6]);u.R.rotation.x=L(a[o+7],b[o+7]);u.KL.rotation.x=L(a[o+8],b[o+8]);u.KR.rotation.x=L(a[o+9],b[o+9]);u.up.rotation.x=a[o+10]}if(u.vis)u.vis.visible=true;if(u.px)u.px.visible=false;m.visible=a[o+11]===1});
+ const bx=ballM.position.x,bz=ballM.position.z,tgt=V(),look=V(bx,.9,bz);
+ if(REP.sh===0)tgt.set(-(HW+2.6),5.4,cl(bz*.8,-13,13));
+ else if(REP.sh===1){const sg=REP.gz>0?1:-1;tgt.set(cl(bx*.25,-3,3),1.5,sg*(HL+GD+1.4))}
+ else{const pb=F[Math.max(0,REP.i-4)],vx=a[1]-pb[1],vz=a[3]-pb[3],vl=Math.hypot(vx,vz);if(vl>.03)REP.vd.set(vx/vl,0,vz/vl);tgt.set(bx-REP.vd.x*3.4,1.5,bz-REP.vd.z*3.4);look.set(bx+REP.vd.x*3,.8,bz+REP.vd.z*3)}
+ if(REP.fresh){REP.cp.copy(tgt);REP.fresh=0}else REP.cp.lerp(tgt,Math.min(1,dt*7));cam.position.copy(REP.cp);cam.lookAt(look);
+ const r=$('tvR'),tx='▶ ПОВТОР · '+SHN[REP.sh]+' · ГОЛ: '+(REP.ev&&REP.ev.tm===0?'мы':'соперник')+' '+G.score[0]+':'+G.score[1];if(r.dataset.t!==tx){r.dataset.t=tx;r.textContent=tx}}
+CO.skip=()=>{if(REP.on)endRep()};
+addEventListener('keydown',e=>{if(REP.on&&e.code==='Enter'){e.preventDefault();endRep()}},true);
+CO.reset=m=>{REP.buf.length=0;REP.t=0;REP.pend=0;if(REP.on)endRep();CM.k={};CM.stT=m==='match'?3.2:0;CH.t=0;CO.v++};
+CO.goal=ev=>{if(G.mode==='train'||isG||!S.co)return;const mine=ev.tm===0;cm(mine?'goalH':'goalA',{p:nmOf(ev.s)});chant(mine?'goal':'bad');if(S.co.rep&&solo()&&!UP()&&(G.mode==='match'||G.mode==='free')&&!REP.on){REP.pend=1;REP.ext=0;REP.ev=ev;REP.gz=mine?HL:-HL}};
+/* ---------- кадровый тик ---------- */
+CO.tick=(dt,now)=>{const c=S.co;const act=inGame&&!hubMode&&!cn.on&&!(window.FILM&&FILM.on)&&(G.mode==='match'||G.mode==='free')&&!isG;const tv=$('tv');tv.style.display=act?'block':'none';
+ if(!act){if(REP.on)endRep();BN.g.visible=false;return}
+ $('tvL').style.display=c&&c.com?'block':'none';
+ if(CM.t>0){CM.t-=dt;$('tvC').style.opacity=CM.t>0?Math.min(1,CM.t):0}else $('tvC').style.opacity=0;
+ if(FT.t>0){FT.t-=dt;$('tvF').style.opacity=FT.t>0?Math.min(1,FT.t):0}else $('tvF').style.opacity=0;
+ BN.t-=dt;if(BN.t<=0){BN.t=1;const sg=S.club+'|'+KITS[S.club].a+KITS[S.club].b+KITS[S.club].n+'|'+OPP.full+'|'+OPP.a;if(sg!==BN.sig){BN.sig=sg;try{buildBn()}catch(e){console.error(e)}}}
+ BN.g.visible=!!(c&&c.fan);if(BN.g.visible)BN.g.children.forEach((m,i)=>{m.rotation.z=Math.sin(now/700+i)*.025});
+ if(REP.on){play(dt);return}
+ if(!locked)return;
+ rec(dt);
+ if(CH.t>0){CH.t-=dt;CH.b-=dt;if(CH.b<=0){CH.b=CH.bt;CH.n++;try{snd.nz(.09,CH.n%2?650:2400,.05)}catch(e){}}}
+ if(G.mode==='match'){if(CM.stT>0){CM.stT-=dt;if(CM.stT<=0){cm('start');chant('idle')}}if(G.time<=60&&G.time>0&&!CM.k.m1){CM.k.m1=1;cm('min1')}if(G.time<=10&&G.time>0&&!CM.k.s10){CM.k.s10=1;cm('s10')}if(!CM.k.id||G.time<CM.k.id-35){if(CM.k.id!=null&&G.time>8)chant('idle');CM.k.id=G.time}}
+ if(REP.pend>0&&S.co&&S.co.rep){if(!REP.ext){REP.ext=1;G.resetT=Math.max(G.resetT,1+12.9+.6)}REP.pend-=dt;if(REP.pend<=0)startRep()}};
+fx=(f=>function(dt,now){f(dt,now);try{CO.tick(dt,now)}catch(e){console.error('CO',e)}})(fx);
+doEv=(f=>function(ev){f(ev);try{CO.goal(ev)}catch(e){console.error(e)}})(doEv);
+setMode=(f=>function(m){f.apply(this,arguments);try{CO.reset(m)}catch(e){}})(setMode);
+saved=(f=>function(p,t,sp){f(p,t,sp);try{if((G.mode==='match'||G.mode==='free')&&sp>6)cm('save')}catch(e){}})(saved);
+doKick=(f=>function(p,dir,pw){const r=f.apply(this,arguments);try{if(pw>16&&(G.mode==='match'||G.mode==='free'))cm('shot')}catch(e){}return r})(doKick);
+endMatch=(f=>function(){const was=G.ended;f.apply(this,arguments);if(was||!G.ended||isG||coop||G.mode==='train')return;try{const c=g(),w=G.score[0]>G.score[1],d=G.score[0]===G.score[1],x=Math.round((w?120:d?40:10)*(1+S.club));c.bud+=x;news('Тренер: бюджет клуба +$'+x+' за матч');cm('end');save()}catch(e){}})(endMatch);
+applyClub=(f=>function(){f();CO.applyKit()})(applyClub);
+/* ---------- меню тренера ---------- */
+const bar=(l,v)=>`<span class="cob"><small>${l}</small><i><u style="width:${cl(v,0,100)}%"></u></i><b>${v}</b></span>`;
+const stats=q=>bar('СКР',q.sp)+bar('УДР',q.sh)+bar('ПАС',q.ps)+bar('ЗАЩ',q.df)+(q.p==='GK'?bar('ВРТ',q.gk):'');
+const dots=n=>'●'.repeat(Math.max(0,n))+'○'.repeat(Math.max(0,3-n));
+const msgH=()=>CO.msg?`<div class="ban"><span>${E(CO.msg)}</span></div>`:'';
+const head=()=>`<div class="hd"><img src="${emb(S.club,56)}"><div><b style="font-size:24px">${E(CLUBS[S.club].n)} · РЕЖИМ ТРЕНЕРА</b><small>Бюджет клуба: <b style="color:#6be08a">$${g().bud}</b> · деньги зарабатываются за матчи и продажи игроков</small></div></div>`;
+const TV={
+hub(){const c=g(),l=lu(),b=bonus(),e=nextEv(),on=e?oppOf(e).full:OPP.full,os=oppSt(on),t=tmFor(on),best=Object.keys(BEATS).find(k=>BEATS[k]===os);
+ return head()+msgH()+`<div class="row"><span>Тактика</span><b>${TAC[c.tac][1]} ${TAC[c.tac][0]}</b></div><div class="row"><span>Схема</span><b>${l.f}</b></div><div class="row"><span>Сила состава (без тебя)</span><b style="color:${b>=0?'#6be08a':'#ff6b6b'}">${b>0?'+':''}${b} к уровню партнёра</b></div><div class="row"><span>Игроков в заявке</span><b>${sq().length} / 14</b></div>
+ <div class="nm"><small>СЛЕДУЮЩИЙ СОПЕРНИК</small><div class="row"><b style="font-size:22px">${E(on)}</b><span>играет: <b>${TAC[os][1]} ${TAC[os][0]}</b></span></div><small>Твоя тактика ${t>0?'<b style="color:#6be08a">побеждает</b> его стиль: +3 партнёру, −3 сопернику':t<0?'<b style="color:#ff6b6b">проигрывает</b> его стилю: −3 партнёру, +3 сопернику':'нейтральна против этого стиля'}. Лучший ответ: <b>${TAC[best][0]}</b>.</small></div>
+ <div class="row"><button onclick="tab('coach','mk')">🤝 Трансферы</button><button onclick="tab('coach','sq')">📋 Состав и тактика</button><button onclick="tab('coach','ed')">🎨 Эмблема и форма</button><button onclick="tab('coach','atm')">🎙 Эфир и фанаты</button></div><small>Бонус состава и тактика влияют на матчи (партнёр по команде и соперник). Основные механики игры не меняются.</small>`},
+mk(){const c=g(),m=mkt(),A=sq(),nb=CO.ui.nb,sl=CO.ui.sell;let h=head()+msgH();
+ if(nb){const l=m.l.find(x=>x.pl.id===nb);if(l)h+=`<div class="nm"><b>🤝 ПЕРЕГОВОРЫ: ${E(l.pl.nm)}</b> · «${E(l.cl)}» просит <b style="color:#ffd23f">$${l.ask}</b> · терпение ${dots(l.pat)}<br>${l.log.map(x=>'<small>'+E(x)+'</small><br>').join('')}<div class="row"><span><input type="number" id="co_o" value="${r10(l.ask*.85)}" step="10"> <button onclick="CO.offer('${l.pl.id}',$('co_o').value)">Предложить</button> <button class="big" onclick="CO.buy('${l.pl.id}')">Купить за $${l.ask}</button></span><button onclick="CO.close()">Уйти</button></div></div>`}
+ if(sl){const q=A.find(x=>x.id===sl.id);if(q)h+=`<div class="nm"><b>💰 ПРОДАЖА: ${E(q.nm)}</b> (оценка $${val(q)})<br>${sl.bids.map((b,j)=>`<div class="row"><span>«${E(b.cl)}» даёт <b style="color:#ffd23f">$${b.amt}</b> ${dots(b.pat+1)}${b.log?'<br><small>'+E(b.log)+'</small>':''}</span><span><input type="number" id="co_b${j}" value="${r10(b.amt*1.12)}" step="10"> <button onclick="CO.hag(${j},$('co_b${j}').value)">Запросить</button> <button class="big" onclick="CO.acc(${j})">Продать</button></span></div>`).join('')}<button onclick="CO.close()">Передумал</button></div>`}
+ h+=`<div class="row"><b>Рынок игроков · сезон ${S.yr}</b><button onclick="CO.rfm()">🔍 Новые скауты — $150</button></div><div class="cards">`+m.l.map(l=>{const q=l.pl;return `<div class="cc"><b>${E(q.nm)}</b><small>${PN[q.p]} · №${q.n} · ${q.ag} лет · «${E(l.cl)}»</small>${stats(q)}<b>ОБЩ ${ovr(q)} · $${l.ask}</b><div><button onclick="CO.buy('${q.id}')">Купить</button> <button onclick="CO.neg('${q.id}')">Торговаться</button></div></div>`}).join('')+`</div><hr><b>Мои игроки — продажа</b><table class="tbl"><tr><th>№</th><th>Игрок</th><th>Поз</th><th>Воз</th><th>ОБЩ</th><th>Цена</th><th></th></tr>${A.map(q=>`<tr class="${q.hero?'me':''}"><td>${q.n}</td><td>${E(q.nm)}${q.hero?' (ТЫ)':''}</td><td>${q.p}</td><td>${q.ag}</td><td>${ovr(q)}</td><td>${q.hero?'—':'$'+val(q)}</td><td>${q.hero?'':`<button onclick="CO.sell('${q.id}')">Продать</button>`}</td></tr>`).join('')}</table><small>Состав: от 8 до 14 игроков. Если клуб слишком давит на цену — он уйдёт. Торгуйся осторожно!</small>`;return h},
+sq(){const c=g(),l=lu(),A=sq(),sl=slots(l.f),b=bonus(),os=oppSt(OPP.full);
+ return head()+msgH()+`<b>Схема</b><div>${FRM.map(f=>`<button class="${f===l.f?'on':''}" onclick="CO.frm('${f}')">${f}</button>`).join('')}</div><b>Тактика</b><div class="cards" style="margin:6px 0">${Object.keys(TAC).map(k=>`<button class="cc ${c.tac===k?'cur':''}" style="${c.tac===k?'border-color:#ffd23f;':''}text-align:left" onclick="CO.tac('${k}')"><b>${TAC[k][1]} ${TAC[k][0]}</b><small>${TAC[k][2]}</small></button>`).join('')}</div>
+ <div class="row"><b>Стартовый состав (8)</b><button onclick="CO.auto()">⚙ Автосостав</button></div><table class="tbl"><tr><th>Слот</th><th>Игрок</th><th>ОБЩ</th></tr>${l.ids.map((id,i)=>{const q=A.find(x=>x.id===id);return `<tr class="${q.hero?'me':''}"><td>${sl[i]}</td><td><select onchange="CO.slot(${i},this.value)">${A.map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${E(x.nm)}${x.hero?' (ТЫ)':''} · ${x.p} · ${ovr(x,sl[i])}</option>`).join('')}</select></td><td>${ovr(q,sl[i])}</td></tr>`}).join('')}</table>
+ <div class="row"><span>Бонус состава для партнёра</span><b style="color:${b>=0?'#6be08a':'#ff6b6b'}">${b>0?'+':''}${b}</b></div><div class="row"><span>Ближайший соперник играет</span><b>${TAC[os][1]} ${TAC[os][0]}</b></div><hr><b>Вся заявка и характеристики</b><div class="cards">`+A.map(q=>`<div class="cc" style="width:220px"><b>${E(q.nm)}${q.hero?' (ТЫ)':''}</b><small>${PN[q.p]} · №${q.n} · ${q.ag} лет</small>${stats(q)}<b>ОБЩ ${ovr(q)}</b></div>`).join('')+`</div><small>Игроки на своих позициях дают полный рейтинг, на чужих — на 15% меньше. Ты — всегда ты: твои характеристики берутся из «ИГРОК».</small>`},
+ed(){const c=g();if(!CO.dr||CO.drK!==key()){CO.dr=Object.assign(defEd(),c.ed[key()]||{});CO.drK=key()}const d=CO.dr,sw=(k)=>PAL.map(x=>`<button class="cosw ${d[k]===x?'on':''}" style="background:${x}" onclick="CO.ed('${k}','${x}')"></button>`).join('');
+ return head()+msgH()+`<div class="row" style="gap:20px;flex-wrap:wrap"><div style="text-align:center"><img src="${drawEmb(d,128)}"><br><small>Эмблема</small></div><div style="text-align:center"><img src="${shirt({a:d.a,b:d.b,s:d.st},BRD(S.club),S.num||10,130)}"><br><small>Форма</small></div><div style="flex:1;min-width:240px"><label>Название клуба<br><input id="co_nm" value="${E(d.nm)}" maxlength="22"></label><br><label>Сокращение (до 3 букв)<br><input id="co_ab" value="${E(d.ab)}" maxlength="3" style="width:90px"></label></div></div>
+ <b>Основной цвет</b><div>${sw('a')}</div><b>Второй цвет</b><div>${sw('b')}</div><b>Форма эмблемы</b><div>${SHP.map((n,i)=>`<button class="${d.sh===i?'on':''}" onclick="CO.ed('sh',${i})">${n}</button>`).join('')}</div><b>Символ</b><div>${ICO.map(x=>`<button class="${d.ic===x?'on':''}" style="font-size:22px" onclick="CO.ed('ic','${x}')">${x}</button>`).join('')}</div><b>Рисунок формы</b><div>${STY.map((n,i)=>`<button class="${d.st===i?'on':''}" onclick="CO.ed('st',${i})">${n}</button>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="big" onclick="CO.okEd()">✅ Применить к клубу</button><button onclick="CO.rst()">↺ Сбросить</button></div><small>Эмблема, цвета и рисунок формы появятся на футболках игроков, в меню и на баннерах стадиона.</small>`},
+atm(){const c=g(),hf=homeFan(),af=awFan(),tg=(k,t)=>`<div class="row"><span>${t}</span><button class="${c[k]?'on':''}" onclick="CO.tg('${k}')">${c[k]?'ВКЛ':'ВЫКЛ'}</button></div>`;
+ return head()+msgH()+tg('rep','🎬 Повторы голов с трёх камер (Enter — пропустить)')+tg('com','🎙 Комментатор и телетрансляция (субтитры)')+tg('voi','🔊 Озвучка комментатора голосом браузера')+tg('fan','📣 Фанаты: кричалки, баннеры, барабаны')+`<hr><div class="nm"><b>${hf.ic} Твои фанаты — «${E(hf.n)}»</b>${hf.ch.map(x=>'<br><small>'+E(x)+'</small>').join('')}<br><small><b>Баннеры:</b> ${hf.bn.map(E).join(' · ')}</small></div><div class="nm"><b>${af.ic} Фанаты соперника — «${E(af.n)}»</b>${af.ch.map(x=>'<br><small>'+E(x)+'</small>').join('')}<br><small><b>Баннеры:</b> ${af.bn.map(E).join(' · ')}</small></div><small>У каждого клуба свой характер трибун: стиль кричалок и ритм барабанов зависят от клуба. Баннеры вешаются вокруг поля в цветах команд.</small>`}};
+CO.view=sb=>{if(isG||coop)return'<div class="nm">🎓 Режим тренера доступен в одиночной карьере.</div>';const c=g();c.on=1;return(TV[sb]||TV.hub)()};
+/* ---------- встраивание в меню ---------- */
+SUBS.coach=[['hub','Штаб'],['mk','Трансферы'],['sq','Состав и тактика'],['ed','Эмблема и форма'],['atm','Эфир и фанаты']];
+NAV.splice(NAV.findIndex(x=>x[0]==='shop'),0,['coach','ТРЕНЕР']);
+tab0=(f=>function(n,sub){f(n,sub);if(ALI[n])n=ALI[n][0];if(n==='coach'){const p=$('pn');p.innerHTML+=CO.view(curSub.coach||'hub');CO.msg=''}})(tab0);
+hubHTML=(f=>function(){return f().replace(/<button class="" onclick="tab\('shop'\)">/,m=>`<button class="" onclick="tab('coach')"><span>🎓</span><small>ТРЕНЕР</small></button>`+m)})(hubHTML);
+/* ---------- интерфейс эфира ---------- */
+const st=document.createElement('style');st.textContent=`#tv{position:fixed;inset:0;pointer-events:none;z-index:3;display:none;font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-shadow:0 2px 4px #000}#tvL{position:absolute;top:14px;right:18px;background:#d32f2f;color:#fff;font:800 15px Arial;padding:4px 10px;border-radius:5px;letter-spacing:1px}#tvC{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);max-width:80vw;background:rgba(8,14,28,.82);border-left:5px solid #ffd23f;color:#fff;padding:8px 16px;border-radius:6px;font-size:22px;opacity:0;transition:opacity .3s}#tvF{position:absolute;left:18px;bottom:20px;max-width:46vw;background:rgba(30,10,10,.72);color:#ffd9a0;padding:6px 12px;border-radius:6px;font-size:17px;opacity:0;transition:opacity .3s}#tvR{position:absolute;left:0;right:0;top:9vh;text-align:center;color:#ffd23f;font-size:26px;font-weight:800;letter-spacing:2px;display:none}#tvH{position:absolute;right:18px;bottom:20px;color:#fff;font-size:15px;display:none}#tvB1,#tvB2{position:absolute;left:0;right:0;height:8vh;background:#000;display:none}#tvB1{top:0}#tvB2{bottom:0}body.rpOn #tvR,body.rpOn #tvH,body.rpOn #tvB1,body.rpOn #tvB2{display:block}body.rpOn #hud #ch,body.rpOn #hud #bm,body.rpOn #hud #keys{display:none}.cosw{width:32px;height:32px;min-width:0!important;padding:0!important;border-radius:50%!important;border:3px solid rgba(255,255,255,.25)!important;margin:2px!important}.cosw.on{border-color:#fff!important;box-shadow:0 0 0 2px #ffd23f}.cob{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin:1px 6px 1px 0}.cob small{width:28px}.cob i{display:block;width:46px;height:6px;background:#fff2;border-radius:3px}.cob u{display:block;height:100%;background:#6be08a;border-radius:3px}#pn input,#pn select{background:#0b1626;color:#fff;border:1px solid #4a6a99;border-radius:6px;padding:6px 8px;font:16px Arial;max-width:100%}#pn input[type=number]{width:90px}`;document.head.appendChild(st);
+const tv=document.createElement('div');tv.id='tv';tv.innerHTML='<i id="tvB1"></i><i id="tvB2"></i><div id="tvL">● LIVE · STREET FOOTBALL TV</div><div id="tvR"></div><div id="tvC"><b>🎙 КОММЕНТАТОР:</b> <span></span></div><div id="tvF"></div><div id="tvH">ENTER — пропустить повтор</div>';document.body.appendChild(tv);
+})();
+</script>
+</body></html>
