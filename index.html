@@ -199,11 +199,35 @@ input{border-color:rgba(120,165,220,.38);border-radius:8px}
 #bdl{font-size:24px;text-align:center;max-width:800px;min-height:64px;color:#fff3c8}.bdB{display:flex;gap:8px}
 #pn .nm .row{flex-wrap:wrap;gap:4px}#pn .nm .row button{margin:3px 4px 3px 0}
 </style></head><body>
-<div id="vg"></div><div id="versionTag" aria-label="Версия игры">v4.2 · ЛИГА ЧЕМПИОНОВ</div><div id="menu"><h1>STREET <span>FOOTBALL</span></h1><small>PRO CAREER</small><div class="tabs" id="tabs"></div><div class="panel" id="pn"></div></div>
-<div id="hub"></div><div id="cine"><i class="cb t"></i><i class="cb b"></i><div id="cT"></div><div id="cF"></div><div id="cK"></div><div id="cH">ПРОБЕЛ / КЛИК — ПРОПУСТИТЬ</div></div><div id="nd"><b style="font-size:20px;margin:0 8px">СЕТЬ</b><button onclick="copyRep()">Копировать отчёт</button><button onclick="netRe()">Переподключить</button><button onclick="setTurn()">TURN…</button><button onclick="togDiag()">Закрыть (N)</button><pre id="ndt"></pre></div>
+<div id="vg"></div><div id="versionTag" aria-label="Версия игры">v5.1 · NETWORK MAX · ЛИГА ЧЕМПИОНОВ</div><div id="menu"><h1>STREET <span>FOOTBALL</span></h1><small>PRO CAREER</small><div class="tabs" id="tabs"></div><div class="panel" id="pn"></div></div>
+<div id="hub"></div><div id="cine"><i class="cb t"></i><i class="cb b"></i><div id="cT"></div><div id="cF"></div><div id="cK"></div><div id="cH">ПРОБЕЛ / КЛИК — ПРОПУСТИТЬ</div></div><div id="nd"><b style="font-size:20px;margin:0 8px">СЕТЬ</b><button onclick="copyRep()">Копировать отчёт</button><button onclick="netRe()">Переподключить</button><button onclick="setTurn()">TURN…</button><button onclick="setSignal()">PeerServer…</button><button onclick="togDiag()">Закрыть (N)</button><pre id="ndt"></pre></div>
 <div id="hud"><div id="ping"></div><div id="sc"></div><div id="inf"></div><div id="msg"></div><div id="ch">+</div><div id="own"></div><div id="tip"></div><div id="bm">◉ МЯЧ</div><div id="keys">ЛКМ — удар (зажми — сильнее)<br>ПКМ / X — пас · F — отбор<br>Q / E — финт влево / вправо<br>C — финт-разворот · Shift — бег</div><div class="b" id="stb"><i></i></div><div class="b" id="pw"><i></i></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" onerror="var q=document.createElement('script');q.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(q)"></script>
+<script>
+/* PeerJS loader: mirrors + timeout. The HTML remains single-file; PeerJS itself is fetched online. */
+(function(){
+ const urls=[
+  'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js',
+  'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
+ ];let i=0,tm=0;window.__sfPeerLoad='loading';window.__sfPeerLoadUrl='';
+ function next(){
+  clearTimeout(tm);
+  if(typeof window.Peer==='function'){window.__sfPeerLoad='ready';return}
+  if(i>=urls.length){window.__sfPeerLoad='failed';return}
+  const u=urls[i++],sc=document.createElement('script');window.__sfPeerLoadUrl=u;
+  sc.src=u;sc.async=true;sc.crossOrigin='anonymous';
+  let done=false;
+  const finish=ok=>{if(done)return;done=true;clearTimeout(tm);if(ok&&typeof window.Peer==='function'){window.__sfPeerLoad='ready';return}
+   window.__sfPeerLoad='retry';setTimeout(next,180)};
+  tm=setTimeout(()=>finish(false),10000);
+  sc.onload=()=>finish(typeof window.Peer==='function');
+  sc.onerror=()=>finish(false);
+  document.head.appendChild(sc);
+ }
+ next();
+})();
+</script>
 <script>
 "use strict";
 const T=THREE,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),$=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),rd=x=>Math.round(x*100)/100;
@@ -664,7 +688,67 @@ function contacts(host){if(host&&G.resetT<=0&&G.own<0&&!b.in)for(const p of P){i
  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=P[i],c=P[j];if(!a.on||!c.on)continue;if(isG&&a.i!==ME&&c.i!==ME)continue;const dx=c.pos.x-a.pos.x,dz=c.pos.z-a.pos.z,d=Math.hypot(dx,dz);
   if(d<.7&&d>.001){const o=(.7-d)/2,nx=dx/d*o,nz=dz/d*o;if(!isG||a.i===ME){a.pos.x-=nx;a.pos.z-=nz}if(!isG||c.i===ME){c.pos.x+=nx;c.pos.z+=nz}}}}
 /* ---------- сеть v4.2: PeerJS 1.5.4 + быстрый DataChannel mv (host-authoritative) ---------- */
-const ICE=()=>{const a=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];try{const t=JSON.parse(localStorage.sfTurn||'null');if(Array.isArray(t))a.push(...t)}catch(e){}return a};
+const ICE=()=>{
+ const a=[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'stun:stun.cloudflare.com:3478'}
+ ];
+ try{
+  const t=JSON.parse(localStorage.sfTurn||'null');
+  if(Array.isArray(t))for(const x of t){
+   if(!x||typeof x!=='object')continue;
+   const urls=Array.isArray(x.urls)?x.urls:[x.urls];
+   if(!urls.length||urls.some(u=>typeof u!=='string'||!/^turns?:/i.test(u)))continue;
+   if(typeof x.username!=='string'||typeof x.credential!=='string'||!x.username||!x.credential)continue;
+   a.push({urls,username:x.username,credential:x.credential,credentialType:x.credentialType||'password'});
+  }
+ }catch(e){nerr('TURN config: '+(e&&e.message||'invalid JSON'))}
+ return a
+};
+const RTC_CFG=()=>({iceServers:ICE(),iceTransportPolicy:'all',bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',iceCandidatePoolSize:4});
+/*
+ * Signaling endpoint. Default = PeerJS Cloud. Optional self-hosted PeerServer:
+ * same host/port/path/key must be configured on BOTH players.
+ * This only changes signaling; TURN is configured separately in sfTurn.
+ */
+function peerOptions(){
+ const o={config:RTC_CFG(),debug:1};
+ try{
+  const c=JSON.parse(localStorage.getItem('sfSignal')||'null');
+  if(!c)return o;
+  if(!c||typeof c!=='object'||Array.isArray(c))throw Error('ожидался JSON-объект');
+  if(typeof c.host!=='string'||!c.host.trim())throw Error('host обязателен');
+  const port=Number(c.port||443);
+  if(!Number.isInteger(port)||port<1||port>65535)throw Error('port должен быть от 1 до 65535');
+  const path=typeof c.path==='string'&&c.path.trim()?c.path.trim():'/';
+  if(!path.startsWith('/'))throw Error('path должен начинаться с /');
+  o.host=c.host.trim();o.port=port;o.path=path;o.secure=c.secure!==false;
+  if(typeof c.key==='string'&&c.key.trim())o.key=c.key.trim();
+  return o;
+ }catch(e){nerr('PeerServer config: '+(e.message||e));throw e}
+}
+function makePeer(id){
+ const opts=peerOptions();
+ return id?new Peer(id,opts):new Peer(undefined,opts);
+}
+function setSignal(){
+ const example='{"host":"peer.example.com","port":443,"path":"/peerjs","secure":true,"key":"peerjs"}';
+ const current=localStorage.getItem('sfSignal')||'';
+ const v=prompt('СЕРВЕР КОМНАТ (SIGNALING)\\nПо умолчанию используется PeerJS Cloud. Для своего сервера оба игрока должны указать ОДИНАКОВЫЕ параметры PeerServer.\\nПример ниже — только формат, НЕ рабочий адрес.\\n\\n'+example+'\\n\\nПусто — вернуться к PeerJS Cloud.',current);
+ if(v===null)return;
+ try{
+  if(!v.trim()){localStorage.removeItem('sfSignal');say('Возврат к PeerJS Cloud. Перезапусти комнату на обоих ПК.',4);return}
+  const c=JSON.parse(v);
+  if(!c||typeof c!=='object'||Array.isArray(c)||typeof c.host!=='string'||!c.host.trim())throw Error('укажи host');
+  const p=Number(c.port||443);if(!Number.isInteger(p)||p<1||p>65535)throw Error('неверный port');
+  if(c.path!==undefined&&(typeof c.path!=='string'||!c.path.startsWith('/')))throw Error('path должен начинаться с /');
+  if(c.secure!==undefined&&typeof c.secure!=='boolean')throw Error('secure должен быть true/false');
+  localStorage.setItem('sfSignal',JSON.stringify({host:c.host.trim(),port:p,path:c.path||'/',secure:c.secure!==false,key:typeof c.key==='string'?c.key:''}));
+  say('PeerServer сохранён. Укажи такие же настройки другу и перезапусти комнаты.',5);
+  nlog('PeerServer config updated: '+c.host+':'+p+(c.path||'/'));
+ }catch(e){say('Ошибка PeerServer: '+(e.message||e),4);nerr('PeerServer config: '+(e.message||e))}
+}
 const rnd4=()=>Math.random().toString(36).slice(2,10);
 // Четырёхсимвольный код комнаты: только латинские буквы и цифры.
 const mk=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
@@ -707,7 +791,7 @@ function sigRecover(){
 function hostRebind(why){if(!net.host||!net.code||net.rebinding||typeof Peer!=='function')return;if(p2pOk())return;
  net.rebinding=1;const old=net.peer;net.peer=null;if(old){try{old.destroy()}catch(e){}}
  sigSet('connecting','пересоздание: '+why);nlog('сигнализация: заново регистрирую sfpc-'+net.code+' ('+why+')');
- const pr=net.peer=new Peer('sfpc-'+net.code,{config:{iceServers:ICE()},debug:0});bindPeer(pr);
+ const pr=net.peer=makePeer('sfpc-'+net.code);bindPeer(pr);
  const tm=setTimeout(()=>{if(net.peer===pr&&net.rebinding&&!pr.open){net.rebinding=0;net.peer=null;try{pr.destroy()}catch(e){}sigSet('error','тайм-аут регистрации');sigSchedule(1500)}},15000);
  pr.on('open',()=>{clearTimeout(tm);if(net.peer!==pr)return;net.rebinding=0;nlog('комната '+net.code+' снова зарегистрирована');roomSt()});
  pr.on('connection',c=>{if(net.peer===pr)hAccept(c)});
@@ -776,7 +860,7 @@ function R_net(){const cs=coopSaved(),lr=lastRoom();
  h+=`<div class="row" style="justify-content:flex-start;gap:10px"><b>ИМЯ НА ФУТБОЛКЕ</b><input id="nrn" maxlength="10" placeholder="Твоё имя" value="${escA(NR.nm)}" oninput="NR.nm=this.value;saveNR()" style="width:190px;text-transform:none;letter-spacing:1px"></div>`;
  h+=`<div class="netActions"><div class="netCreate"><div class="netIcon">＋</div><b>СОЗДАТЬ КОМНАТУ</b><small>Ты ведёшь карьеру и запускаешь матчи. Выбери свою роль — другу достанется вторая (или он предложит обмен).</small>${roleBtns('host',[['FW','⚽','НАПАДАЮЩИЙ','Финты, удары'],['GK','🧤','ВРАТАРЬ','Сейвы, выброс']])}${cs?`<div class="stk">💾 Карьера на двоих: <b>${escA(cn2)}</b> · сезон ${cs.yr|0} · $${cs.money|0} · матчей ${cs.m|0}</div>`:'<div class="stk">💾 Новая карьера на двоих начнётся с первой комнаты. Одиночная карьера не затрагивается.</div>'}<button class="big" onclick="hostRoom()">${cs?'ПРОДОЛЖИТЬ · СОЗДАТЬ КОМНАТУ':'СОЗДАТЬ КОМНАТУ'}</button>${cs?'<button onclick="newCoop()">Начать новую карьеру на двоих</button>':''}</div>`;
  h+=`<div class="netJoin"><div class="netIcon">↗</div><b>ПОДКЛЮЧИТЬСЯ</b><small>Подключись к карьере друга по коду. Если нужная роль занята, хост получит предложение поменяться.</small>${roleBtns('join',[['any','🎲','ЛЮБАЯ','Что останется'],['FW','⚽','НАПАДАЮЩИЙ',''],['GK','🧤','ВРАТАРЬ','']])}<div class="joinLine"><input id="cd" maxlength="4" placeholder="КОД" autocomplete="off" aria-label="Код комнаты" value="${escA(NR.code)}" oninput="NR.code=this.value.toUpperCase()"><button onclick="joinRoom($('cd').value)">ВОЙТИ</button></div></div></div>`;
- h+=`<div id="st" class="netStatus" style="margin-top:14px"></div><div class="netHint">ⓘ Матч начнётся автоматически, когда друг подключится. Если связь с сервером комнат пропадёт, а игровой канал жив — игра продолжится, а комната восстановится сама.</div>`;return h}
+ h+=`<div id="st" class="netStatus" style="margin-top:14px"></div><div class="netHint">ⓘ Матч начнётся автоматически. Сервер комнат (PeerServer) и TURN — разные службы: при проблемах доступа к PeerJS Cloud настройте свой PeerServer у обоих игроков; для сложного NAT нужен TURN. Настройки: нажми N → PeerServer… / TURN…</div>`;return h}
 function tx(o,f){const c=net.conn;if(!c||!c.open)return false;let s;try{s=JSON.stringify(o);
  if(f){const ch=net.fast;if(ch&&ch.readyState==='open'){if(ch.bufferedAmount>32768){D.skip++;return false}ch.send(s)}else{if((c.bufferSize||0)>4){D.skip++;return false}c.send(s)}}else c.send(s)}catch(e){nerr('send '+(e&&e.message));return false}
  D.bo+=s.length;D.mo++;D.sz[o.t]=s.length;if(s.length>(D.mx[o.t]||0))D.mx[o.t]=s.length;return true}
@@ -787,14 +871,49 @@ function broadcastCareer(){if(net.host&&net.ready)sendR({t:'career',career:S})}
 function coopAction(name,...args){if(isG){if(UP())sendR({t:'careerAction',a:name,args});else say('Нет связи с создателем комнаты.',3);return}const f={acceptOffer,declineOffers,signSp,pay,buy,wear,learnFt,pickNum,clearSummary:()=>{S.sum=null;save();tab('play')}}[name];if(f)f(...args)}
 function handleCareerAction(o){if(!net.host||!Array.isArray(o.args))return;const a=o.args;switch(o.a){case'acceptOffer':if(Number.isInteger(a[0])&&Number.isInteger(a[1])&&S.of.some(x=>x[0]===a[0]&&x[1]===a[1]))acceptOffer(a[0],a[1]);break;case'declineOffers':declineOffers();break;case'clearSummary':S.sum=null;save();tab('play');break;case'signSp':{const x=SPONS.find(x=>x.id===a[0]);if(x&&S.fame>=x.f&&!S.sp[x.id])signSp(x.id);break;}case'pay':pay();break;case'buy':if(SHOP.some(x=>x.id===a[0]))buy(a[0]);break;case'wear':if(WG.some(x=>x.k===a[0]&&x.l.some(y=>y.id===a[1])))wear(a[0],a[1]);break;case'learnFt':if(FTD[a[0]])learnFt(a[0]);break;case'pickNum':if(Number.isInteger(a[0])&&a[0]>=1&&a[0]<=99&&!takenN().has(a[0]))pickNum(a[0]);break}}
 function act(o){if(!net.ready)return false;o.ai=++net.aid;o.sn=net.sid;o.T=Math.round(performance.now());const a=tx(o,1),b2=tx(o,0);return a||b2}
-function openFast(c){try{const ch=c.peerConnection.createDataChannel('mv',{ordered:false,maxRetransmits:0,negotiated:true,id:9});ch.onmessage=e=>{if(net.conn===c&&typeof e.data==='string')onRaw(e.data,1)};ch.onerror=()=>nerr('fast DC error');ch.onclose=()=>{if(net.fast===ch){net.fast=null;nlog('fast DC закрыт')}};net.fast=ch}catch(e){nerr('fast DC: '+(e&&e.message))}}
+function bindFast(c,ch){
+ if(!ch)return;
+ try{ch.binaryType='arraybuffer';ch.bufferedAmountLowThreshold=16384}catch(e){}
+ ch.onmessage=e=>{if(net.conn===c&&typeof e.data==='string')onRaw(e.data,1)};
+ ch.onerror=()=>nerr('fast DataChannel error');
+ ch.onclose=()=>{if(net.fast===ch){net.fast=null;nlog('быстрый канал закрыт — остаётся надёжный канал PeerJS')}};
+ net.fast=ch;
+ ch.onopen=()=>{if(net.conn===c)nlog('быстрый канал открыт (unreliable snapshots)')};
+}
+function openFast(c,create){
+ const pc=c&&c.peerConnection;if(!pc)return;
+ try{
+  if(create){
+   if(net.fast&&net.fast.readyState!=='closed')return;
+   const ch=pc.createDataChannel('sf-move-v2',{ordered:false,maxRetransmits:0});bindFast(c,ch);
+  }else if(!pc.__sfFastListener){
+   pc.__sfFastListener=true;
+   pc.addEventListener('datachannel',e=>{if(net.conn===c&&e.channel&&e.channel.label==='sf-move-v2')bindFast(c,e.channel)});
+  }
+ }catch(e){nerr('fast DataChannel: '+(e&&e.message||e)+'; используется надёжный канал')}
+}
 function closeFast(){const f=net.fast;net.fast=null;if(f){f.onmessage=f.onclose=f.onerror=null;try{f.close()}catch(e){}}}
 function closeC(c){try{c.removeAllListeners()}catch(e){}if(net.conn===c)closeFast();try{c.close()}catch(e){}}
-function watchPc(c){const pc=c.peerConnection;if(!pc)return;pc.addEventListener('iceconnectionstatechange',()=>{nlog('ICE '+pc.iceConnectionState);if(pc.iceConnectionState==='failed')dead(c,'ICE failed')});pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')dead(c,'PC '+pc.connectionState)})}
-function attach(c,h,to){c.on('open',()=>{if(net.conn!==c)return;clearTimeout(to);net.openT=net.lastRx=performance.now();D.gapT=0;openFast(c);watchPc(c);nlog('канал открыт ('+(h?'хост':'клиент')+')');if(!h)tx({t:'hello',tok:net.tok,a0:net.aid,want:NR.join,nm:(NR.nm||'').slice(0,10)},0)});
+function watchPc(c){
+ const pc=c.peerConnection;if(!pc)return;
+ pc.addEventListener('iceconnectionstatechange',()=>{
+  const st=pc.iceConnectionState;nlog('ICE '+st);
+  if(st==='connected'||st==='completed'){clearTimeout(net.iceDropT);net.iceDropT=0}
+  else if(st==='disconnected'){
+   clearTimeout(net.iceDropT);
+   net.iceDropT=setTimeout(()=>{net.iceDropT=0;if(net.conn===c&&pc.iceConnectionState==='disconnected')dead(c,'ICE disconnected > 12s')},12000);
+  }else if(st==='failed')dead(c,'ICE failed');
+ });
+ pc.addEventListener('icecandidateerror',e=>nerr('ICE candidate error '+(e.errorCode||'')+' '+(e.url||'')));
+ pc.addEventListener('connectionstatechange',()=>{
+  if(pc.connectionState==='connected'){clearTimeout(net.iceDropT);net.iceDropT=0}
+  if(pc.connectionState==='failed'||pc.connectionState==='closed')dead(c,'PC '+pc.connectionState)
+ });
+}
+function attach(c,h,to){if(!h)openFast(c,false);c.on('open',()=>{if(net.conn!==c)return;clearTimeout(to);net.openT=net.lastRx=performance.now();D.gapT=0;openFast(c,!!h);watchPc(c);nlog('канал открыт ('+(h?'хост':'клиент')+')');if(!h)tx({t:'hello',tok:net.tok,a0:net.aid,want:NR.join,nm:(NR.nm||'').slice(0,10)},0)});
  c.on('data',d=>{if(net.conn===c&&typeof d==='string')onRaw(d,0)});c.on('close',()=>onClosed(c));c.on('error',e=>nerr('conn '+(e&&(e.type||e.message)||e)))}
 function dead(c,why){if(net.conn!==c)return;nerr(why);D.rcWhy.push(((performance.now()/1000)|0)+'с '+why);if(D.rcWhy.length>8)D.rcWhy.shift();closeC(c);onClosed(c)}
-function onClosed(c){if(net.conn!==c)return;nlog('P2P-соединение закрыто');closeC(c);net.conn=null;net.ready=false;net.joining=false;net.state='lost';P.forEach(p=>p.buf=null);net.swap=null;
+function onClosed(c){if(net.conn!==c)return;clearTimeout(net.iceDropT);net.iceDropT=0;nlog('P2P-соединение закрыто');closeC(c);net.conn=null;net.ready=false;net.joining=false;net.state='lost';P.forEach(p=>p.buf=null);net.swap=null;
  if(net.host){P[1].npc=true;net.state='wait';if(net.hadFriend)say('Друг отключился. Комната открыта — он может вернуться');roomSt();
   const pr=net.peer;if(!pr||pr.destroyed||pr.disconnected||!pr.open)sigSchedule(0);refreshMenu()}
  else{if(net.busy)setSt('Комната занята: там уже играет другой игрок');else cSched()}}
@@ -802,17 +921,17 @@ function onClosed(c){if(net.conn!==c)return;nlog('P2P-соединение за�
 function hostRoom(n=0,wait=0,prefer='',pt=0){
  // PeerJS подключается с CDN; не начинаем регистрацию, пока библиотека не загрузилась.
  if(typeof Peer!=='function'){
-  if(wait>=24){setSt('PeerJS не загрузился. Проверь интернет и обнови страницу.');nerr('PeerJS library unavailable');return}
-  setSt('Загружается сетевая библиотека…');setTimeout(()=>hostRoom(n,wait+1,prefer,pt),250);return
+  if(wait>=80){setSt('Не загрузилась PeerJS. Не удалось получить библиотеку с доступных CDN. Проверь интернет или попробуй позже.');nerr('PeerJS library unavailable; loader='+(window.__sfPeerLoad||'unknown')+' url='+(window.__sfPeerLoadUrl||''));return}
+  setSt('Загружается сетевая библиотека… ('+(window.__sfPeerLoad||'loading')+')');setTimeout(()=>hostRoom(n,wait+1,prefer,pt),250);return
  }
  enterCoop();teardown();net.host=true;net.code=prefer||mk();sigSet('connecting');setSt(prefer?'Восстанавливаю комнату '+prefer+'…':'Создаю комнату…');
- let settled=false;const pr=net.peer=new Peer('sfpc-'+net.code,{config:{iceServers:ICE()},debug:0});bindPeer(pr);
+ let settled=false;const pr=net.peer=makePeer('sfpc-'+net.code);bindPeer(pr);
  const regTimer=setTimeout(()=>{
   if(net.peer!==pr||settled)return;settled=true;nerr('тайм-аут регистрации комнаты');sigSet('error','тайм-аут регистрации');
   try{pr.destroy()}catch(e){}if(net.peer===pr)net.peer=null;net.host=false;
   if(n<5){setSt('Сервер не ответил. Пробую ещё раз…');setTimeout(()=>hostRoom(n+1,0,prefer,pt),500)}
   else setSt('Сервер PeerJS не отвечает. Попробуй позже или проверь интернет.');
- },12000);
+ },25000);
  pr.on('open',()=>{if(net.peer!==pr||settled)return;settled=true;clearTimeout(regTimer);net.state='wait';net.sigTries=0;saveRoom('host',net.code);if(!S.pos)S.pos='FW';S.pick=false;S.num=S.num||10;save();assignRoles();P[1].npc=false;roomSt();say('ОЖИДАНИЕ ВТОРОГО ИГРОКА · КОД '+net.code,999);go('free')});
  pr.on('connection',c=>{if(net.peer===pr)hAccept(c)});
  pr.on('error',e=>{if(net.peer!==pr)return;
@@ -849,10 +968,10 @@ function cJoin(){if(net.host||net.joining||!net.want||(net.conn&&net.conn.open))
  // Сначала возвращаем сигнализацию на ТОМ ЖЕ Peer (id сохраняется), и только потом соединяемся.
  clearTimeout(net.cjT);
  if(pr.disconnected){sigSet('reconnecting');try{pr.reconnect()}catch(e){newPeer();return}}
- net.cjT=setTimeout(()=>{if(net.peer===pr&&net.joining&&!(net.conn&&net.conn.open)&&!pr.open)newPeer()},7000)}
+ net.cjT=setTimeout(()=>{if(net.peer===pr&&net.joining&&!(net.conn&&net.conn.open)&&!pr.open)newPeer()},18000)}
 function newPeer(){const old=net.peer;net.peer=null;if(old){try{old.destroy()}catch(e){}}
  if(typeof Peer!=='function'){net.joining=false;setSt('PeerJS не загрузился. Обнови страницу.');return}
- sigSet('connecting');const pr=net.peer=new Peer(undefined,{config:{iceServers:ICE()},debug:0});bindPeer(pr);
+ sigSet('connecting');const pr=net.peer=makePeer();bindPeer(pr);
  pr.on('open',()=>{if(net.peer===pr&&net.want&&net.joining&&!(net.conn&&net.conn.open))cConn()});
  pr.on('error',e=>{if(net.peer!==pr)return;const ty=e&&e.type;sigErr(e);
   if(ty==='peer-unavailable'){net.joining=false;
@@ -863,12 +982,20 @@ function newPeer(){const old=net.peer;net.peer=null;if(old){try{old.destroy()}ca
   net.joining=false;if(!isG)setSt('Ошибка связи с сервером: '+ty);cSched()})}
 function cConn(){const pr=net.peer;if(!pr||net.host||!net.want||pr.destroyed||pr.disconnected||!pr.open)return;if(net.conn){closeC(net.conn);net.conn=null}
  const c=pr.connect('sfpc-'+net.code,{reliable:true,serialization:'raw',metadata:{tok:net.tok}});net.conn=c;net.ready=false;net.busy=0;
- const to=setTimeout(()=>{if(net.conn===c&&!c.open){nerr('таймаут подключения');closeC(c);onClosed(c)}},12000);attach(c,false,to)}
-function cSched(){if(net.host||net.rT||net.busy||!net.want||p2pOk())return;const mx=isG?40:4;if(net.tries>=mx){net.state='failed';if(isG)say('Не удалось переподключиться — меню → «Переподключить игру»',5);else setSt('Не удалось подключиться (нет ответа). Проверь код и интернет.');return}
- const dl=Math.min(5000,800+net.tries*700);net.tries++;D.rc++;net.state='retry';if(isG)say('Связь с другом потеряна… переподключаюсь',2);nlog('P2P: переподключение #'+net.tries+' через '+dl+'мс');net.rT=setTimeout(()=>{net.rT=0;cJoin()},dl)}
+ const to=setTimeout(()=>{if(net.conn===c&&!c.open){nerr('таймаут подключения: 30 секунд');closeC(c);onClosed(c)}},30000);attach(c,false,to)}
+function cSched(){
+ if(net.host||net.rT||net.busy||!net.want||p2pOk())return;
+ const mx=isG?60:12;
+ if(net.tries>=mx){net.state='failed';if(isG)say('Не удалось восстановить связь. Проверь интернет и нажми «Переподключить».',6);else setSt('Не удалось подключиться. Проверь код, интернет и TURN-настройки.');return}
+ const base=Math.min(20000,1200*Math.pow(1.55,Math.min(net.tries,8)));
+ const dl=Math.round(base*(.8+Math.random()*.4));net.tries++;D.rc++;net.state='retry';
+ if(isG)say('Связь с другом потеряна… переподключаюсь',2);
+ nlog('P2P: попытка '+net.tries+'/'+mx+' через '+dl+'мс');
+ net.rT=setTimeout(()=>{net.rT=0;cJoin()},dl)
+}
 function cHi(o){net.sid=o.sn|0;net.fseq=net.fq=0;net.ready=true;net.tries=0;net.joining=false;net.state='up';net.sigTries=0;net.swap=null;net.stall=0;saveRoom('guest',net.code);P.forEach(p=>p.buf=null);D.gapT=0;net.off=null;net.qEnv=0;net.pk=null;b.tg=null;
  if(!isG){try{soloCareerBackup=JSON.parse(localStorage.getItem('sfpc')||'null')}catch(e){soloCareerBackup=null}}if(o.career)applyCareer(o.career);if(!isG){isG=true;ME=1;P[0].npc=P[1].npc=false;P[2].npc=P[3].npc=false;assignRoles();G.mode='net';P.forEach(p=>p.on=true);resetPos();go('net')}else say('Связь восстановлена',2);nlog('в игре, сессия '+net.sid)}
-function teardown(){net.want=false;clearTimeout(net.rT);net.rT=0;clearTimeout(net.sigRT);net.sigRT=0;clearTimeout(net.cjT);net.cjT=0;net.rebinding=0;const c=net.conn;net.conn=null;if(c)closeC(c);closeFast();net.ready=false;net.joining=false;const pr=net.peer;net.peer=null;if(pr){try{pr.destroy()}catch(e){}}
+function teardown(){net.want=false;clearTimeout(net.iceDropT);net.iceDropT=0;clearTimeout(net.rT);net.rT=0;clearTimeout(net.sigRT);net.sigRT=0;clearTimeout(net.cjT);net.cjT=0;net.rebinding=0;const c=net.conn;net.conn=null;if(c)closeC(c);closeFast();net.ready=false;net.joining=false;const pr=net.peer;net.peer=null;if(pr){try{pr.destroy()}catch(e){}}
  net.state='idle';net.sig='none';net.sigWhy='';net.sigTries=0;net.swap=null;net.stall=0;net.rtt=net.rttA=-1;net.rttMin=1e9;net.rttMax=0;net.hadFriend=false;net.busy=0;net.host=false;P.forEach(p=>p.buf=null)}
 function netRe(sigOnly){net.tries=0;net.busy=0;
  if(sigOnly||(net.sig!=='open'&&net.sig!=='none')){clearTimeout(net.sigRT);net.sigRT=0;net.sigTries=0;net.rebinding=0;sigRecover();if(sigOnly)return}
@@ -953,13 +1080,15 @@ setInterval(()=>{const e=$('ping');if(!e)return;const on=isG||(net.host&&net.had
  else{t=net.state==='failed'?'нет связи':net.host?'друг не в сети':'переподключение…';col='#ff5a5a'}
  if(UP()&&net.sig!=='open'&&net.sig!=='none')t+=' · сервер ⚠';if(UP()&&net.stall)t+=' · нестабильно';if(D.fps<30)t+=' ⚠FPS';e.textContent=t;e.style.color=col;if(ND.open)$('ndt').textContent=report()},250);
 function report(){const c=net.conn,pc=c&&c.peerConnection,pr=net.peer,f=net.fast,now=performance.now(),a=x=>x<0||x>=1e9?'—':Math.round(x),kb=x=>(x/1024).toFixed(1),r=D.r;const Q=qual();let turn=0;try{turn=(JSON.parse(localStorage.sfTurn||'[]')||[]).length}catch(e){}
- return ['СЕТЕВОЙ ОТЧЁТ · STREET FOOTBALL · сеть v4.2 · '+new Date().toLocaleString(),
+ return ['СЕТЕВОЙ ОТЧЁТ · STREET FOOTBALL · сеть v5.0 · '+new Date().toLocaleString(),
  'Роль: '+(net.host?'ХОСТ (авторитет)':'КЛИЕНТ')+' · комната '+net.code+' · сессия '+net.sid+' · состояние: '+net.state+(UP()?' (в игре)':''),
  'Сигнализация PeerJS: '+(pr?(pr.destroyed?'destroyed':pr.disconnected?'disconnected':pr.open?'open':'connecting'):'—')+' · статус игры: '+(SIGT[net.sig]||net.sig)+(net.sigWhy?' ('+net.sigWhy+')':'')+' · попыток возврата '+net.sigTries+' (всего '+D.sigRc+') · это НЕ состояние матча и НЕ состояние канала',
+ 'PeerServer: '+(()=>{try{const x=JSON.parse(localStorage.sfSignal||'null');return x?x.host+':'+(x.port||443)+(x.path||'/')+' (custom)':'PeerJS Cloud (default)'}catch(e){return 'ошибка настроек'}})(),
+ 'Загрузка PeerJS: '+(window.__sfPeerLoad||'unknown')+' · URL: '+(window.__sfPeerLoadUrl||'—'),
  'Игровое P2P: '+net.state+' · p2pOk='+(p2pOk()?'да':'нет')+' · reliable DC: '+(c&&c.dataChannel?c.dataChannel.readyState:'—')+' · fast DC mv: '+(f?f.readyState:'—')+' · игра '+(UP()?'продолжается':'не активна')+(net.stall?' · канал нестабилен':''),
  'Ошибки сигнализации (DataChannel не затрагивают): '+(D.sigE.length?D.sigE.join(' | '):'нет'),
- 'ICE: '+(pc?pc.iceConnectionState+' / gather '+pc.iceGatheringState+' / signaling '+pc.signalingState+' / pc '+pc.connectionState:'—'),
- 'Тип: '+net.pair+' ('+net.pairInfo+') · TURN в настройках: '+(turn?turn+' шт.':'нет, только STUN'),
+ 'ICE: '+(pc?pc.iceConnectionState+' / gather '+pc.iceGatheringState+' / signaling '+pc.signalingState+' / pc '+pc.connectionState:'—')+' · PeerJS loader: '+(window.__sfPeerLoad||'legacy'),
+ 'Тип: '+net.pair+' ('+net.pairInfo+') · TURN в настройках: '+(turn?turn+' шт.':'нет, только STUN')+' · ICE servers: '+ICE().length,
  'RTT: сейчас '+a(net.rtt)+' мс · сглаж. '+a(net.rttA)+' · мин '+a(net.rttMin)+' · макс '+a(net.rttMax)+' · джиттер '+a(net.jit)+' · ICE-RTT '+a(net.pRtt)+' · последний pong '+(net.lastPong?((now-net.lastPong)/1000).toFixed(1)+' с назад':'—'),
  'Трафик: ↑ '+kb(r.bo)+' КБ/с, '+r.mo+' сообщ/с · ↓ '+kb(r.bi)+' КБ/с, '+r.mi+' сообщ/с · исх. оценка канала '+(net.outBr?Math.round(net.outBr/1000)+' кбит/с':'—'),
  'Размер сообщений (посл./макс, Б): '+Object.keys(D.sz).map(k=>k+' '+D.sz[k]+'/'+D.mx[k]).join(' · '),
@@ -976,7 +1105,17 @@ function report(){const c=net.conn,pc=c&&c.peerConnection,pr=net.peer,f=net.fast
  'ОШИБКИ:',...(D.errs.length?D.errs:['нет']),'СОБЫТИЯ:',...D.evs.slice(-15),'UA: '+navigator.userAgent].join('\n')}
 function copyTxt(s){return(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(s):Promise.reject()).catch(()=>{const t=document.createElement('textarea');t.value=s;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()})}
 function copyRep(){copyTxt(report()).then(()=>say('Сетевой отчёт скопирован',2))}
-function setTurn(){const v=prompt('TURN-сервер(ы) в JSON, напр. [{"urls":"turn:host:3478","username":"u","credential":"p"}]. Пусто — убрать. Нужно задать у обоих игроков.',localStorage.sfTurn||'');if(v===null)return;try{if(v.trim()){const t=JSON.parse(v);if(!Array.isArray(t))throw 0;localStorage.sfTurn=JSON.stringify(t)}else localStorage.removeItem('sfTurn');say('TURN сохранён — применится при новом подключении',3)}catch(e){say('Неверный JSON',3)}}
+function setTurn(){
+ const example='[{\"urls\":[\"turn:turn.example.com:3478?transport=udp\",\"turn:turn.example.com:3478?transport=tcp\",\"turns:turn.example.com:443?transport=tcp\"],\"username\":\"ВАШ_ЛОГИН\",\"credential\":\"ВАШ_ПАРОЛЬ\"}]';
+ const v=prompt('Вставь настройки TURN в JSON. Нужен реальный TURN-сервер и выданные ему логин/пароль. Пример формата (это НЕ рабочий сервер):\n'+example+'\nНастрой одинаково на обоих компьютерах. Пусто — убрать TURN.',localStorage.sfTurn||'');
+ if(v===null)return;
+ try{
+  if(!v.trim()){localStorage.removeItem('sfTurn');say('TURN удалён. При следующем подключении будут использоваться STUN.',3);return}
+  const t=JSON.parse(v);if(!Array.isArray(t)||!t.length)throw Error('Нужен непустой массив серверов');
+  for(const x of t){const u=Array.isArray(x&&x.urls)?x.urls:[x&&x.urls];if(!u.length||u.some(z=>typeof z!=='string'||!/^turns?:/i.test(z)))throw Error('В каждом элементе urls должен содержать адрес turn: или turns:');if(typeof x.username!=='string'||!x.username||typeof x.credential!=='string'||!x.credential)throw Error('Для TURN обязательны username и credential')}
+  localStorage.setItem('sfTurn',JSON.stringify(t));say('TURN сохранён. Полностью переподключитесь на обоих ПК, чтобы применить.',4);nlog('TURN конфигурация обновлена ('+t.length+' серверов)');
+ }catch(e){say('Ошибка TURN: '+(e&&e.message||'неверный формат'),4);nerr('TURN config: '+(e&&e.message||e))}
+}
 function togDiag(){ND.open=!ND.open;$('nd').style.display=ND.open?'block':'none';if(ND.open){Object.keys(k).forEach(x=>k[x]=0);charging=false;if(document.pointerLockElement)document.exitPointerLock();$('ndt').textContent=report()}else if(inGame&&$('menu').style.display==='none')ren.domElement.requestPointerLock()}
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&!e.repeat&&!rebind&&!/INPUT|TEXTAREA/.test(e.target.tagName))togDiag()});
 /* ---------- главный цикл ---------- */
