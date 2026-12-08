@@ -278,7 +278,7 @@ const rating=()=>Math.round(SKL[S.pos||'FW'].reduce((a,k)=>a+S.sk[k],0)/8),age=(
 const up=(k,v=1)=>S.sk[k]=Math.min(99,S.sk[k]+v);
 const KB=Object.assign({},KBD,S.kb);
 /* ---------- сцена ---------- */
-const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;document.body.appendChild(ren.domElement);
+const __UA=navigator.userAgent||'',__IOS=/iPhone|iPad|iPod/.test(__UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),__QS=new URLSearchParams(location.search),__M=__QS.get('mobile')==='1'?true:__QS.get('pc')==='1'?false:(/Android|iPhone|iPad|iPod|Mobile/i.test(__UA)||__IOS||(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0&&!matchMedia('(hover:hover)').matches));const ren=new T.WebGLRenderer({antialias:!__M||__IOS,powerPreference:'high-performance'});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;ren.shadowMap.type=__M?T.PCFShadowMap:T.PCFSoftShadowMap;ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;document.body.appendChild(ren.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(84,innerWidth/innerHeight,.03,400);cam.rotation.order='YXZ';scene.add(cam);
 scene.fog=new T.Fog(0xcfe0f0,50,170);
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;t.encoding=T.sRGBEncoding;return t};
@@ -4007,6 +4007,7 @@ const MOB=qs.get('mobile')==='1'?true:qs.get('pc')==='1'?false:(/Android|iPhone|
 window.IS_MOBILE=MOB;
 if(!MOB)return;
 const clm=(v,a,b)=>Math.max(a,Math.min(b,v));
+const MS=(()=>{let o={};try{o=JSON.parse(localStorage.sfM24||'{}')}catch(e){}return Object.assign({bs:1,bo:1,lh:0,sens:1,vib:1,cap:0},o)})();const saveMS=()=>{try{localStorage.sfM24=JSON.stringify(MS)}catch(e){}};
 const isC3=()=>!!(window.C3D&&C3D.on);
 const inG=()=>!!inGame&&!cn.on&&G.mode!=='menu'&&!hubMode;
 document.documentElement.classList.add('mob');
@@ -4027,8 +4028,9 @@ function fs(){try{const d=document.documentElement;if(!document.fullscreenElemen
 go=(f=>function(){try{fs();wake()}catch(e){}return f.apply(this,arguments)})(go);
 
 /* --- графика под телефон + авто-снижение при просадках --- */
+try{Q.low.pr=.9;Q.low.cr=30;Q.med.pr=1.1;Q.high.pr=1.4}catch(e){}
 try{if(!localStorage.getItem('sfMobInit')){localStorage.setItem('sfMobInit','1');GF.q=ios?'med':'low';GF.fov=68;applyQ()}}catch(e){}
-let lowT=0;setInterval(()=>{try{if(!inG())return;if(D.fps&&D.fps<38){if(++lowT>=5&&GF.q!=='low'){GF.q=(GF.q==='ultra'||GF.q==='high')?'med':'low';lowT=0;applyQ();say('Графика снижена для плавности',2.5)}}else lowT=0}catch(e){}},1000);
+let lowT=0;setInterval(()=>{try{if(!inG())return;if(D.fps&&D.fps<38&&!MS.cap){if(++lowT>=5&&GF.q!=='low'){GF.q=(GF.q==='ultra'||GF.q==='high')?'med':'low';lowT=0;applyQ();say('Графика снижена для плавности',2.5)}}else lowT=0}catch(e){}},1000);
 /* --- прицеливание на сенсоре: помощь при ударе по воротам шире --- */
 try{ASX=4;ASK=.75}catch(e){}
 
@@ -4043,7 +4045,7 @@ html.mob #v21m{font-size:11px;min-width:120px;top:calc(122px + env(safe-area-ins
 html.mob #v22q{bottom:30%}
 html.mob #menu{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 html.mob #menu button,html.mob #menu .btn{min-height:42px}
-#tc{position:fixed;inset:0;z-index:4;display:none;pointer-events:none;--b:clamp(40px,11.5vh,58px);font-family:'Barlow Condensed',Arial,sans-serif}
+#tc{position:fixed;inset:0;z-index:4;display:none;pointer-events:none;--b:clamp(38px,10.5vh,52px);font-family:'Barlow Condensed',Arial,sans-serif}
 #tc.on{display:block}
 #tc *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tcz{position:absolute;pointer-events:auto}
@@ -4071,7 +4073,7 @@ const rot=document.createElement('div');rot.id='tcRot';rot.innerHTML='<b>📱↻
 const $t=i=>tc.querySelector('#'+i),tcL=$t('tcL'),tcR=$t('tcR'),tcSt=$t('tcSt'),thumb=tcSt.firstChild,tcF=$t('tcF'),tcC=$t('tcC');
 const probe=document.createElement('div');probe.style.cssText='position:absolute;width:var(--b);height:0;visibility:hidden';tc.appendChild(probe);
 const bpx=()=>probe.offsetWidth||48;
-const vib=p=>{try{if(navigator.vibrate&&!localStorage.sfNoVib)navigator.vibrate(p)}catch(e){}};
+const vib=p=>{try{if(navigator.vibrate&&MS.vib)navigator.vibrate(p)}catch(e){}};
 
 /* --- состояние клавиш --- */
 const held={};
@@ -4081,11 +4083,11 @@ let sprOn=false;
 
 /* --- виртуальный стик (динамический) --- */
 let sid=-1,sx=0,sy=0;const sv={x:0,y:0};
-function ghost(){const r=bpx()*1.3;sx=Math.max(r+14,innerWidth*.13);sy=innerHeight-Math.max(r+14,innerHeight*.28);place();thumb.style.transform='translate(0,0)'}
+function ghost(){const r=bpx()*1.3;sx=MS.lh?innerWidth-Math.max(r+14,innerWidth*.13):Math.max(r+14,innerWidth*.13);sy=innerHeight-Math.max(r+14,innerHeight*.28);place();thumb.style.transform='translate(0,0)'}
 function place(){tcSt.style.left=sx+'px';tcSt.style.top=sy+'px'}
 function moveStick(e){const r=bpx()*1.3;let dx=e.clientX-sx,dy=e.clientY-sy;const l=Math.hypot(dx,dy);if(l>r){dx*=r/l;dy*=r/l}sv.x=dx/r;sv.y=dy/r;thumb.style.transform=`translate(${dx}px,${dy}px)`;applyStick()}
 function applyStick(){const x=sv.x,y=sv.y,m=Math.hypot(x,y),a=m>.22;setK('fwd',a&&y<-.3);setK('back',a&&y>.3);setK('left',a&&x<-.3);setK('right',a&&x>.3);setK('run',m>.9||sprOn)}
-tcL.addEventListener('pointerdown',e=>{if(sid>=0)return;e.preventDefault();sid=e.pointerId;try{tcL.setPointerCapture(sid)}catch(x){}const r=bpx()*1.3;sx=clm(e.clientX,r+8,innerWidth*.44);sy=clm(e.clientY,innerHeight*.3+r,innerHeight-r-8);place();moveStick(e);closePanels()});
+tcL.addEventListener('pointerdown',e=>{if(sid>=0)return;e.preventDefault();sid=e.pointerId;try{tcL.setPointerCapture(sid)}catch(x){}const r=bpx()*1.3;sx=MS.lh?clm(e.clientX,innerWidth*.56,innerWidth-r-8):clm(e.clientX,r+8,innerWidth*.44);sy=clm(e.clientY,innerHeight*.3+r,innerHeight-r-8);place();moveStick(e);closePanels()});
 tcL.addEventListener('pointermove',e=>{if(e.pointerId===sid){e.preventDefault();moveStick(e)}});
 const stickUp=e=>{if(e.pointerId===sid){sid=-1;sv.x=sv.y=0;applyStick();ghost()}};
 tcL.addEventListener('pointerup',stickUp);tcL.addEventListener('pointercancel',stickUp);
@@ -4093,15 +4095,15 @@ tcL.addEventListener('pointerup',stickUp);tcL.addEventListener('pointercancel',s
 /* --- обзор: перетаскивание по правой части --- */
 let lid=-1,lx=0,ly=0;
 tcR.addEventListener('pointerdown',e=>{if(lid>=0)return;e.preventDefault();lid=e.pointerId;try{tcR.setPointerCapture(lid)}catch(x){}lx=e.clientX;ly=e.clientY;closePanels()});
-tcR.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;e.preventDefault();const m=P[ME];if(!m||!locked)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;const s=.0042*S.sens*(F.touchS||1);m.yaw-=dx*s;m.pitch=clm(m.pitch-(F.invY?-dy:dy)*s*.85,-1.5,1.5);yawRate=yawRate*.8+(-dx*s)*60*.2});
+tcR.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;e.preventDefault();const m=P[ME];if(!m||!locked)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;const s=.0042*S.sens*MS.sens;m.yaw-=dx*s;m.pitch=clm(m.pitch-(F.invY?-dy:dy)*s*.85,-1.5,1.5);yawRate=yawRate*.8+(-dx*s)*60*.2});
 const lookUp=e=>{if(e.pointerId===lid)lid=-1};tcR.addEventListener('pointerup',lookUp);tcR.addEventListener('pointercancel',lookUp);
 
 /* --- кнопки: [id, подпись, действие, справа(b), снизу(b), размер(b), режим, группа] --- */
 const BT=[['kick','УДАР','kick',.3,.5,1.5,'',''],['pass','ПАС','pass',2.0,.25,1.1,'',''],['tackle','ОТБОР','tackle',2.2,1.55,1.0,'',''],['slide','ПОДКАТ','slide',.45,2.3,.95,'',''],['jump','⤒','jump',3.5,.4,.9,'',''],['spr','⚡','',3.5,1.5,.9,'tog',''],['fnt','ФИНТ','',1.3,3.45,.95,'fp','fw'],
- ['gL','⟵ ПРЫЖОК','fL',3.6,2.6,.95,'','gk'],['gT','ВВЕРХ','fT',2.3,3.3,.9,'','gk'],['gR','ПРЫЖОК ⟶','fR',1.0,3.45,.95,'','gk']];
+ ['gL','◀','fL',3.6,2.6,.95,'','gk'],['gT','▲','fT',2.3,3.3,.9,'','gk'],['gR','▶','fR',1.0,3.45,.95,'','gk']];
 const btn={};
 BT.forEach(([id,lab,act,r,b,s,mode,grp])=>{const e=document.createElement('div');e.className='tcb tcz';e.textContent=lab;e.dataset.g=grp;
- e.style.cssText=`right:calc(env(safe-area-inset-right) + var(--b)*${r});bottom:calc(env(safe-area-inset-bottom) + var(--b)*${b});width:calc(var(--b)*${s});height:calc(var(--b)*${s});font-size:calc(var(--b)*${s>1.3?.3:.2})`;
+ e.style.cssText=`right:calc(env(safe-area-inset-right) + var(--b)*${r});bottom:calc(env(safe-area-inset-bottom) + var(--b)*${b});width:calc(var(--b)*${s});height:calc(var(--b)*${s});font-size:max(10px,calc(var(--b)*${s>1.3?.34:.25}))`;
  let pid=-1;
  e.addEventListener('pointerdown',e2=>{e2.preventDefault();e2.stopPropagation();if(pid>=0)return;pid=e2.pointerId;try{e.setPointerCapture(pid)}catch(x){}
   if(mode==='tog'){sprOn=!sprOn;e.classList.toggle('tg',sprOn);applyStick();vib(8);return}
@@ -4115,7 +4117,7 @@ mk('tcP','☰',`right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-
 const chatB=mk('tcQ','💬',`right:calc(env(safe-area-inset-right) + var(--b)*.95 + 14px);top:calc(env(safe-area-inset-top) + 8px)`,()=>{const on=!tcC.classList.contains('on');closePanels();if(on){buildC();tcC.classList.add('on')}});
 /* панели */
 function closePanels(){tcF.classList.remove('on');tcC.classList.remove('on')}
-function buildF(){tcF.style.right='calc(env(safe-area-inset-right) + var(--b)*.4)';tcF.style.bottom='calc(env(safe-area-inset-bottom) + var(--b)*4.6)';tcF.innerHTML='';Object.keys(FTD).forEach(k=>{const a=FKEY[k];if(!a)return;const b=document.createElement('button');b.textContent=FTD[k].n.replace(/^Финт /,'');b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();closePanels();inp(KB[a],1);setTimeout(()=>inp(KB[a],0),70);vib(8)};tcF.appendChild(b)})}
+function buildF(){SIDE(tcF,'calc(env(safe-area-inset-'+(MS.lh?'left':'right')+') + var(--b)*.4)');tcF.style.bottom='calc(env(safe-area-inset-bottom) + var(--b)*4.6)';tcF.innerHTML='';Object.keys(FTD).forEach(k=>{const a=FKEY[k];if(!a)return;const b=document.createElement('button');b.textContent=FTD[k].n.replace(/^Финт /,'');b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();closePanels();inp(KB[a],1);setTimeout(()=>inp(KB[a],0),70);vib(8)};tcF.appendChild(b)})}
 function buildC(){tcC.style.right='calc(env(safe-area-inset-right) + 10px)';tcC.style.top='calc(env(safe-area-inset-top) + var(--b)*1 + 14px)';tcC.innerHTML='';(typeof PH!=='undefined'?PH:[]).forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();closePanels();dispatchEvent(new KeyboardEvent('keydown',{code:'Digit'+(i+1)}))};tcC.appendChild(b)})}
 
 /* --- показ/скрытие + роль (поле/вратарь) --- */
@@ -4128,13 +4130,98 @@ setInterval(()=>{try{const on=inG()&&locked&&!isC3()&&!(window.REP&&REP.on)&&!ND
  if(gk!==roleGK){roleGK=gk;for(const id in btn){const g=btn[id].dataset.g;btn[id].classList.toggle('hid',(g==='gk'&&!gk)||(g==='fw'&&gk)||(id==='slide'&&gk))}btn.kick.textContent=gk?'ВЫБРОС':'УДАР';btn.tackle.textContent=gk?'КУЛАК':'ОТБОР';btn.pass.textContent='ПАС'}
  chatB.style.display=(isG||UP())?'flex':'none'}catch(e){}},250);
 /* пока идёт игра, «призрачные» мышиные события от касаний не должны бить/пасовать */
-['mousedown','mouseup','mousemove','click','dblclick'].forEach(ev=>addEventListener(ev,e=>{if(tc.classList.contains('on')&&!(e.target.closest&&e.target.closest('#v21c,#v22r,#nd,#v23h')))e.stopImmediatePropagation()},true));
+['mousedown','mouseup','mousemove','click','dblclick'].forEach(ev=>addEventListener(ev,e=>{if(tc.classList.contains('on')&&!(e.target.closest&&e.target.closest('#v21c,#v22r,#nd,#v23h,#mSet,#mGear')))e.stopImmediatePropagation()},true));
 /* вибро на гол */
 celeb=(f=>function(ev){f.apply(this,arguments);try{if(ev&&ev.tm===0)vib([50,40,90])}catch(e){}})(celeb);
 /* подсказка для iPhone: полноэкранный режим через «На экран Домой» */
 try{if(ios&&!navigator.standalone&&!localStorage.sfIosHint){localStorage.sfIosHint='1';const h=document.createElement('div');h.id='v23h';h.textContent='📲 Для полного экрана: «Поделиться» → «На экран Домой» и запускай игру с иконки';h.onclick=()=>h.remove();document.body.appendChild(h);setTimeout(()=>{try{h.remove()}catch(e){}},12000)}}catch(e){}
+/* ===== v24: настройки сенсора (размер, прозрачность, левша, чувствительность, вибро, графика, FPS), меню под телефон ===== */
+const SIDE=(el,v)=>{if(MS.lh){el.style.left=v;el.style.right='auto'}else{el.style.right=v;el.style.left='auto'}};
+const BTR={};BT.forEach(([id,,,r])=>{BTR[id]=r});
+function layout(){
+ tc.style.setProperty('--b',`calc(clamp(38px,10.5vh,52px)*${MS.bs})`);tc.style.setProperty('--bo',MS.bo);
+ const sa=MS.lh?'left':'right';
+ for(const id in BTR){const e=btn[id],v=`calc(env(safe-area-inset-${sa}) + var(--b)*${BTR[id]})`;if(MS.lh){e.style.left=v;e.style.right='auto'}else{e.style.right=v;e.style.left='auto'}}
+ tcL.style.left=MS.lh?'auto':'0';tcL.style.right=MS.lh?'0':'auto';
+ tcR.style.left=MS.lh?'0':'44%';tcR.style.right=MS.lh?'44%':'0';
+ ghost()}
+['gL','gT','gR'].forEach(id=>{if(btn[id])btn[id].style.fontSize='max(16px,calc(var(--b)*.5))'});
+/* ограничитель FPS (30 — экономия батареи; считает каждый колбэк отдельно, работает на 60/90/120 Гц) */
+(function(){const raf0=window.requestAnimationFrame.bind(window),lastBy=new WeakMap();
+ window.requestAnimationFrame=function(cb){return raf0(function w(t){const l=lastBy.get(cb)||0;if(MS.cap&&t-l<MS.cap-4){raf0(w);return}lastBy.set(cb,t);cb(t)})}})();
+const capSync=()=>{try{PF.auto=!MS.cap}catch(e){}};capSync();
+/* стили v24 */
+const s2=document.createElement('style');s2.textContent=`
+.tcb{opacity:var(--bo,1)}
+html.mob canvas{touch-action:none}
+html.mob input,html.mob select,html.mob textarea{font-size:16px!important}
+html.mob button{min-height:40px}
+html.mob #ping{right:auto;left:calc(8px + env(safe-area-inset-left));top:calc(6px + env(safe-area-inset-top));font-size:13px;padding:1px 7px;border-radius:5px}
+html.mob #sc{top:calc(6px + env(safe-area-inset-top));font-size:20px;padding:2px 14px}
+html.mob #msg{font-size:34px;top:24%}
+html.mob #tip{font-size:17px;bottom:calc(10px + env(safe-area-inset-bottom))}
+html.mob #own{left:50%;transform:translateX(-50%);bottom:auto;top:calc(44px + env(safe-area-inset-top));font-size:15px}
+@media(max-width:600px){html.mob .nums{grid-template-columns:repeat(6,1fr)}}
+@media(orientation:landscape) and (max-height:520px){
+html.mob #menu{padding:8px max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left))}
+html.mob #menu h1{font-size:28px;padding-right:90px}
+html.mob #menu h1+small,html.mob #versionTag{display:none}
+html.mob .tabs{margin:8px 0;padding:4px;gap:4px;width:100%}
+html.mob .tabs button{padding:6px 10px;font-size:14px;margin:0}
+html.mob .panel{width:100%;min-height:0;padding:12px;font-size:15px}
+html.mob .pc{width:min(46vw,230px);font-size:14px}
+html.mob button{font-size:15px}}
+#mGear{position:fixed;z-index:9;display:none;align-items:center;justify-content:center;border-radius:50%;background:#0a1220cc;border:2px solid #ffffff73;color:#fff;font-size:20px;touch-action:manipulation}
+#mSet{position:fixed;z-index:10;display:none;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);width:min(94vw,430px);overflow:auto;background:#0a1220f2;border:1px solid #ffd23f88;border-radius:12px;padding:8px 10px;color:#fff;font:700 15px 'Barlow Condensed',Arial,sans-serif;touch-action:pan-y;overscroll-behavior:contain}
+@media(orientation:landscape){#mSet{width:min(52vw,430px)}}
+#mSet.on{display:block}
+#mSet .h{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#ffd23f}
+#mSet .r{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0;flex-wrap:wrap}
+#mSet .sg{display:flex;gap:4px;flex-wrap:wrap}
+#mSet button{margin:0;padding:6px 11px;font-size:14px;min-height:36px;border-radius:7px}
+#mSet button.on{background:#ffd23f;color:#111;border-color:#ffd23f}
+#mSet input[type=range]{flex:1;min-width:120px;height:32px}`;
+document.head.appendChild(s2);
+/* кнопка ⚙ и панель */
+const gear=document.createElement('div');gear.id='mGear';gear.textContent='⚙';document.body.appendChild(gear);
+const pan=document.createElement('div');pan.id='mSet';document.body.appendChild(pan);
+const cur=k=>k==='q'?GF.q:MS[k];
+const seg=(lab,k,o)=>`<div class="r"><span>${lab}</span><div class="sg">${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${String(cur(k))===String(v)?'on':''}">${t}</button>`).join('')}</div></div>`;
+const rng=(lab,k,a,b,stp)=>`<div class="r"><span>${lab}</span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${stp}" value="${MS[k]}"></div>`;
+function draw(){pan.innerHTML=`<div class="h"><span>⚙ НАСТРОЙКИ ТЕЛЕФОНА</span><button data-x="close">✕</button></div>`
+ +seg('Размер кнопок','bs',[[.85,'S'],[1,'M'],[1.2,'L']])+rng('Прозрачность кнопок','bo',.3,1,.05)+rng('Чувствительность камеры','sens',.5,2,.05)
+ +seg('Раскладка','lh',[[0,'Правша'],[1,'Левша']])+seg('Вибрация','vib',[[1,'Вкл'],[0,'Выкл']])
+ +seg('Графика','q',[['low','Эконом'],['med','Баланс'],['high','Красота']])+seg('Частота кадров','cap',[[0,'Макс'],[33.3,'30 (экономия)']])
+ +`<div class="r"><button data-x="bat">🔋 Экономия батареи</button><button data-x="fps">📊 Показать FPS</button><button data-x="rst">↺ Сбросить</button></div>`}
+pan.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,x=b.dataset.x;
+ if(x==='close'){pan.classList.remove('on');return}
+ if(x==='bat'){MS.cap=33.3;GF.q='low';applyQ();capSync()}
+ else if(x==='fps'){try{PFe.style.display=PFe.style.display==='block'?'none':'block'}catch(er){}return}
+ else if(x==='rst'){Object.assign(MS,{bs:1,bo:1,lh:0,sens:1,vib:1,cap:0});capSync()}
+ else if(k==='q'){GF.q=b.dataset.v;applyQ()}
+ else if(k){MS[k]=+b.dataset.v;if(k==='cap')capSync();if(k==='vib'&&MS.vib)vib(15)}
+ saveMS();layout();draw()});
+pan.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;MS[k]=+e.target.value;saveMS();layout()});
+gear.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const on=!pan.classList.contains('on');if(on){relAll();draw()}pan.classList.toggle('on',on)});
+/* положение шестерёнки: в игре — третья кнопка сверху справа, в меню — угол */
+setInterval(()=>{try{const menuOn=getComputedStyle(document.getElementById('menu')).display!=='none',hubOn=!!hubMode||getComputedStyle(document.getElementById('hub')).display!=='none',ing=tc.classList.contains('on');
+ const vis=(ing||menuOn||hubOn)&&!isC3()&&!(window.REP&&REP.on);gear.style.display=vis?'flex':'none';if(!vis)pan.classList.remove('on');
+ const b=bpx(),d=Math.round(ing?b*.8:40);gear.style.width=gear.style.height=d+'px';gear.style.top='calc(env(safe-area-inset-top) + 8px)';
+ gear.style.right=ing?`calc(env(safe-area-inset-right) + ${Math.round(b*1.8+20)}px)`:'calc(env(safe-area-inset-right) + 10px)'}catch(e){}},300);
+/* пауза и сброс нажатий: свернул приложение (в одиночной), повернул в портрет, потерял фокус */
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden){relAll();if(inG()&&!isG&&!UP())document.exitPointerLock()}}catch(e){}});
+try{matchMedia('(orientation:portrait)').addEventListener('change',e=>{if(e.matches)relAll();setTimeout(ghost,300)})}catch(e){}
+addEventListener('blur',()=>{try{relAll()}catch(e){}});
+addEventListener('resize',()=>{try{setTimeout(ghost,200)}catch(e){}});
+/* без зума щипком (iOS) и без контекстного меню */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&!(e.target.closest&&e.target.closest('#mSet,#menu,#hub,#nd')))e.preventDefault()},{passive:false});
+addEventListener('contextmenu',e=>e.preventDefault());
+layout();
+
 try{document.title='STREET FOOTBALL v23: PRO CAREER';const vt=document.getElementById('versionTag');if(vt)vt.textContent='v23 · МОБИЛЬНАЯ ВЕРСИЯ'}catch(e){}
 })();
 
 </script>
+<script>try{document.title='STREET FOOTBALL v24: PRO CAREER';const vt=document.getElementById('versionTag');if(vt)vt.textContent='v24 · '+(window.IS_MOBILE?'МОБИЛЬНАЯ ВЕРСИЯ':'ПК')}catch(e){}</script>
 </body></html>
