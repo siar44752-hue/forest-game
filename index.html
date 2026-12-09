@@ -597,9 +597,9 @@ function feint(ty){const m=P[ME];if(m.role==='GK'){if(ty==='L'||ty==='R'||ty==='
  else if(ty==='ST'){m.bst=1;m.fint=1;m.dl.copy(r);m.dash=.15;m.ds=1;setTimeout(()=>{m.dl.copy(r).multiplyScalar(-1);m.dash=.15;m.dd=.15;m.ds=-1},150)}
  else if(ty==='CR'){m.spin=.35;m.sd=1;m.bst=.9;m.fint=.9}
  else if(ty==='RU'){m.spin=.7;m.sd=k[KB.left]?-1:1;m.fint=.8}
- else if(ty==='NM'){m.bst=1.1;m.fint=.5;if(own)bk(m,V(fw.x,.03,fw.z),11)}
- else if(ty==='RB'){m.bst=1.15;m.fint=.9;m.dl.set(fw.x,0,fw.z);m.dash=.34;m.dd=.34;m.ds=1;if(!(m.vy>.1))m.vy=3.1;m.rbT=1.3;if(own)bk(m,V(fw.x*.85,1.5,fw.z*.85),10.2)}
- else if(ty==='HL'){m.fint=.5;if(own)bk(m,V(-fw.x,.05,-fw.z),7)}
+ else if(ty==='NM'){m.bst=1.1;m.fint=.5;0}
+ else if(ty==='RB'){m.bst=1.15;m.fint=.9;m.dl.set(fw.x,0,fw.z);m.dash=.34;m.dd=.34;m.ds=1;if(!(m.vy>.1))m.vy=3.1;m.rbT=1.3;0}
+ else if(ty==='HL'){m.fint=.5;0}
  else if(ty==='SH'){m.shield=1.6;m.fint=1.2}
  m.ft=ty;m.fd=m.fint;if(m.spin>0){m.spT=m.spin;m.spA=Math.PI*m.spin/.35}if(m.dash>0)m.dd=m.dash;tip(f.n+'!');if(isG)act({t:'f',y:ty})}
 let khCur='';function timers(dt){for(const p of P)for(const q of['lock','stun','fint','cdF','cdT','dash','dive','dv','punch','cdD','cdJ','thr','bst','shield'])if(p[q]>0)p[q]-=dt}
@@ -923,7 +923,7 @@ function cRs(){resetPos();P.forEach(p=>p.buf=null)}
 const rsSend=()=>{if(UP())sendR({t:'rs'})};
 function hAct(o,now){if(!net.host)return;if(P[1].red||!(o.ai>net.lastAid)||net.seen.has(o.ai)){D.dup++;return}net.seen.add(o.ai);if(net.seen.size>96)net.seen.delete(Math.min(...net.seen));if(o.ai>net.maxAid)net.maxAid=o.ai;if(now-net.lastAct<60&&(o.t==='k'||o.t==='tk')){D.dup++;return}if(o.t==='k'||o.t==='tk')net.lastAct=now;const p=P[1],t=o.t;
  if(t==='k'){if(!fin3(o.d)||!isFinite(o.pw)){D.bad++;return}const dv=V(o.d[0],o.d[1],o.d[2]);if(dv.lengthSq()<1e-6||dv.lengthSq()>25){D.bad++;return}const pw=cl(o.pw,0,24);if(o.th)doThrow(p,dv,pw);else if(doKick(p,dv,pw,fin3(o.s)?V(o.s[0],o.s[1],o.s[2]):V(),o.ps)){const ff=Math.min(.22,Math.max(0,net.rttA)/2000);for(let t=1/60;t<=ff;t+=1/60)ballStep(1/60,true)}}
- else if(t==='g'){if(o.a==='L'||o.a==='R'||o.a==='P')gkAct(p,o.a)}else if(t==='tk')doTackle(p);else if(t==='sl')TK.slide(p);else if(t==='f'){p.fint=o.y&&o.y!=='L'&&o.y!=='R'?1:.55;p.ft=typeof o.y==='string'?o.y.slice(0,2):'';p.fd=p.fint}}
+ else if(t==='g'){if(o.a==='L'||o.a==='R'||o.a==='P')gkAct(p,o.a)}else if(t==='tk')doTackle(p);else if(t==='sl')TK.slide(p);else if(t==='f'){p.fint=o.y&&o.y!=='L'&&o.y!=='R'?1:.55;p.ft=typeof o.y==='string'?o.y.slice(0,2):'';p.fd=p.fint;p.fxY=p.ft;p.fxS=performance.now()-(net.rttA>0?Math.min(net.rttA/2,150):0)}}
 /* --- отправка --- */
 let tS=0,tB=0,tSs=0,tBs=0,lastS='',lastB='',w2sig='',w2sec=-1,w2t=0;
 function pushW2(force){const sig=[G.score,G.mode,G.ev&&G.ev.id,P[0].role,OPP.full,G.resetT>0?1:0].join(),sec=Math.floor(G.time);
@@ -3382,7 +3382,7 @@ try{const _f=feint;
    const now=performance.now(),combo=FZ.lty&&FZ.lty!==ty&&now-FZ.lt<1500,adv=FTD[ty]&&FTD[ty].t>=2;
    FZ.lt=now;FZ.lty=ty;FZ.s=now;FZ.dur=(ty==='RU'||ty==='CR'||ty==='T')?.62:.42;FZ.d=ty==='L'?-1:ty==='R'?1:(m.sd||1)*.6;
    st=Math.max(0,st-(adv?9:5));
-   if(G.own===ME&&(ty==='L'||ty==='R')){const dx=m.dl.x,dz=m.dl.z;setTimeout(()=>{if(G.own===ME&&!G.ended)bk(m,V(dx*.9,.02,dz*.9),4.6)},110)}
+   if(G.own===ME&&(ty==='L'||ty==='R')){const dx=m.dl.x,dz=m.dl.z;setTimeout(()=>{if(G.own===ME&&!G.ended)void 0},110)}
    if(!isG){const fw=FWD(m);P.forEach(q=>{if(!q.on||q.team===m.team||q.role==='GK'||!q.npc||q.stun>0)return;
     const dx=q.pos.x-m.pos.x,dz=q.pos.z-m.pos.z,d=Math.hypot(dx,dz);if(d>3.4||d<.01||(dx*fw.x+dz*fw.z)/d<-.3)return;
     const ch=cl(.32+(skl(m,'dribble')-lvl(q))/170+(adv?.12:0)+(combo?.18:0),.08,.85);
@@ -3631,23 +3631,114 @@ let lastHv=null,lastHt=0;
 document.addEventListener('pointerdown',e=>{try{if(!snd.c)snd.init();else if(snd.c.state==='suspended')snd.c.resume();if(F.ui&&snd.c&&e.target.closest&&e.target.closest('button,.hb,.cc,.pc'))tn(820,1250,.06,'triangle',.05)}catch(_){}},true);
 document.addEventListener('mouseover',e=>{try{if(!F.ui||!snd.c)return;const b=e.target.closest&&e.target.closest('button');if(!b||b===lastHv)return;const n=performance.now();if(n-lastHt<60)return;lastHv=b;lastHt=n;tn(1500,1700,.025,'sine',.02)}catch(_){}},true);
 
-/* ---------- геймпад ---------- */
-const PAD={name:'',keys:{}};
-addEventListener('gamepadconnected',e=>{PAD.name=(e.gamepad.id||'').slice(0,48)});
-addEventListener('gamepaddisconnected',()=>{PAD.name='';padRel()});
-const gpad=()=>{try{const l=navigator.getGamepads?navigator.getGamepads():[];for(const g of l)if(g&&g.connected)return g}catch(e){}return null};
+/* ---------- геймпад: автоопределение + калибровка ---------- */
+const PAD={
+ name:'',index:-1,keys:{},capture:null,prevButtons:[],axisFilter:{},
+ axes:{lx:0,ly:1,rx:2,ry:3},
+ map:{}
+};
+const PAD_STD={jump:0,tackle:1,pass2:2,slide:3,fL:4,fR:5,run:6,kick:7,fT:10,fSh:11,fEl:12,fRb:13,fSt:14,fCr:15};
+try{
+ const saved=JSON.parse(localStorage.getItem('sfPad26')||'null');
+ if(saved&&saved.map)PAD.map=saved.map;
+ if(saved&&saved.axes)PAD.axes=Object.assign(PAD.axes,saved.axes);
+}catch(e){}
+const padSave=()=>{try{localStorage.setItem('sfPad26',JSON.stringify({map:PAD.map,axes:PAD.axes}))}catch(e){}};
+const padNotice=(()=>{
+ const e=document.createElement('div');e.id='sfPadNotice';
+ e.style.cssText='position:fixed;z-index:90;top:18px;left:50%;transform:translateX(-50%);padding:10px 16px;border:1px solid #ffd23f;border-radius:9px;background:#101b2cee;color:#fff;font:700 16px Arial;display:none;pointer-events:none;box-shadow:0 8px 30px #0009';
+ document.body.appendChild(e);let tm=0;
+ return t=>{e.textContent=t;e.style.display='block';clearTimeout(tm);tm=setTimeout(()=>e.style.display='none',3200)};
+})();
+const padDiag=document.createElement('div');padDiag.id='sfPadDiag';
+padDiag.style.cssText='position:fixed;z-index:89;right:18px;top:70px;width:min(470px,calc(100vw - 28px));max-height:82vh;overflow:auto;display:none;padding:15px;background:#071321f2;border:1px solid #55708f;border-radius:12px;color:#eaf3ff;font:14px/1.45 Arial;box-shadow:0 16px 55px #000c;pointer-events:auto';
+padDiag.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:19px;color:#ffd23f">ГЕЙМПАД · ДИАГНОСТИКА</b><button id="sfPadClose" style="margin:0">Закрыть</button></div>
+<div id="sfPadInfo" style="margin:10px 0;color:#bcd2ec">Подключи Detech и нажми любую кнопку.</div>
+<div style="margin:8px 0"><b>Оси стиков</b><div id="sfPadAxes"></div></div>
+<div style="margin:8px 0"><b>Назначение кнопок</b><small style="display:block;color:#a8bdd5">Нажми «Назначить», затем физическую кнопку на геймпаде.</small><div id="sfPadBinds" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"></div></div>
+<div id="sfPadRaw" style="white-space:pre-wrap;background:#020812;border-radius:7px;padding:8px;color:#a8d7ff;font:12px/1.45 Consolas,monospace;margin-top:10px">Ожидание данных…</div>
+<div style="margin-top:8px;color:#91a7c2;font-size:12px">F8 — открыть/закрыть диагностику. Раскладка неизвестного контроллера сохраняется в этом браузере.</div>`;
+document.body.appendChild(padDiag);
+const PAD_ACTIONS=[
+ ['pass','Пас'],['kick','Удар'],['pass2','Доп. пас'],['tackle','Отбор'],
+ ['slide','Подкат'],['run','Ускорение'],['jump','Прыжок'],['fL','Финт влево'],
+ ['fR','Финт вправо'],['fT','Разворот'],['fEl','Эластико'],['fRb','Радуга']
+];
+function padDraw(){
+ const g=gpad(),info=padDiag.querySelector('#sfPadInfo');
+ info.textContent=g?`${g.id||'Геймпад'} · индекс ${g.index} · ${g.mapping==='standard'?'стандартная раскладка браузера':'нестандартная раскладка'} · кнопок ${g.buttons.length} · осей ${g.axes.length}`:'Геймпад не обнаружен. Подключи его и нажми любую кнопку.';
+ const axes=padDiag.querySelector('#sfPadAxes');
+ axes.innerHTML=['lx','ly','rx','ry'].map(k=>`<label style="display:inline-flex;align-items:center;gap:4px;margin:4px 8px 4px 0">${({lx:'Левый X',ly:'Левый Y',rx:'Правый X',ry:'Правый Y'})[k]} <select data-pad-axis="${k}" style="background:#13263c;color:#fff;border:1px solid #456;border-radius:5px;padding:4px">${Array.from({length:Math.max(4,g?g.axes.length:4)},(_,i)=>`<option value="${i}" ${PAD.axes[k]===i?'selected':''}>${i}</option>`).join('')}</select></label>`).join('');
+ const binds=padDiag.querySelector('#sfPadBinds');
+ binds.innerHTML=PAD_ACTIONS.map(([k,n])=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:5px;background:#ffffff0b;padding:5px 7px;border-radius:6px"><span>${n}: <b style="color:#ffd23f">${Number.isInteger(PAD.map[k])?'№'+PAD.map[k]:'—'}</b></span><button data-pad-bind="${k}" style="margin:0;padding:5px 8px;font-size:12px">${PAD.capture===k?'НАЖМИ…':'Назначить'}</button></div>`).join('');
+}
+padDiag.addEventListener('click',e=>{
+ const b=e.target.closest('[data-pad-bind]');
+ if(b){padRel();PAD.capture=b.dataset.padBind;padDraw();return}
+ if(e.target.id==='sfPadClose'){padDiag.style.display='none';PAD.capture=null}
+});
+padDiag.addEventListener('change',e=>{
+ const k=e.target.dataset.padAxis;if(k){PAD.axes[k]=+e.target.value;PAD.axisFilter={};padSave()}
+});
+function padToggle(){padDiag.style.display=padDiag.style.display==='none'?'block':'none';PAD.capture=null;if(padDiag.style.display!=='none'){padDraw();requestAnimationFrame(padDiagPoll)}else padRel()}
+addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();padToggle()}});
+addEventListener('gamepadconnected',e=>{
+ PAD.index=e.gamepad.index;PAD.name=(e.gamepad.id||'').slice(0,80);
+ if(e.gamepad.mapping==='standard'&&!Object.keys(PAD.map).length)PAD.map=Object.assign({},PAD_STD);
+ padNotice('Геймпад подключён: '+PAD.name);
+ if(padDiag.style.display!=='none')padDraw();
+});
+addEventListener('gamepaddisconnected',e=>{
+ if(PAD.index===e.gamepad.index||PAD.index<0){PAD.name='';PAD.index=-1;padRel();padNotice('Геймпад отключён');}
+ if(padDiag.style.display!=='none')padDraw();
+});
+const gpad=()=>{
+ try{
+  const l=navigator.getGamepads?navigator.getGamepads():[];
+  if(PAD.index>=0&&l[PAD.index]&&l[PAD.index].connected)return l[PAD.index];
+  for(const g of l)if(g&&g.connected){PAD.index=g.index;PAD.name=(g.id||'').slice(0,80);if(g.mapping==='standard'&&!Object.keys(PAD.map).length)PAD.map=Object.assign({},PAD_STD);return g}
+ }catch(e){}return null
+};
 function pset(code,on){if(!code||!!PAD.keys[code]===!!on)return;PAD.keys[code]=!!on;inp(code,on?1:0)}
-function padRel(){for(const c in PAD.keys)if(PAD.keys[c])pset(c,false)}
-const dz=v=>{v=v||0;const a=Math.abs(v);return a<.14?0:Math.sign(v)*(a-.14)/.86};
+function padRel(){for(const c in PAD.keys)if(PAD.keys[c])pset(c,false);PAD.axisFilter={}}
+const dz=v=>{v=Number(v)||0;const a=Math.abs(v);return a<.16?0:Math.sign(v)*(a-.16)/.84};
+function padDiagPoll(){
+ if(padDiag.style.display!=='none'){
+  const g=gpad();
+  if(g){
+   const pressed=g.buttons.map((b,i)=>!!(b&&(b.pressed||b.value>.65)));
+   if(PAD.capture){
+    const i=pressed.findIndex((v,j)=>v&&!PAD.prevButtons[j]);
+    if(i>=0){PAD.map[PAD.capture]=i;PAD.capture=null;padSave();padNotice('Кнопка назначена: №'+i);padDraw()}
+   }
+   PAD.prevButtons=pressed;
+   const av=g.axes.map((v,i)=>`${i}: ${Number(v).toFixed(2)}`).join('  ');
+   const bv=g.buttons.map((b,i)=>b&&(b.pressed||b.value>.55)?`[${i}]`:null).filter(Boolean).join(' ')||'нет';
+   padDiag.querySelector('#sfPadRaw').textContent='ОСИ: '+av+'\nНАЖАТЫЕ КНОПКИ: '+bv;
+  }else padDiag.querySelector('#sfPadRaw').textContent='Ожидание подключения…';
+  requestAnimationFrame(padDiagPoll);
+ }
+}
 let padStart=0;
-function padStep(dt){if(!F.pad)return;const g=gpad();if(!g||!locked){if(g||Object.keys(PAD.keys).length)padRel();return}
- const ax_=g.axes,bt=g.buttons,B=i=>!!(bt[i]&&(bt[i].pressed||bt[i].value>.5)),lx=ax_[0]||0,ly=ax_[1]||0;
- pset(KB.fwd,ly<-.35);pset(KB.back,ly>.35);pset(KB.left,lx<-.35);pset(KB.right,lx>.35);
- pset(KB.jump,B(0));pset(KB.tackle,B(1));pset(KB.pass2,B(2));pset(KB.slide,B(3));pset(KB.fL,B(4));pset(KB.fR,B(5));
- pset(KB.run,!!(bt[6]&&bt[6].value>.3));pset(KB.kick,!!(bt[7]&&bt[7].value>.15));
- pset(KB.fT,B(10));pset(KB.fSh,B(11));pset(KB.fEl,B(12));pset(KB.fRb,B(13));pset(KB.fSt,B(14));pset(KB.fCr,B(15));
- const st=B(9);if(st&&!padStart){try{document.exitPointerLock()}catch(e){}}padStart=st;
- const rx=dz(ax_[2]),ry=dz(ax_[3]);if(rx||ry){const m=P[ME],sp=3.4*S.sens*(F.padS||1),px=Math.sign(rx)*Math.pow(Math.abs(rx),1.7),py=Math.sign(ry)*Math.pow(Math.abs(ry),1.7);m.yaw-=px*sp*dt;m.pitch=clm(m.pitch-(F.invY?-1:1)*py*sp*.75*dt,-1.5,1.5);yawRate=yawRate*.8+(-px*sp)*.2}}
+function padStep(dt){
+ if(!F.pad)return;
+ const g=gpad();
+ if(!g||!locked){if(Object.keys(PAD.keys).length)padRel();return}
+ if(PAD.capture)return;
+ const ax_=g.axes||[],bt=g.buttons||[];
+ const axis=k=>{const n=PAD.axes[k],v=Number.isInteger(n)?(ax_[n]||0):0;const f=PAD.axisFilter[k]||0;const sm=f+(v-f)*(1-Math.exp(-Math.max(.001,dt)*20));PAD.axisFilter[k]=sm;return dz(sm)};
+ const lx=axis('lx'),ly=axis('ly'),rx=axis('rx'),ry=axis('ry');
+ pset(KB.fwd,ly<-.22);pset(KB.back,ly>.22);pset(KB.left,lx<-.22);pset(KB.right,lx>.22);
+ const action=(a,threshold=.55)=>{const i=PAD.map[a];return Number.isInteger(i)&&!!bt[i]&&(bt[i].pressed||bt[i].value>threshold)};
+ ['jump','tackle','pass2','slide','fL','fR','run','kick','fT','fSh','fEl','fRb','fSt','fCr','pass'].forEach(a=>{
+  const code=KB[a];if(code)pset(code,action(a,a==='kick'?.16:.55));
+ });
+ const st=action('start');if(st&&!padStart){try{document.exitPointerLock()}catch(e){}}padStart=st;
+ if(rx||ry){
+  const m=P[ME],sp=3.4*S.sens*(F.padS||1),px=Math.sign(rx)*Math.pow(Math.abs(rx),1.55),py=Math.sign(ry)*Math.pow(Math.abs(ry),1.55);
+  m.yaw-=px*sp*dt;m.pitch=clm(m.pitch-(F.invY?-1:1)*py*sp*.75*dt,-1.5,1.5);yawRate=yawRate*.8+(-px*sp)*.2
+ }
+}
 function rum(s,w,ms){if(!F.rumble)return;try{const g=gpad();g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:clm(s,0,1),weakMagnitude:clm(w,0,1)}).catch(()=>{})}catch(e){}}
 
 /* ---------- мышь: плавность и инверсия Y ---------- */
@@ -4223,5 +4314,231 @@ try{document.title='STREET FOOTBALL v23: PRO CAREER';const vt=document.getElemen
 })();
 
 </script>
-<script>try{document.title='STREET FOOTBALL v24: PRO CAREER';const vt=document.getElementById('versionTag');if(vt)vt.textContent='v24 · '+(window.IS_MOBILE?'МОБИЛЬНАЯ ВЕРСИЯ':'ПК')}catch(e){}</script>
+<script>
+/* ===== v25: мяч остаётся у ног при финтах + синхронизация финтов по сети ===== */
+(function(){'use strict';
+/* Проброс / Радуга / Пятка — мяч «привязан» к игроку и идёт по дуге вокруг ног (по времени, одинаково у хоста и гостя) */
+const FXD={NM:.55,RB:.85,HL:.6};
+try{dribTarget=(f=>function(p){const t=f(p),y=p&&p.fxY;if(!y||!FXD[y]||p.hold)return t;
+ const u=(performance.now()-(p.fxS||0))/1000/FXD[y];if(!(u>=0&&u<1)){if(u>=1)p.fxY=null;return t}
+ try{const s=Math.sin(Math.PI*u),fw=FWD(p),base=Math.min(1.1,Math.max(.6,Math.hypot(t.x-p.pos.x,t.z-p.pos.z)));let k=base,h=t.y;
+  if(y==='NM')k=base+1.0*s;else if(y==='RB'){k=base+.9*s;h=t.y+1.2*s}else{k=base-(base+.5)*s;h=t.y+.18*s}
+  return V(p.pos.x+fw.x*k,h,p.pos.z+fw.z*k)}catch(e){return t}})(dribTarget)}catch(e){console.error('v25 drib',e)}
+/* момент старта финта (у себя) */
+try{const _f=feint;feint=function(ty){const m=P[ME],t0=m&&m.cdF;const r=_f.apply(this,arguments);try{if(m&&m.role!=='GK'&&!(t0>0)&&m.cdF>0&&m.ft===ty){m.fxY=ty;m.fxS=performance.now()}}catch(e){}return r}}catch(e){console.error('v25 feint',e)}
+/* сеть: вернулся интернет (Wi-Fi↔LTE) — один раз пробуем восстановить, если сама связь не вернулась */
+let ot=0;addEventListener('online',()=>{try{clearTimeout(ot);ot=setTimeout(()=>{try{if(net&&net.code&&!UP()&&!net.host)netRe()}catch(e){}},1800)}catch(e){}});
+/* сеть: вернулся из фона — сбросить застрявшие тайминги финтов, чтобы мяч не «зависал» в старой фазе */
+document.addEventListener('visibilitychange',()=>{try{if(!document.hidden)P.forEach(p=>{p.fxY=null})}catch(e){}});
+})();
+</script>
+<script>
+/* ===== v26: персонажи «как люди», образ, рейтинг, ставки 2×2, ТВ-плашка, свайпы финтов ===== */
+(function(){'use strict';
+/* ====== ПЕРСОНАЖИ v26: анатомия, лицо, глаза, веки, нос, губы, уши, волосы, борода, кисти, бутсы, дыхание, моргание, взгляд на мяч ====== */
+const rn26=(()=>{let s=20261208;return()=>(s=(s*16807)%2147483647)/2147483647})();
+const mkTex=(w,h,fn,srgb)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');fn(x,w,h);const t=new T.CanvasTexture(c);if(srgb&&T.sRGBEncoding)t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
+const ell=(x,cx,cy,rx,ry,c,a)=>{x.save();x.translate(cx,cy);x.scale(1,ry/rx);const g=x.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,c.replace('A',a));g.addColorStop(1,c.replace('A',0));x.fillStyle=g;x.beginPath();x.arc(0,0,rx,0,6.2832);x.fill();x.restore()};
+const TXC={},cache=(k,f)=>TXC[k]||(TXC[k]=f());
+const MOBQ=(typeof __M!=='undefined')&&!!__M;
+/* текстура лица: белая основа × цвет кожи (тени глазниц, румянец, носогубные, губы, щетина) */
+const faceTex=()=>cache('face',()=>{const S=MOBQ?256:512;return mkTex(S,S,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);const fx=u=>u*w,fy=v=>v*h,k=w/512;
+ for(const sg of[-1,1]){const u=.75+sg*.066;ell(x,fx(u),fy(.44),26*k,17*k,'rgba(140,100,95,A)',.38);ell(x,fx(u),fy(.505),22*k,10*k,'rgba(150,105,100,A)',.2);ell(x,fx(.75+sg*.115),fy(.53),34*k,24*k,'rgba(255,140,140,A)',.3);ell(x,fx(.75+sg*.04),fy(.575),16*k,12*k,'rgba(150,100,95,A)',.18)}
+ ell(x,fx(.75),fy(.603),20*k,7*k,'rgba(130,85,80,A)',.3);
+ x.lineWidth=2*k;x.strokeStyle='rgba(120,80,70,.16)';for(const sg of[-1,1]){x.beginPath();x.moveTo(fx(.75+sg*.04),fy(.55));x.quadraticCurveTo(fx(.75+sg*.075),fy(.6),fx(.75+sg*.07),fy(.64));x.stroke()}
+ ell(x,fx(.75),fy(.69),30*k,14*k,'rgba(120,85,75,A)',.12);
+ ell(x,fx(.75),fy(.25),60*k,26*k,'rgba(255,255,255,A)',.25);
+ for(let i=0;i<(MOBQ?900:2600);i++){const u=.62+rn26()*.26,v=.58+rn26()*.22;x.fillStyle='rgba(60,50,45,'+(.05+rn26()*.07)+')';x.fillRect(fx(u),fy(v),k,k)}},true)});
+const skinBump=()=>cache('sb',()=>{const t=mkTex(128,128,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);for(let i=0;i<2500;i++){const g=100+rn26()*60|0;x.fillStyle='rgba('+g+','+g+','+g+',.55)';x.fillRect(rn26()*w,rn26()*h,1.5,1.5)}});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);return t});
+const foldBump=()=>cache('fb',()=>mkTex(256,80,(x,w,h)=>{x.fillStyle='#808080';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=2)for(let j=0;j<h;j+=2){x.fillStyle=((i+j)%4?'rgba(150,150,150,.35)':'rgba(110,110,110,.35)');x.fillRect(i,j,1,1)}
+ for(let i=0;i<26;i++){const px=rn26()*w,py=rn26()*h,ln=10+rn26()*26,a=(rn26()-.5)*1.2;x.lineWidth=2+rn26()*2;x.strokeStyle=rn26()<.5?'rgba(255,255,255,.16)':'rgba(0,0,0,.16)';x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.sin(a)*ln,py+Math.cos(a)*ln);x.stroke()}}));
+const hairTex=()=>cache('ht',()=>{const t=mkTex(128,128,(x,w,h)=>{x.fillStyle='#d6d6d6';x.fillRect(0,0,w,h);for(let i=0;i<700;i++){const g=120+rn26()*135|0;x.strokeStyle='rgba('+g+','+g+','+g+',.55)';x.lineWidth=.6+rn26()*1.2;const px=rn26()*w;x.beginPath();x.moveTo(px,0);x.lineTo(px+(rn26()-.5)*6,h);x.stroke()}},true);t.wrapS=t.wrapT=T.RepeatWrapping;return t});
+const irisTex=()=>cache('ir',()=>mkTex(128,128,(x,w,h)=>{const c=w/2;let g=x.createRadialGradient(c,c,2,c,c,c);g.addColorStop(0,'#fff');g.addColorStop(.75,'#e8e8e8');g.addColorStop(.93,'#555');g.addColorStop(1,'#222');x.fillStyle=g;x.beginPath();x.arc(c,c,c-1,0,6.2832);x.fill();
+ for(let i=0;i<90;i++){const a=i/90*6.2832;x.strokeStyle='rgba(0,0,0,'+(.12+rn26()*.25)+')';x.lineWidth=1;x.beginPath();x.moveTo(c+Math.cos(a)*c*.3,c+Math.sin(a)*c*.3);x.lineTo(c+Math.cos(a)*c*.88,c+Math.sin(a)*c*.88);x.stroke()}
+ x.fillStyle='#000';x.beginPath();x.arc(c,c,c*.3,0,6.2832);x.fill()},true));
+const beardTex=k=>cache('bd'+k,()=>mkTex(256,256,(x,w,h)=>{const dn=[0,2400,6500,12000][k];for(let i=0;i<dn;i++){const u=rn26(),v=rn26();const mouth=Math.abs(u-.5)<.12&&v>.1&&v<.3,mus=Math.abs(u-.5)<.15&&v<.1&&k>=2;if(mouth)continue;if(v<.1&&!mus&&Math.abs(u-.5)>.04&&k<2)continue;const g=20+rn26()*40|0;x.fillStyle='rgba('+g+','+g+','+g+','+(k===1?.35:.8)+')';x.fillRect(u*w,v*h,1.6,1.6)}}));
+const GC26={},geo26=(k,f)=>GC26[k]||(GC26[k]=f());
+const lathe=(pts,seg)=>new T.LatheGeometry(pts.map(a=>new T.Vector2(a[0],a[1])),seg);
+const clp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* анатомическая форма головы: скулы, челюсть, подбородок, надбровье, затылок */
+function deform(g,sc){const p=g.attributes.position,n=p.count;for(let k=0;k<n;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k);let X=x*.1,Y=y*.128,Z=z*.113;const jt=clp((-y-.1)/.9,0,1);X*=1-.3*Math.pow(jt,1.4);Z*=1-.1*jt;if(z<0)Z-=.008*Math.pow(jt,3);X*=1+.045*Math.exp(-Math.pow((y+.05)/.3,2));if(z<0)Z-=.007*Math.exp(-Math.pow((y-.2)/.12,2))*(-z);if(y>.35&&z<0)Z*=1-.04*(y-.35);if(z>0)Z*=1.07;p.setXYZ(k,X*sc,Y*sc,Z*sc)}p.needsUpdate=true;g.computeVertexNormals();return g}
+const headGeo=()=>geo26('head',()=>{const W=MOBQ?28:40,H=MOBQ?20:30,g=deform(new T.SphereGeometry(1,W,H),1),nr=g.attributes.normal;for(let j=0;j<=H;j++){const a=j*(W+1),b=a+W;const nx=(nr.getX(a)+nr.getX(b))/2,ny=(nr.getY(a)+nr.getY(b))/2,nz=(nr.getZ(a)+nr.getZ(b))/2;nr.setXYZ(a,nx,ny,nz);nr.setXYZ(b,nx,ny,nz)}nr.needsUpdate=true;return g});
+const shellGeo=(tl,sc,ps,pl,ts)=>deform(new T.SphereGeometry(1,MOBQ?22:30,MOBQ?14:20,ps||0,pl||6.2832,ts||0,tl),sc);
+const PAL={skin:[0xf6d7bd,0xf1c9a5,0xe0b08a,0xc68642,0xa86b3c,0x8d5524,0x6b4226,0x4a2c17],boot:['#111111','#f5f5f5','#e53935','#1e88e5','#43a047','#fdd835','#ff6f00','#8e24aa'],band:[0xe53935,0x1e88e5,0xfdd835,0x111111,0xffffff,0x43a047]};
+function buildHair(u,st){const h=u.head,m=u.hair;if(u.hg)h.remove(u.hg);const g=new T.Group();h.add(g);u.hg=g;u.hs=st;
+ const A=(geom,x,y,z,sc,rx,rz)=>{const o=new T.Mesh(geom,m);o.position.set(x,y,z);if(sc)o.scale.set(sc[0],sc[1],sc[2]);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;o.castShadow=false;g.add(o);return o};
+ const cap=(tl,sc,rx)=>{const o=new T.Mesh(shellGeo(tl,sc),m);o.position.set(0,.004,.004);o.rotation.x=rx;g.add(o);return o};
+ switch(st){
+ case 0:cap(1.5,1.045,.55);A(new T.SphereGeometry(.03,10,8),-.1,-.02,-.01,[.35,1.3,1.1]);A(new T.SphereGeometry(.03,10,8),.1,-.02,-.01,[.35,1.3,1.1]);break;
+ case 1:cap(1.3,1.02,.45);break;
+ case 2:cap(1.4,1.04,.5);for(let k=0;k<14;k++){const a=k/14*6.28,r=.025+.06*((k*37)%10)/10;A(new T.ConeGeometry(.02,.085,6),Math.cos(a)*r*1.3,.128,Math.sin(a)*r*1.1+.005,null,Math.sin(a)*.45,-Math.cos(a)*.45)}break;
+ case 3:cap(1.1,1.012,.3);for(let k=0;k<9;k++)A(new T.ConeGeometry(.02,.11+.02*Math.sin(k*.9),6),0,.122,-.085+k*.024,null,(k-4)*.1);break;
+ case 4:cap(1.5,1.045,.55);A(new T.SphereGeometry(.036,10,8),0,.03,.118);for(let k=0;k<6;k++)A(new T.SphereGeometry(.03-k*.0026,10,8),0,-.01-k*.034,.15+k*.006);A(new T.TorusGeometry(.03,.006,6,10),0,.0,.14,null,1.5);break;
+ case 5:{const ic=new T.IcosahedronGeometry(.158,MOBQ?2:3),pp=ic.attributes.position;for(let k=0;k<pp.count;k++){const s=1+(((Math.sin(k*12.9898)*43758.5453)%1)-.5)*.1;pp.setXYZ(k,pp.getX(k)*s,pp.getY(k)*s*.95,pp.getZ(k)*s)}ic.computeVertexNormals();A(ic,0,.035,.02);break}
+ case 6:cap(1.5,1.045,.55);A(new T.SphereGeometry(.052,12,10),0,.135,.04);A(new T.TorusGeometry(.045,.006,6,12),0,.105,.045,null,1.2);break;
+ case 7:cap(1.5,1.05,.6);A(new T.SphereGeometry(.062,12,10),0,.125,-.06,[1.35,.8,1.7],-.25);break;
+ default:break}}
+try{window.buildHair=buildHair}catch(e){}
+const lipCol=sk=>{const c=new T.Color(sk);c.multiply(new T.Color(1,.62,.6));return c};
+function person3(i){
+ const g=new T.Group(),M=(c,r=.7,m=0,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o||{}));
+ const col=new T.Color(SK[i%SK.length]),skin=M(0xffffff,.55,0,{map:faceTex(),bumpMap:skinBump(),bumpScale:.3}),skinB=M(0xffffff,.6,0,{bumpMap:skinBump(),bumpScale:.22});skin.color=col;skinB.color=col;
+ const jm=M(0xffffff,.88,0,{bumpMap:foldBump(),bumpScale:.8}),shm=M(0x222222,.8),sox=M(0xffffff,.9),bo=M(0x111111,.4,.15),hair=M(HR[i%HR.length],.55,.05,{map:hairTex()}),dk=M(0x0c0c0c,.5),wh=M(0xeeeeee,.5),glv=M(0x1fae5a,.6),lip=M(lipCol(SK[i%SK.length]),.45),eyw=M(0xf2efe9,.22),band=M(0xffb000,.5),irisM=M(EYE[i%4],.35,0,{map:irisTex(),transparent:true}),hb=M(PAL.band[0],.7),wb=M(PAL.band[3],.8),ttm=M(0xffffff,.8,0,{transparent:true,depthWrite:false});
+ jm.side=hair.side=T.DoubleSide;shm.side=T.DoubleSide;
+ const add=(geom,m,x,y,z,par,sc,cs)=>{const o=new T.Mesh(geom,m);o.position.set(x,y,z);if(sc)o.scale.set(sc[0],sc[1],sc[2]);o.castShadow=!!cs;par.add(o);return o},grp=(par,x,y,z)=>{const q=new T.Group();q.position.set(x,y,z);par.add(q);return q};
+ const up=grp(g,0,.95,0),vis=grp(up,0,0,0),gl=[],SG=MOBQ?14:20;
+ /* туловище (профиль и UV как раньше — кит ложится на футболку 1:1) + шея, воротник, трапеции */
+ const tor=add(geo26('tor',()=>lathe([[0,0],[.145,0],[.15,.1],[.162,.2],[.182,.3],[.2,.4],[.212,.5],[.2,.58],[.12,.64],[0,.66]],MOBQ?20:28)),jm,0,0,0,vis,[1.2,1,.78],1);
+ add(geo26('neck',()=>new T.CylinderGeometry(.045,.054,.12,SG)),skinB,0,.7,0,vis);
+ for(const s of[-1,1]){const tz=add(geo26('trap',()=>new T.SphereGeometry(.06,12,10)),jm,s*.1,.63,.0,vis,[1.5,.55,1.1]);tz.rotation.z=-s*.5;const sm=add(geo26('scm',()=>new T.CylinderGeometry(.009,.012,.1,6)),skinB,s*.03,.715,-.03,vis);sm.rotation.z=s*.28;sm.rotation.x=-.2}
+ add(geo26('adam',()=>new T.SphereGeometry(.009,8,6)),skinB,0,.715,-.045,vis);
+ add(geo26('collar',()=>new T.TorusGeometry(.064,.012,6,SG)),jm,0,.655,0,vis,[1.2,1,1.15]).rotation.x=Math.PI/2;
+ const vn=add(geo26('vn',()=>new T.CircleGeometry(.05,3)),skinB,0,.607,-.134,vis);vn.rotation.z=-Math.PI/2;vn.rotation.y=Math.PI;
+ /* голова */
+ const head=grp(vis,0,.83,0);add(headGeo(),skin,0,0,0,head,null,1);
+ const eyes=[],lids=[];
+ for(const s of[-1,1]){const eg=grp(head,s*.04,.024,-.0885);add(geo26('eye',()=>new T.SphereGeometry(.0145,SG,12)),eyw,0,0,0,eg);const ir=add(geo26('iris',()=>new T.CircleGeometry(.0076,20)),irisM,0,0,-.0143,eg);ir.rotation.y=Math.PI;add(geo26('cornea',()=>new T.SphereGeometry(.0149,12,8)),M(0xffffff,.05,0,{transparent:true,opacity:.14}),0,0,0,eg);add(geo26('glint',()=>new T.SphereGeometry(.0016,6,4)),M(0xffffff,.1,0,{emissive:0xffffff,emissiveIntensity:.9}),-.0035*s,.0045,-.0146,eg);
+  const lu=grp(eg,0,0,0);add(geo26('lidU',()=>new T.SphereGeometry(.0159,SG,10,0,6.2832,0,Math.PI/2)),skinB,0,0,0,lu);add(geo26('lash',()=>new T.TorusGeometry(.0158,.0008,4,14,Math.PI)),dk,0,0,0,lu).rotation.x=-Math.PI/2;lu.rotation.x=.35;
+  const ld=grp(eg,0,0,0);add(geo26('lidD',()=>new T.SphereGeometry(.0159,SG,10,0,6.2832,Math.PI/2,Math.PI/2)),skinB,0,0,0,ld);ld.rotation.x=.12;lids.push(lu);eyes.push(ld);
+  const bw=grp(head,s*.04,.061,-.0905);bw.rotation.z=-s*.1;for(let k=0;k<3;k++){const bx=add(geo26('brow'+k,()=>new T.BoxGeometry(.021,.0075-k*.0008,.011)),hair,(k-1)*.02*s*-1,(k===1?.004:k===2?-.002:-.004),0,bw);bx.rotation.z=(k-1)*s*-.18}
+  (s<0?lids:lids);eg.userData.bw=bw}
+ const brL=head.children.filter(o=>o.userData&&o.userData.bw).map(o=>o.userData.bw);
+ const nose=grp(head,0,0,0);add(geo26('nb',()=>new T.SphereGeometry(.01,10,8)),skinB,0,.012,-.1085,nose,[.9,2.3,1.1]).rotation.x=.25;add(geo26('nt',()=>new T.SphereGeometry(.0142,12,10)),skinB,0,-.018,-.1195,nose,[.95,.9,1]);for(const s of[-1,1]){add(geo26('na',()=>new T.SphereGeometry(.0092,10,8)),skinB,s*.0125,-.021,-.1125,nose,[.9,.9,.9]);add(geo26('nn',()=>new T.SphereGeometry(.0034,6,5)),dk,s*.0066,-.0275,-.1215,nose,[1,.6,1])}
+ const mouth=grp(head,0,-.049,-.1015);add(geo26('lU',()=>new T.SphereGeometry(.0085,12,8)),lip,0,.0032,-.0005,mouth,[2.5,.55,.9]);add(geo26('lD',()=>new T.SphereGeometry(.0085,12,8)),lip,0,-.0042,.0005,mouth,[2.2,.72,.95]);add(geo26('ml',()=>new T.BoxGeometry(.036,.0012,.004)),M(0x3a1a1a,.6),0,-.0004,.0012,mouth);
+ const mo=grp(mouth,0,-.003,.002);add(geo26('mi',()=>new T.SphereGeometry(.014,12,8)),M(0x3a0f12,.7),0,-.004,.0,mo,[1.2,.8,.4]);add(geo26('te',()=>new T.BoxGeometry(.026,.006,.003)),M(0xf4f4ee,.4),0,.0015,-.007,mo);mo.visible=false;
+ for(const s of[-1,1]){add(geo26('ear',()=>new T.SphereGeometry(.024,12,10)),skinB,s*.106,-.004,.006,head,[.42,1,.72]);add(geo26('earI',()=>new T.TorusGeometry(.011,.0028,5,10)),skinB,s*.1,-.004,.004,head,[.5,1,1]).rotation.y=Math.PI/2}
+ const beardM=M(0xffffff,.9,0,{map:beardTex(2),transparent:true,alphaTest:.05,side:T.DoubleSide});beardM.color=hair.color;
+ const beard=add(deform(new T.SphereGeometry(1,MOBQ?20:28,MOBQ?10:14,Math.PI*.95,Math.PI*1.1,1.62,Math.PI-1.62),1.018),beardM,0,0,0,head);beard.visible=false;
+ const hband=add(geo26('hband',()=>new T.TorusGeometry(.108,.009,6,SG)),hb,0,.062,.004,head,[.97,1.1,1.0]);hband.rotation.x=Math.PI/2+.1;hband.visible=false;
+ /* шорты */
+ add(geo26('short',()=>lathe([[.205,-.2],[.21,-.08],[.215,.02],[.21,.1]],SG)),shm,0,-.03,0,up,[1.08,1,.82]);
+ /* ноги: бедро с квадрицепсом, колено, голень с икрой, гетры, щитки, бутса с шипами */
+ const leg=x=>{const h=grp(g,x,.92,0);add(geo26('thigh',()=>lathe([[.058,-.43],[.066,-.36],[.082,-.26],[.094,-.14],[.097,-.05],[.092,0]],SG)),skinB,0,0,0,h,null,1);add(geo26('shL',()=>lathe([[.103,-.26],[.11,-.12],[.112,0],[.1,.04]],SG)),shm,0,0,0,h,null,1);
+  const k=grp(h,0,-.43,0);add(geo26('kn',()=>new T.SphereGeometry(.058,12,10)),skinB,0,0,-.004,k,[1,1.05,.95]);add(geo26('sock',()=>lathe([[.036,-.4],[.042,-.34],[.05,-.22],[.057,-.12],[.055,-.05],[.05,.0]],SG)),sox,0,0,0,k,null,1);add(geo26('sr',()=>new T.TorusGeometry(.0555,.0035,5,SG)),wh,0,-.035,0,k).rotation.x=Math.PI/2;add(geo26('sr',()=>new T.TorusGeometry(.0555,.0035,5,SG)),wh,0,-.065,0,k).rotation.x=Math.PI/2;
+  add(geo26('guard',()=>new T.BoxGeometry(.07,.16,.012)),wh,0,-.17,-.053,k);
+  const f=grp(k,0,-.4,0);add(geo26('ank',()=>new T.SphereGeometry(.045,10,8)),sox,0,0,0,f);add(geo26('bu',()=>new T.SphereGeometry(.05,12,10)),bo,0,-.036,-.07,f,[1,.85,2.1]);add(geo26('bt',()=>new T.SphereGeometry(.05,12,10)),bo,0,-.044,-.17,f,[1,.62,1.1]);add(geo26('bh',()=>new T.SphereGeometry(.044,10,8)),bo,0,-.042,.035,f,[1,1,1.1]);add(geo26('sole',()=>new T.BoxGeometry(.104,.014,.27)),wh,0,-.075,-.06,f);
+  for(const sx of[-.03,.03])for(const sz of[-.15,-.07,.03])add(geo26('stud',()=>new T.CylinderGeometry(.006,.009,.014,6)),dk,sx,-.089,sz,f);
+  add(geo26('tongue',()=>new T.BoxGeometry(.05,.01,.09)),wh,0,.004,-.085,f).rotation.x=-.35;for(let j=0;j<4;j++)add(geo26('lace',()=>new T.BoxGeometry(.05,.006,.008)),wh,0,.016-j*.002,-.1+j*.027,f);for(const sx of[-.052,.052])add(geo26('stripe',()=>new T.BoxGeometry(.003,.022,.1)),wh,sx,-.035,-.06,f);return{h,k}};
+ /* руки: плечо-дельта, рукав, бицепс, предплечье, кисть с пальцами */
+ const hand=(e,sg)=>{const h=grp(e,0,-.285,0);add(geo26('palm',()=>new T.SphereGeometry(.04,10,8)),skinB,0,-.04,0,h,[.95,1.05,.45]);const fl=[.9,1.05,1,.85];for(let f=0;f<4;f++){const fg=grp(h,-.027+f*.018,-.075,0);fg.rotation.x=-.3;add(geo26('f1',()=>new T.CylinderGeometry(.0078,.0085,.036,6)),skinB,0,-.018*fl[f],0,fg);const f2=grp(fg,0,-.036*fl[f],0);f2.rotation.x=-.35;add(geo26('f2',()=>new T.CylinderGeometry(.0068,.0078,.03,6)),skinB,0,-.015*fl[f],0,f2)}
+  const th=grp(h,-sg*.04,-.03,-.005);th.rotation.z=sg*.5;th.rotation.x=-.2;add(geo26('th1',()=>new T.CylinderGeometry(.009,.011,.03,6)),skinB,0,-.014,0,th);const t2=grp(th,0,-.03,0);t2.rotation.x=-.3;add(geo26('th2',()=>new T.CylinderGeometry(.008,.009,.026,6)),skinB,0,-.012,0,t2);
+  const G2=grp(h,0,0,0);G2.visible=false;add(new T.BoxGeometry(.095,.1,.05),glv,0,-.045,0,G2);for(let f=0;f<4;f++)add(new T.BoxGeometry(.02,.07,.03),glv,-.034+f*.023,-.11,0,G2);add(new T.BoxGeometry(.025,.06,.03),glv,-sg*.06,-.05,0,G2);gl.push(G2)};
+ const arm=x=>{const s=grp(up,x,.55,0);add(geo26('delt',()=>new T.SphereGeometry(.064,SG,10)),jm,0,0,0,s,[1,1.05,1]);add(geo26('slv',()=>new T.CylinderGeometry(.063,.056,.17,SG)),jm,0,-.085,0,s);
+  add(geo26('bic',()=>lathe([[.038,-.3],[.044,-.24],[.05,-.16],[.049,-.08],[.044,-.02]],SG)),skinB,0,0,0,s,null,1);
+  const tt=add(geo26('tt',()=>new T.CylinderGeometry(.0505,.0455,.12,SG,1,true)),ttm,0,-.215,0,s);tt.visible=false;
+  const bd=add(new T.CylinderGeometry(.052,.052,.045,14),band,0,-.2,0,s);bd.visible=false;
+  const e=grp(s,0,-.3,0);add(geo26('el',()=>new T.SphereGeometry(.04,10,8)),skinB,0,0,0,e);add(geo26('fa',()=>lathe([[.028,-.285],[.034,-.22],[.042,-.1],[.044,-.03],[.04,0]],SG)),skinB,0,0,0,e,null,1);
+  const wr=add(geo26('wr',()=>new T.CylinderGeometry(.034,.034,.04,SG)),wb,0,-.255,0,e);wr.visible=false;hand(e,Math.sign(x));return{s,e,bd,tt,wr}};
+ const l=leg(-.1),r=leg(.1),al=arm(-.3),ar=arm(.3);
+ const px=new T.Mesh(new T.CylinderGeometry(.22,.18,1.2,8),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));px.position.y=1.3;px.castShadow=true;px.visible=false;g.add(px);
+ g.userData={hair,skin,skinB,lip,iris:irisM,hb,wb,ttm,beardM,beard,hband,nose,mouth,mo,lidL:lids[0],lidR:lids[1],lowL:eyes[0],lowR:eyes[1],brL:brL[0],brR:brL[1],tor,tt:[al.tt,ar.tt],wr:[al.wr,ar.wr],L:l.h,R:r.h,KL:l.k,KR:r.k,AL:al.s,AR:ar.s,EL:al.e,ER:ar.e,up,vis,head,jm,shm,sox,bo,px,bd:al.bd,gl,glv};
+ buildHair(g.userData,[0,2,5,1][i%4]);scene.add(g);g.rotation.order='YXZ';return g}
+/* анимация жизни: дыхание, моргание, взгляд на мяч, эмоции при голе */
+function life(p,dt,t){const u=p.mesh.userData;if(!u||!u.lidL)return;const fp=p.i===ME&&G.mode!=='menu',cel=p.cel>0,tir=(p.i===ME&&exh)||p.sp>5.5;
+ const br=Math.sin(t*(tir?5.2:1.7)+p.i*1.3)*(tir?.02:.009);if(u.tor)u.tor.scale.set(1.2*(1+br),1,.78*(1+br*1.4));
+ const bt=(t*.8+p.i*2.7)%3.6,bl=bt<.14?Math.sin(Math.PI*bt/.14):0,sq=cel?.25:0;u.lidL.rotation.x=u.lidR.rotation.x=.35-.9*bl-sq*.7;u.lowL.rotation.x=u.lowR.rotation.x=.12+.2*bl+sq*.3;
+ const bu=cel?.007:(p.stun>0?-.003:0);if(u.brL){u.brL.position.y=.061+bu;u.brR.position.y=.061+bu}
+ if(u.mo)u.mo.visible=!!cel&&Math.sin(t*9+p.i)>-.35;u.mouth.scale.x=cel?1.25:1;
+ if(!fp){const fw=FWD(p),dx=b.p.x-p.pos.x,dz=b.p.z-p.pos.z,d=Math.hypot(dx,dz)+.4;let a=Math.atan2(dx,dz)-Math.atan2(fw.x,fw.z);a=Math.atan2(Math.sin(a),Math.cos(a));const ty=clp(a,-.8,.8)*(Math.abs(a)>2.2?0:1),tp=clp(-Math.atan2(1.7-b.p.y,d)*.6,-.4,.15),k=Math.min(1,dt*6);u.head.rotation.y+=(ty-u.head.rotation.y)*k;u.head.rotation.x+=(tp-u.head.rotation.x)*k}}
+
+/* ====== ФУНКЦИИ v26: образ игрока (№10), рейтинг (№7), ставки 2×2 (№12), ТВ-плашка гола (№3), свайпы финтов (№1) ====== */
+const $q=s=>document.querySelector(s),ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},lsw=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const st26=document.createElement('style');st26.textContent=`
+#v26d{position:fixed;z-index:9;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 62px);display:none;gap:6px}
+#v26d button{width:40px;height:40px;min-height:40px;padding:0;margin:0;border-radius:50%;background:#0a1220cc;border:2px solid #ffd23f99;font-size:19px;line-height:1}
+html:not(.mob) #v26d{right:16px;top:12px}html:not(.mob) #v26d button{width:46px;height:46px}
+.v26m{position:fixed;z-index:12;display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,520px);max-height:88vh;overflow:auto;background:#0a1220f5;border:1px solid #ffd23f88;border-radius:14px;padding:12px 14px;color:#fff;font:700 15px 'Barlow Condensed',Arial,sans-serif;box-shadow:0 20px 70px #000c;overscroll-behavior:contain}
+.v26m.on{display:block}.v26m h3{margin:0 0 8px;color:#ffd23f;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.v26m .r{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:7px 0;flex-wrap:wrap}.v26m .sg{display:flex;gap:4px;flex-wrap:wrap}
+.v26m button{margin:0;padding:6px 11px;font-size:14px;min-height:36px;border-radius:7px}.v26m button.on{background:#ffd23f;color:#111;border-color:#ffd23f}
+.v26m .sw{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid #fff6}.v26m .sw.on{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f}
+.v26m .big{font-size:56px;color:#ffd23f;text-align:center;line-height:1}.v26m .bar{height:8px;border-radius:5px;background:#ffffff22;overflow:hidden;margin:6px 0}.v26m .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff8a1f)}
+.v26m small{color:#9ab;font-size:13px;font-weight:600}
+#v26g{position:fixed;z-index:8;left:0;top:18%;transform:translateX(-110%);transition:transform .45s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,#c62828,#7b1111);border-left:6px solid #ffd23f;padding:6px 22px 6px 14px;color:#fff;font:800 22px 'Barlow Condensed',Arial,sans-serif;box-shadow:0 8px 24px #000a;pointer-events:none;max-width:92vw}
+#v26g.on{transform:translateX(0)}#v26g small{display:block;font-size:14px;font-weight:600;color:#ffe9a8}
+#v26t{position:fixed;z-index:7;left:50%;top:calc(env(safe-area-inset-top) + 46px);transform:translateX(-50%);display:none;background:#0a1220e6;border:1px solid #ffd23f;border-radius:8px;padding:2px 14px;color:#fff;font:800 17px 'Barlow Condensed',Arial,sans-serif;white-space:nowrap}
+#v26x{position:fixed;z-index:13;left:50%;top:38%;transform:translate(-50%,-50%);display:none;background:#0a1220f2;border:2px solid #ffd23f;border-radius:14px;padding:14px 26px;color:#fff;text-align:center;font:800 30px 'Barlow Condensed',Arial,sans-serif;box-shadow:0 16px 60px #000c}#v26x small{display:block;font-size:16px;color:#cfe3ff;font-weight:600}`;document.head.appendChild(st26);
+const modal=(id,title)=>{const e=document.createElement('div');e.id=id;e.className='v26m';document.body.appendChild(e);e.title26=title;e.addEventListener('click',ev=>{if(ev.target.closest('[data-close]'))e.classList.remove('on')});return e};
+const openM=(e,html)=>{document.querySelectorAll('.v26m').forEach(m=>m!==e&&m.classList.remove('on'));e.innerHTML=`<h3><span>${e.title26}</span><button data-close>✕</button></h3>`+html;e.classList.add('on')};
+const toast=(h,ms)=>{let e=$q('#v26x');if(!e){e=document.createElement('div');e.id='v26x';document.body.appendChild(e)}e.innerHTML=h;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',ms||3800)};
+/* --- док-кнопки в меню --- */
+const dock=document.createElement('div');dock.id='v26d';dock.innerHTML='<button data-k="look" title="Образ">👤</button><button data-k="rate" title="Рейтинг">🏆</button><button data-k="bet" title="Ставка 2×2">💰</button>';document.body.appendChild(dock);
+dock.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;try{if(k==='look')drawLook();else if(k==='rate')drawRate();else if(k==='bet')drawBet()}catch(x){console.error(x)}});
+setInterval(()=>{try{const menuOn=getComputedStyle(document.getElementById('menu')).display!=='none',hubOn=!!hubMode||getComputedStyle(document.getElementById('hub')).display!=='none',live=inGame&&locked&&!menuOn;dock.style.display=((menuOn||hubOn)&&!live&&!cn.on)?'flex':'none'}catch(e){}},400);
+
+/* ===== №10 Образ игрока ===== */
+const LK=Object.assign({hs:-1,hc:-1,ec:-1,sk:-1,bd:0,fw:1,nz:1,ht:1,bl:1,tt:0,hb:-1,wb:-1,bt:-1},ls('sfLook26',{}));let FL=null;
+const LKR=[['Причёска','hs',()=>[[-1,'Авто']].concat(HSN.map((n,i)=>[i,n]))],['Цвет волос','hc',()=>[[-1,'Авто']].concat(HAIR.map((c,i)=>[i,c]))],['Цвет глаз','ec',()=>[[-1,'Авто']].concat(EYE.map((c,i)=>[i,c]))],['Кожа','sk',()=>[[-1,'Авто']].concat(PAL.skin.map((c,i)=>[i,c]))],
+ ['Борода','bd',()=>[[0,'Нет'],[1,'Щетина'],[2,'Короткая'],[3,'Густая']]],['Лицо','fw',()=>[[0,'Узкое'],[1,'Среднее'],[2,'Широкое']]],['Нос','nz',()=>[[0,'Малый'],[1,'Средний'],[2,'Крупный']]],['Рост','ht',()=>[[0,'Низкий'],[1,'Средний'],[2,'Высокий']]],['Телосложение','bl',()=>[[0,'Худой'],[1,'Обычный'],[2,'Атлет']]],
+ ['Татуировка','tt',()=>[[0,'Нет'],[1,'Рукав'],[2,'Племя']]],['Повязка на голову','hb',()=>[[-1,'Нет']].concat(PAL.band.map((c,i)=>[i,c]))],['Напульсники','wb',()=>[[-1,'Нет']].concat(PAL.band.map((c,i)=>[i,c]))],['Цвет бутс','bt',()=>[[-1,'Авто']].concat(PAL.boot.map((c,i)=>[i,c]))]];
+const hx=c=>typeof c==='number'?'#'+c.toString(16).padStart(6,'0'):c;
+const ttTex=k=>cache('tt'+k,()=>mkTex(128,64,(x,w,h)=>{x.strokeStyle='rgba(20,30,60,.85)';x.fillStyle='rgba(20,30,60,.85)';x.lineWidth=3;if(k===1){for(let i=0;i<9;i++){x.beginPath();x.moveTo(0,i*7+4);for(let j=0;j<=w;j+=8)x.lineTo(j,i*7+4+(j%16?5:-5));x.stroke()}}else{for(let i=0;i<7;i++){x.beginPath();x.moveTo(i*19,0);x.lineTo(i*19+10,h/2);x.lineTo(i*19,h);x.stroke();x.beginPath();x.arc(i*19+10,h/2,5,0,6.28);x.fill()}}}));
+function applyLook(m,L){const u=m&&m.userData;if(!u||!u.lidL||!L)return;
+ if(L.hs>=0&&u.hs!==L.hs)buildHair(u,L.hs);if(L.hc>=0)u.hair.color.set(HAIR[L.hc]);if(L.ec>=0)u.iris.color.set(EYE[L.ec]);if(L.sk>=0)u.skin.color.set(PAL.skin[L.sk]);
+ u.lip.color.copy(lipCol(u.skin.color));u.beard.visible=L.bd>0;if(L.bd>0){u.beardM.map=beardTex(L.bd);u.beardM.needsUpdate=true}
+ const fw=[.92,1,1.1][L.fw],nz=[.8,1,1.3][L.nz],ht=[.95,1,1.05][L.ht],bl=[.9,1,1.08][L.bl];u.head.scale.set(fw,1,1);u.nose.scale.set(nz,nz,nz*1.1);m.scale.set(1,ht,1);u.vis.scale.set(bl,1,bl*.98);
+ u.tt.forEach(t=>{t.visible=L.tt>0;if(L.tt>0){u.ttm.map=ttTex(L.tt);u.ttm.needsUpdate=true}});u.hband.visible=L.hb>=0;if(L.hb>=0)u.hb.color.set(PAL.band[L.hb]);u.wr.forEach(w=>w.visible=L.wb>=0);if(L.wb>=0)u.wb.color.set(PAL.band[L.wb]);if(L.bt>=0)u.bo.color.set(PAL.boot[L.bt])}
+const frIdx=()=>ME===0?1:0;
+const lookAll=()=>{try{applyLook(P[ME].mesh,LK);if(FL)applyLook(P[frIdx()].mesh,FL)}catch(e){console.error('look',e)}};
+dress=(f=>function(){f.apply(this,arguments);try{P.forEach(p=>{const u=p.mesh.userData;if(u&&u.lip)u.lip.color.copy(lipCol(u.skin.color))});lookAll()}catch(e){}})(dress);
+const sendLook=()=>{try{if(UP())tx({t:'x26',k:'look',L:LK},0)}catch(e){}};let lastSL='';setInterval(()=>{const s=JSON.stringify(LK);if(UP()&&s!==lastSL){lastSL=s;sendLook()}if(!UP())lastSL=''},2500);
+onRaw0=(f=>function(d,ch){if(typeof d==='string'&&d.indexOf('"x26"')>=0){try{const o=JSON.parse(d);if(o&&o.k==='look'&&o.L&&typeof o.L==='object'){FL=Object.assign({},LK,o.L);lookAll()}}catch(e){}return}return f.apply(this,arguments)})(onRaw0);
+const mLook=modal('v26L','👤 ОБРАЗ ИГРОКА');
+function drawLook(){openM(mLook,LKR.map(([t,k,o])=>`<div class="r"><span>${t}</span><div class="sg">${o().map(([v,n])=>{const isC=typeof n==='number'||(typeof n==='string'&&n[0]==='#'&&n.length===7);return isC?`<button class="sw ${LK[k]===v?'on':''}" data-k="${k}" data-v="${v}" style="background:${hx(n)}"></button>`:`<button class="${LK[k]===v?'on':''}" data-k="${k}" data-v="${v}">${n}</button>`}).join('')}</div></div>`).join('')+'<div class="r"><button data-act="rst">↺ Сбросить</button><small>Друг увидит твой образ по сети</small></div>')}
+mLook.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.act==='rst'){Object.assign(LK,{hs:-1,hc:-1,ec:-1,sk:-1,bd:0,fw:1,nz:1,ht:1,bl:1,tt:0,hb:-1,wb:-1,bt:-1});try{const u=P[ME].mesh.userData;buildHair(u,[0,2,5,1][ME%4]);u.iris.color.set(EYE[ME%4]);dress()}catch(x){}}else if(b.dataset.k){LK[b.dataset.k]=+b.dataset.v;lookAll()}else return;lsw('sfLook26',LK);const sc=mLook.scrollTop;drawLook();mLook.scrollTop=sc;sendLook()});
+
+/* ===== №7 Рейтинг дуэта (ELO) ===== */
+const RT=Object.assign({r:1000,w:0,l:0,d:0,pk:1000,h:[],ss:1},ls('sfRt26',{}));const TIERS=[[0,'Бронза'],[900,'Серебро'],[1100,'Золото'],[1300,'Платина'],[1500,'Алмаз'],[1700,'Легенда']];
+const tierOf=r=>{let i=0;TIERS.forEach((t,k)=>{if(r>=t[0])i=k});const lo=TIERS[i][0],hi=TIERS[i+1]?TIERS[i+1][0]:lo+300,dv=i===TIERS.length-1?'':' '+['III','II','I'][Math.min(2,Math.floor((r-lo)/((hi-lo)/3)))];return{n:TIERS[i][1]+dv,p:clp((r-lo)/(hi-lo),0,1),next:TIERS[i+1]?hi:null}};
+const mRate=modal('v26R','🏆 РЕЙТИНГ ДУЭТА');
+function drawRate(){const t=tierOf(RT.r);openM(mRate,`<div class="big">${RT.r}</div><div style="text-align:center;font-size:22px">${t.n}</div><div class="bar"><i style="width:${Math.round(t.p*100)}%"></i></div><small>${t.next?'До следующего ранга: '+(t.next-RT.r):'Максимальный ранг!'} · Сезон ${RT.ss} · Пик ${RT.pk}</small>
+ <div class="r"><span>Победы / ничьи / поражения</span><b>${RT.w} / ${RT.d} / ${RT.l}</b></div><div style="margin:6px 0"><b>Последние матчи</b></div>${RT.h.slice(-8).reverse().map(h=>`<div class="r" style="margin:3px 0"><span>${h.s} · ${h.o}</span><b style="color:${h.d>=0?'#6bff8a':'#ff7a7a'}">${h.d>=0?'+':''}${h.d}</b></div>`).join('')||'<small>Пока нет матчей</small>'}
+ <div class="r"><button data-act="ss">🔄 Новый сезон</button><small>Считается в матчах по сети вдвоём (против ботов)</small></div>`)}
+mRate.addEventListener('click',e=>{if(e.target.closest('[data-act=ss]')){RT.r=Math.round(1000+(RT.r-1000)*.5);RT.ss++;RT.pk=RT.r;lsw('sfRt26',RT);drawRate()}});
+let pm='',rtNet=false,rtDone=false;
+setInterval(()=>{try{const m=G.mode;if(m==='match'||m==='pen'){if(pm!=='match'&&pm!=='pen'){rtNet=false;rtDone=false}if(UP())rtNet=true}
+ if(m==='over'&&(pm==='match'||pm==='pen')&&!rtDone){rtDone=true;if(rtNet){const s0=G.score[0],s1=G.score[1];let S=s0>s1?1:s0<s1?0:.5;try{if(s0===s1&&PEN&&PEN.k&&PEN.k[0]!==PEN.k[1])S=PEN.k[0]>PEN.k[1]?1:0}catch(e){}
+  const oR=600+OPP.lv*10,E=1/(1+Math.pow(10,(oR-RT.r)/400)),K=(RT.w+RT.l+RT.d)<10?40:28,mg=1+Math.min(2,Math.max(0,Math.abs(s0-s1)-1))*.15,dl=Math.round(K*mg*(S-E));RT.r=Math.max(0,RT.r+dl);RT.pk=Math.max(RT.pk,RT.r);if(S===1)RT.w++;else if(S===0)RT.l++;else RT.d++;RT.h.push({d:dl,s:s0+':'+s1,o:OPP.full||OPP.n||'Соперник'});RT.h=RT.h.slice(-30);lsw('sfRt26',RT);
+  toast(`🏆 Рейтинг ${dl>=0?'+':''}${dl}<small>${RT.r} · ${tierOf(RT.r).n}</small>`,4200)}}
+ pm=m}catch(e){}},400);
+
+/* ===== №12 Ставка 2×2 ===== */
+let BET=null;const STK=[[100,26],[250,34],[500,44],[1000,56],[2500,70]];
+const mBet=modal('v26B','💰 ДВОРОВАЯ СТАВКА 2×2');
+function drawBet(){const money=(typeof S!=='undefined'&&S.money)||0,ok=!!S.pos&&solo()&&!UP();const bs=S.bt26||{w:0,l:0,d:0,net:0};
+ openM(mBet,`<div class="r"><span>Твои деньги</span><b style="color:#6bff8a">$${money}</b></div><small>Матч 2×2 до 2 минут или до 5 голов. Победа — ×2 ставки, ничья — ставка возвращается, поражение — ставка сгорает. Часть выигрыша уходит на долг семьи. «Сухая» победа — бонус +25%.</small>
+ ${ok?'':'<div style="color:#ff9a7a;margin:8px 0">Ставки доступны в одиночной игре после создания карьеры.</div>'}
+ <div class="sg" style="margin:10px 0">${STK.map(([a,l])=>`<button data-st="${a}" data-lv="${l}" ${!ok||money<a?'disabled style="opacity:.35"':''}>$${a}<br><small>сила ${l}</small></button>`).join('')}</div><small>Сыграно ставок: ${bs.w+bs.l+bs.d} · В+: ${bs.w} · П: ${bs.l} · Баланс: ${bs.net>=0?'+':''}$${bs.net}</small>`)}
+mBet.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b||b.disabled)return;const a=+b.dataset.st,lv=+b.dataset.lv;if(S.money<a||BET)return;S.money-=a;try{save()}catch(x){}
+ BET={stake:a,t:0,prev:Object.assign({},OPP),g:[0,0]};Object.assign(OPP,{n:'ДВОР',full:'Дворовая команда',a:'#2e7d32',b:'#f5f5f5',s:3,lv});mBet.classList.remove('on');try{go('free');dress()}catch(x){console.error(x);endBet(true)}});
+const bt=document.createElement('div');bt.id='v26t';document.body.appendChild(bt);
+function endBet(forfeit){if(!BET)return;const B=BET;BET=null;bt.style.display='none';Object.assign(OPP,B.prev);const s0=G.score[0],s1=G.score[1],bs=S.bt26=S.bt26||{w:0,l:0,d:0,net:0};let html;
+ if(forfeit){bs.l++;bs.net-=B.stake;html=`Ставка сгорела<small>-$${B.stake}</small>`}
+ else if(s0>s1){const x=Math.round(B.stake*2*(s1===0?1.25:1));try{earn(x)}catch(e){S.money+=x}bs.w++;bs.net+=x-B.stake;html=`🏆 ПОБЕДА ${s0}:${s1}<small>Выигрыш $${x}${s1===0?' (сухая победа +25%)':''}</small>`}
+ else if(s0<s1){bs.l++;bs.net-=B.stake;html=`ПОРАЖЕНИЕ ${s0}:${s1}<small>-$${B.stake}</small>`}else{S.money+=B.stake;bs.d++;html=`НИЧЬЯ ${s0}:${s1}<small>Ставка возвращена</small>`}
+ try{save()}catch(e){}toast(html,4200);if(!forfeit){G.mode='over';G.resetT=0;setTimeout(()=>{try{afterMatch()}catch(e){}},3600)}try{dress()}catch(e){}}
+setInterval(()=>{try{if(!BET)return;if(G.mode!=='free'&&G.mode!=='over'){endBet(true);return}if(G.mode!=='free')return;if(inGame&&locked&&G.resetT<=0)BET.t+=.25;const s=G.score,left=Math.max(0,120-BET.t);bt.style.display=inGame?'block':'none';bt.textContent=`💰 $${BET.stake} · ${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')} · ${s[0]}:${s[1]}`;
+ if(left<=0||s[0]>=5||s[1]>=5)endBet(false)}catch(e){}},250);
+
+/* ===== №3 ТВ-плашка гола ===== */
+const gb=document.createElement('div');gb.id='v26g';document.body.appendChild(gb);let gbT=0;
+celeb=(f=>function(ev){f.apply(this,arguments);try{const nm=(typeof nmOf==='function'?nmOf(ev.s):null)||'ИГРОК',mine=ev.tm===0,mn=G.mode==='match'?Math.min(90,Math.round((120-G.time)/120*90)):0,kmh=Math.round(Math.hypot(b.v.x,b.v.y,b.v.z)*3.6);
+ gb.style.background=mine?'linear-gradient(90deg,#1565c0,#0b2e63)':'linear-gradient(90deg,#c62828,#7b1111)';gb.innerHTML=`⚽ ГОЛ! ${String(nm).toUpperCase()}<small>${mn?mn+"' · ":''}${kmh>5?kmh+' км/ч · ':''}${G.score[0]}:${G.score[1]}</small>`;gb.classList.add('on');clearTimeout(gbT);gbT=setTimeout(()=>gb.classList.remove('on'),3800)}catch(e){}})(celeb);
+
+/* ===== №1 Свайпы по кнопке ФИНТ (телефон) ===== */
+(function(){const fb=$q('#tc .tcb[data-g="fw"]');if(!fb)return;let pid=-1,pts=[];const run=k=>{try{const a=FKEY[k];if(!a)return false;if(FTD[k].t>0&&!(S.fu&&S.fu[k]))return false;inp(KB[a],1);setTimeout(()=>inp(KB[a],0),70);return true}catch(e){return false}};
+ fb.addEventListener('pointerdown',e=>{pid=e.pointerId;pts=[[e.clientX,e.clientY]]});fb.addEventListener('pointermove',e=>{if(e.pointerId===pid)pts.push([e.clientX,e.clientY])});
+ const fin=e=>{if(e.pointerId!==pid)return;pid=-1;if(pts.length<3)return;const a=pts[0],z=pts[pts.length-1],dx=z[0]-a[0],dy=z[1]-a[1],net=Math.hypot(dx,dy);let len=0,sw=0;for(let i=1;i<pts.length;i++){len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(i>1){const c=(pts[i-1][0]-pts[i-2][0])*(pts[i][1]-pts[i-1][1])-(pts[i-1][1]-pts[i-2][1])*(pts[i][0]-pts[i-1][0]);sw+=Math.sign(c)}}
+  let k=null;if(len>110&&net<len*.45&&Math.abs(sw)>pts.length*.5)k=FTD.RU&&S.fu&&S.fu.RU?'RU':'CR';else if(net>32){const an=Math.atan2(-dy,dx)*180/Math.PI,o=Math.round(an/45);k={0:'R',1:'RB',2:'EL',3:'HL',4:'L',[-4]:'L',[-3]:'CR',[-2]:'T',[-1]:'NM'}[o]||'R'}
+  if(!k)return;const tf=$q('#tcF');if(tf)tf.classList.remove('on');if(!run(k)&&k!=='L'&&k!=='R'){run('T');tip('Этот финт не выучен — разворот')}try{navigator.vibrate&&MS.vib&&navigator.vibrate(12)}catch(x){}};
+ fb.addEventListener('pointerup',fin);fb.addEventListener('pointercancel',fin);
+ try{if(!localStorage.sfSwipe26){localStorage.sfSwipe26='1';setTimeout(()=>tip('Свайп по ФИНТ: ←→ в сторону, ↑ эластико, ↓ разворот, круг — рулетка'),1500)}}catch(e){}})();
+
+/* --- пересобрать персонажей --- */
+try{const pl=person;person=person3;P.forEach(p=>{const old=p.mesh;try{const fresh=person3(p.i);if(fresh){p.mesh=fresh;if(old)scene.remove(old);p.mesh.visible=p.on!==false}}catch(e){console.error('v26 person rebuild failed; keeping previous model',p.i,e);if(old){p.mesh=old;old.visible=p.on!==false}person=pl}});scene.updateMatrixWorld(true);if(TK.ref)scene.remove(TK.ref);TK.init();dress()}catch(e){console.error('v26 chars',e)}
+anim=(f=>function(p,dt,t){f.apply(this,arguments);try{life(p,dt,t)}catch(e){}})(anim);
+
+})();
+</script>
+<script>try{document.title='STREET FOOTBALL v26: PRO CAREER';const vt=document.getElementById('versionTag');if(vt)vt.textContent='v26 · '+(window.IS_MOBILE?'МОБИЛЬНАЯ ВЕРСИЯ':'ПК')}catch(e){}</script>
 </body></html>
