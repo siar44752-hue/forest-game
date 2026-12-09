@@ -3631,23 +3631,114 @@ let lastHv=null,lastHt=0;
 document.addEventListener('pointerdown',e=>{try{if(!snd.c)snd.init();else if(snd.c.state==='suspended')snd.c.resume();if(F.ui&&snd.c&&e.target.closest&&e.target.closest('button,.hb,.cc,.pc'))tn(820,1250,.06,'triangle',.05)}catch(_){}},true);
 document.addEventListener('mouseover',e=>{try{if(!F.ui||!snd.c)return;const b=e.target.closest&&e.target.closest('button');if(!b||b===lastHv)return;const n=performance.now();if(n-lastHt<60)return;lastHv=b;lastHt=n;tn(1500,1700,.025,'sine',.02)}catch(_){}},true);
 
-/* ---------- геймпад ---------- */
-const PAD={name:'',keys:{}};
-addEventListener('gamepadconnected',e=>{PAD.name=(e.gamepad.id||'').slice(0,48)});
-addEventListener('gamepaddisconnected',()=>{PAD.name='';padRel()});
-const gpad=()=>{try{const l=navigator.getGamepads?navigator.getGamepads():[];for(const g of l)if(g&&g.connected)return g}catch(e){}return null};
+/* ---------- геймпад: автоопределение + калибровка ---------- */
+const PAD={
+ name:'',index:-1,keys:{},capture:null,prevButtons:[],axisFilter:{},
+ axes:{lx:0,ly:1,rx:2,ry:3},
+ map:{}
+};
+const PAD_STD={jump:0,tackle:1,pass2:2,slide:3,fL:4,fR:5,run:6,kick:7,fT:10,fSh:11,fEl:12,fRb:13,fSt:14,fCr:15};
+try{
+ const saved=JSON.parse(localStorage.getItem('sfPad26')||'null');
+ if(saved&&saved.map)PAD.map=saved.map;
+ if(saved&&saved.axes)PAD.axes=Object.assign(PAD.axes,saved.axes);
+}catch(e){}
+const padSave=()=>{try{localStorage.setItem('sfPad26',JSON.stringify({map:PAD.map,axes:PAD.axes}))}catch(e){}};
+const padNotice=(()=>{
+ const e=document.createElement('div');e.id='sfPadNotice';
+ e.style.cssText='position:fixed;z-index:90;top:18px;left:50%;transform:translateX(-50%);padding:10px 16px;border:1px solid #ffd23f;border-radius:9px;background:#101b2cee;color:#fff;font:700 16px Arial;display:none;pointer-events:none;box-shadow:0 8px 30px #0009';
+ document.body.appendChild(e);let tm=0;
+ return t=>{e.textContent=t;e.style.display='block';clearTimeout(tm);tm=setTimeout(()=>e.style.display='none',3200)};
+})();
+const padDiag=document.createElement('div');padDiag.id='sfPadDiag';
+padDiag.style.cssText='position:fixed;z-index:89;right:18px;top:70px;width:min(470px,calc(100vw - 28px));max-height:82vh;overflow:auto;display:none;padding:15px;background:#071321f2;border:1px solid #55708f;border-radius:12px;color:#eaf3ff;font:14px/1.45 Arial;box-shadow:0 16px 55px #000c;pointer-events:auto';
+padDiag.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:19px;color:#ffd23f">ГЕЙМПАД · ДИАГНОСТИКА</b><button id="sfPadClose" style="margin:0">Закрыть</button></div>
+<div id="sfPadInfo" style="margin:10px 0;color:#bcd2ec">Подключи Detech и нажми любую кнопку.</div>
+<div style="margin:8px 0"><b>Оси стиков</b><div id="sfPadAxes"></div></div>
+<div style="margin:8px 0"><b>Назначение кнопок</b><small style="display:block;color:#a8bdd5">Нажми «Назначить», затем физическую кнопку на геймпаде.</small><div id="sfPadBinds" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"></div></div>
+<div id="sfPadRaw" style="white-space:pre-wrap;background:#020812;border-radius:7px;padding:8px;color:#a8d7ff;font:12px/1.45 Consolas,monospace;margin-top:10px">Ожидание данных…</div>
+<div style="margin-top:8px;color:#91a7c2;font-size:12px">F8 — открыть/закрыть диагностику. Раскладка неизвестного контроллера сохраняется в этом браузере.</div>`;
+document.body.appendChild(padDiag);
+const PAD_ACTIONS=[
+ ['pass','Пас'],['kick','Удар'],['pass2','Доп. пас'],['tackle','Отбор'],
+ ['slide','Подкат'],['run','Ускорение'],['jump','Прыжок'],['fL','Финт влево'],
+ ['fR','Финт вправо'],['fT','Разворот'],['fEl','Эластико'],['fRb','Радуга']
+];
+function padDraw(){
+ const g=gpad(),info=padDiag.querySelector('#sfPadInfo');
+ info.textContent=g?`${g.id||'Геймпад'} · индекс ${g.index} · ${g.mapping==='standard'?'стандартная раскладка браузера':'нестандартная раскладка'} · кнопок ${g.buttons.length} · осей ${g.axes.length}`:'Геймпад не обнаружен. Подключи его и нажми любую кнопку.';
+ const axes=padDiag.querySelector('#sfPadAxes');
+ axes.innerHTML=['lx','ly','rx','ry'].map(k=>`<label style="display:inline-flex;align-items:center;gap:4px;margin:4px 8px 4px 0">${({lx:'Левый X',ly:'Левый Y',rx:'Правый X',ry:'Правый Y'})[k]} <select data-pad-axis="${k}" style="background:#13263c;color:#fff;border:1px solid #456;border-radius:5px;padding:4px">${Array.from({length:Math.max(4,g?g.axes.length:4)},(_,i)=>`<option value="${i}" ${PAD.axes[k]===i?'selected':''}>${i}</option>`).join('')}</select></label>`).join('');
+ const binds=padDiag.querySelector('#sfPadBinds');
+ binds.innerHTML=PAD_ACTIONS.map(([k,n])=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:5px;background:#ffffff0b;padding:5px 7px;border-radius:6px"><span>${n}: <b style="color:#ffd23f">${Number.isInteger(PAD.map[k])?'№'+PAD.map[k]:'—'}</b></span><button data-pad-bind="${k}" style="margin:0;padding:5px 8px;font-size:12px">${PAD.capture===k?'НАЖМИ…':'Назначить'}</button></div>`).join('');
+}
+padDiag.addEventListener('click',e=>{
+ const b=e.target.closest('[data-pad-bind]');
+ if(b){padRel();PAD.capture=b.dataset.padBind;padDraw();return}
+ if(e.target.id==='sfPadClose'){padDiag.style.display='none';PAD.capture=null}
+});
+padDiag.addEventListener('change',e=>{
+ const k=e.target.dataset.padAxis;if(k){PAD.axes[k]=+e.target.value;PAD.axisFilter={};padSave()}
+});
+function padToggle(){padDiag.style.display=padDiag.style.display==='none'?'block':'none';PAD.capture=null;if(padDiag.style.display!=='none'){padDraw();requestAnimationFrame(padDiagPoll)}else padRel()}
+addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();padToggle()}});
+addEventListener('gamepadconnected',e=>{
+ PAD.index=e.gamepad.index;PAD.name=(e.gamepad.id||'').slice(0,80);
+ if(e.gamepad.mapping==='standard'&&!Object.keys(PAD.map).length)PAD.map=Object.assign({},PAD_STD);
+ padNotice('Геймпад подключён: '+PAD.name);
+ if(padDiag.style.display!=='none')padDraw();
+});
+addEventListener('gamepaddisconnected',e=>{
+ if(PAD.index===e.gamepad.index||PAD.index<0){PAD.name='';PAD.index=-1;padRel();padNotice('Геймпад отключён');}
+ if(padDiag.style.display!=='none')padDraw();
+});
+const gpad=()=>{
+ try{
+  const l=navigator.getGamepads?navigator.getGamepads():[];
+  if(PAD.index>=0&&l[PAD.index]&&l[PAD.index].connected)return l[PAD.index];
+  for(const g of l)if(g&&g.connected){PAD.index=g.index;PAD.name=(g.id||'').slice(0,80);if(g.mapping==='standard'&&!Object.keys(PAD.map).length)PAD.map=Object.assign({},PAD_STD);return g}
+ }catch(e){}return null
+};
 function pset(code,on){if(!code||!!PAD.keys[code]===!!on)return;PAD.keys[code]=!!on;inp(code,on?1:0)}
-function padRel(){for(const c in PAD.keys)if(PAD.keys[c])pset(c,false)}
-const dz=v=>{v=v||0;const a=Math.abs(v);return a<.14?0:Math.sign(v)*(a-.14)/.86};
+function padRel(){for(const c in PAD.keys)if(PAD.keys[c])pset(c,false);PAD.axisFilter={}}
+const dz=v=>{v=Number(v)||0;const a=Math.abs(v);return a<.16?0:Math.sign(v)*(a-.16)/.84};
+function padDiagPoll(){
+ if(padDiag.style.display!=='none'){
+  const g=gpad();
+  if(g){
+   const pressed=g.buttons.map((b,i)=>!!(b&&(b.pressed||b.value>.65)));
+   if(PAD.capture){
+    const i=pressed.findIndex((v,j)=>v&&!PAD.prevButtons[j]);
+    if(i>=0){PAD.map[PAD.capture]=i;PAD.capture=null;padSave();padNotice('Кнопка назначена: №'+i);padDraw()}
+   }
+   PAD.prevButtons=pressed;
+   const av=g.axes.map((v,i)=>`${i}: ${Number(v).toFixed(2)}`).join('  ');
+   const bv=g.buttons.map((b,i)=>b&&(b.pressed||b.value>.55)?`[${i}]`:null).filter(Boolean).join(' ')||'нет';
+   padDiag.querySelector('#sfPadRaw').textContent='ОСИ: '+av+'\nНАЖАТЫЕ КНОПКИ: '+bv;
+  }else padDiag.querySelector('#sfPadRaw').textContent='Ожидание подключения…';
+  requestAnimationFrame(padDiagPoll);
+ }
+}
 let padStart=0;
-function padStep(dt){if(!F.pad)return;const g=gpad();if(!g||!locked){if(g||Object.keys(PAD.keys).length)padRel();return}
- const ax_=g.axes,bt=g.buttons,B=i=>!!(bt[i]&&(bt[i].pressed||bt[i].value>.5)),lx=ax_[0]||0,ly=ax_[1]||0;
- pset(KB.fwd,ly<-.35);pset(KB.back,ly>.35);pset(KB.left,lx<-.35);pset(KB.right,lx>.35);
- pset(KB.jump,B(0));pset(KB.tackle,B(1));pset(KB.pass2,B(2));pset(KB.slide,B(3));pset(KB.fL,B(4));pset(KB.fR,B(5));
- pset(KB.run,!!(bt[6]&&bt[6].value>.3));pset(KB.kick,!!(bt[7]&&bt[7].value>.15));
- pset(KB.fT,B(10));pset(KB.fSh,B(11));pset(KB.fEl,B(12));pset(KB.fRb,B(13));pset(KB.fSt,B(14));pset(KB.fCr,B(15));
- const st=B(9);if(st&&!padStart){try{document.exitPointerLock()}catch(e){}}padStart=st;
- const rx=dz(ax_[2]),ry=dz(ax_[3]);if(rx||ry){const m=P[ME],sp=3.4*S.sens*(F.padS||1),px=Math.sign(rx)*Math.pow(Math.abs(rx),1.7),py=Math.sign(ry)*Math.pow(Math.abs(ry),1.7);m.yaw-=px*sp*dt;m.pitch=clm(m.pitch-(F.invY?-1:1)*py*sp*.75*dt,-1.5,1.5);yawRate=yawRate*.8+(-px*sp)*.2}}
+function padStep(dt){
+ if(!F.pad)return;
+ const g=gpad();
+ if(!g||!locked){if(Object.keys(PAD.keys).length)padRel();return}
+ if(PAD.capture)return;
+ const ax_=g.axes||[],bt=g.buttons||[];
+ const axis=k=>{const n=PAD.axes[k],v=Number.isInteger(n)?(ax_[n]||0):0;const f=PAD.axisFilter[k]||0;const sm=f+(v-f)*(1-Math.exp(-Math.max(.001,dt)*20));PAD.axisFilter[k]=sm;return dz(sm)};
+ const lx=axis('lx'),ly=axis('ly'),rx=axis('rx'),ry=axis('ry');
+ pset(KB.fwd,ly<-.22);pset(KB.back,ly>.22);pset(KB.left,lx<-.22);pset(KB.right,lx>.22);
+ const action=(a,threshold=.55)=>{const i=PAD.map[a];return Number.isInteger(i)&&!!bt[i]&&(bt[i].pressed||bt[i].value>threshold)};
+ ['jump','tackle','pass2','slide','fL','fR','run','kick','fT','fSh','fEl','fRb','fSt','fCr','pass'].forEach(a=>{
+  const code=KB[a];if(code)pset(code,action(a,a==='kick'?.16:.55));
+ });
+ const st=action('start');if(st&&!padStart){try{document.exitPointerLock()}catch(e){}}padStart=st;
+ if(rx||ry){
+  const m=P[ME],sp=3.4*S.sens*(F.padS||1),px=Math.sign(rx)*Math.pow(Math.abs(rx),1.55),py=Math.sign(ry)*Math.pow(Math.abs(ry),1.55);
+  m.yaw-=px*sp*dt;m.pitch=clm(m.pitch-(F.invY?-1:1)*py*sp*.75*dt,-1.5,1.5);yawRate=yawRate*.8+(-px*sp)*.2
+ }
+}
 function rum(s,w,ms){if(!F.rumble)return;try{const g=gpad();g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:clm(s,0,1),weakMagnitude:clm(w,0,1)}).catch(()=>{})}catch(e){}}
 
 /* ---------- мышь: плавность и инверсия Y ---------- */
@@ -4444,7 +4535,7 @@ celeb=(f=>function(ev){f.apply(this,arguments);try{const nm=(typeof nmOf==='func
  try{if(!localStorage.sfSwipe26){localStorage.sfSwipe26='1';setTimeout(()=>tip('Свайп по ФИНТ: ←→ в сторону, ↑ эластико, ↓ разворот, круг — рулетка'),1500)}}catch(e){}})();
 
 /* --- пересобрать персонажей --- */
-try{const pl=person;person=person3;P.forEach(p=>{try{scene.remove(p.mesh);p.mesh=person3(p.i)}catch(e){console.error('person3',e);person=pl}});if(TK.ref)scene.remove(TK.ref);TK.init();dress()}catch(e){console.error('v26 chars',e)}
+try{const pl=person;person=person3;P.forEach(p=>{const old=p.mesh;try{const fresh=person3(p.i);if(fresh){p.mesh=fresh;if(old)scene.remove(old);p.mesh.visible=p.on!==false}}catch(e){console.error('v26 person rebuild failed; keeping previous model',p.i,e);if(old){p.mesh=old;old.visible=p.on!==false}person=pl}});scene.updateMatrixWorld(true);if(TK.ref)scene.remove(TK.ref);TK.init();dress()}catch(e){console.error('v26 chars',e)}
 anim=(f=>function(p,dt,t){f.apply(this,arguments);try{life(p,dt,t)}catch(e){}})(anim);
 
 })();
