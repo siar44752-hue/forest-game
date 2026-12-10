@@ -633,6 +633,7 @@ function aiGK(p,dt){const z0=p.team?HL:-HL,sg=p.team?-1:1,lv=lvl(p),r=V(Math.cos
 function gkKey(ty){const m=P[ME];if(ty==='T'){if(m.pos.y<=.001&&m.cdJ<=0){m.vy=7;m.cdJ=.8}return}if(m.cdD>0)return;gkAct(m,ty);m.dash=.35;m.dd=.35;if(isG)act({t:'g',a:ty});tip(ty==='L'?'Бросок влево!':'Бросок вправо!')}
 /* ---------- движение и ИИ ---------- */
 function stepMe(dt){const m=P[ME];let fx=0,fz=0;if(locked){fz=(k[KB.fwd]?1:0)-(k[KB.back]?1:0);fx=(k[KB.right]?1:0)-(k[KB.left]?1:0)}
+ if(locked&&window.PADX){const q=PADX.mv(dt,m);if(q){fx=q.x;fz=q.z}}/* v27: аналоговый стик геймпада */
  if(m.spin>0){const T0=m.spT||.35,fE=x=>x*x*(3-2*x),u0=cl(1-m.spin/T0,0,1);m.spin-=dt;const u1=cl(1-m.spin/T0,0,1);m.yaw+=m.sd*(m.spA||Math.PI)*(fE(u1)-fE(u0))}
  const sy=Math.sin(m.yaw),cy=Math.cos(m.yaw);let wx=-sy*fz+cy*fx,wz=-cy*fz-sy*fx;const l=Math.hypot(wx,wz);if(l>1){wx/=l;wz/=l}
  const run=locked&&k[KB.run]&&l>0&&!exh&&m.stun<=0;if(run){st-=22*(1.3-S.sk.stamina/150)*dt;if(st<=0){st=0;exh=true}}else st=Math.min(100,st+12*dt);if(exh&&st>25)exh=false;
@@ -766,7 +767,7 @@ function netBar(){if(!netOn())return '';
  else if(up&&s&&s.dir==='out')sw='<div class="stk">⇄ Запрос отправлен — ждём ответ друга…</div>';
  else if(up)swBtn=`<button ${swapAllowed()?'':'disabled'} onclick="askSwap()" title="Роли меняются только между матчами">⇄ Поменяться ролями</button>`;
  const wait=m==='over'?'<small>Матч завершён — следующий запустит создатель комнаты.</small>':'';
- return `<div class="nm" style="margin:0 0 10px"><div class="row"><span>🌐 <b>КАРЬЕРА НА ДВОИХ</b>${net.code?' · комната <b style="color:#ffd23f">'+escA(net.code)+'</b>':''}</span>${p2p}</div><div class="row"><small>${sg}${net.stall&&up?' · <span style="color:#ffb86b">канал нестабилен</span>':''}</small></div><div class="row"><span>Ты: <b>${rl(myR)}</b></span><span>Друг: <b>${up||net.hadFriend?rl(fr):'—'}</b></span></div>${sw}${wait}<div class="row" style="flex-wrap:wrap;justify-content:flex-start">${can?'<button class="big" onclick="resumeGame()">▶ ВЕРНУТЬСЯ В МАТЧ</button>':''}${swBtn}${net.state==='failed'||(!up&&!net.host&&net.state!=='connect')?'<button onclick="netRe()">↻ Переподключить игру</button>':''}${net.sig!=='open'&&net.sig!=='none'?'<button onclick="netRe(1)">↻ Сервер комнат</button>':''}<button onclick="tab('home')">⌂ Главное меню</button><button onclick="leave()">✖ Выйти из комнаты</button></div></div>`}
+ return `<div class="nm" style="margin:0 0 10px"><div class="row"><span>🌐 <b>КАРЬЕРА НА ДВОИХ</b>${net.code?' · комната <b style="color:#ffd23f">'+escA(net.code)+'</b>':''}</span>${p2p}</div>${window.PADX?PADX.ctlUI():''}<div class="row"><small>${sg}${net.stall&&up?' · <span style="color:#ffb86b">канал нестабилен</span>':''}</small></div><div class="row"><span>Ты: <b>${rl(myR)}</b></span><span>Друг: <b>${up||net.hadFriend?rl(fr):'—'}</b></span></div>${sw}${wait}<div class="row" style="flex-wrap:wrap;justify-content:flex-start">${can?'<button class="big" onclick="resumeGame()">▶ ВЕРНУТЬСЯ В МАТЧ</button>':''}${swBtn}${net.state==='failed'||(!up&&!net.host&&net.state!=='connect')?'<button onclick="netRe()">↻ Переподключить игру</button>':''}${net.sig!=='open'&&net.sig!=='none'?'<button onclick="netRe(1)">↻ Сервер комнат</button>':''}<button onclick="tab('home')">⌂ Главное меню</button><button onclick="leave()">✖ Выйти из комнаты</button></div></div>`}
 function coGuestNext(){try{const e=nextEv();if(!e)return '';const o=oppOf(e),t=S.club;return `<div class="nm"><small>${stage(e)}</small><div class="vs"><img src="${emb(t,56)}"><b>ВЫ</b><span>VS</span><b>${o.full}</b><img src="${embK(o,56)}"></div><div class="stk">${stakes(e)}</div><small>Матч запускает создатель комнаты.</small></div>`}catch(x){return ''}}
 const roleBtns=(k,opts)=>`<div class="posRow" style="margin:6px 0 12px;width:100%;grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v,i,t,sm])=>`<button class="posC ${NR[k]===v?'on':''}" onclick="NRset('${k}','${v}')"><span>${i}</span><b>${t}</b><small>${sm}</small></button>`).join('')}</div>`;
 function R_net(){const cs=coopSaved(),lr=lastRoom();
@@ -775,7 +776,7 @@ function R_net(){const cs=coopSaved(),lr=lastRoom();
  if(lr)h+=`<div class="ban"><span>↻ ${lr.k==='host'?'Восстановить свою комнату':'Вернуться в комнату'} <b>${lr.c}</b></span><button onclick="${lr.k==='host'?`hostRoom(0,0,'${lr.c}')`:`joinRoom('${lr.c}',1)`}">${lr.k==='host'?'ВОССТАНОВИТЬ':'ВЕРНУТЬСЯ'}</button></div>`;
  let cn2='';if(cs){const al=ALT[cs.club]||ALT[0];cn2=al[Math.min(cs.cb||0,al.length-1)].n}
  h+=`<div class="row" style="justify-content:flex-start;gap:10px"><b>ИМЯ НА ФУТБОЛКЕ</b><input id="nrn" maxlength="10" placeholder="Твоё имя" value="${escA(NR.nm)}" oninput="NR.nm=this.value;saveNR()" style="width:190px;text-transform:none;letter-spacing:1px"></div>`;
- h+=`<div class="netActions"><div class="netCreate"><div class="netIcon">＋</div><b>СОЗДАТЬ КОМНАТУ</b><small>Ты ведёшь карьеру и запускаешь матчи. Выбери свою роль — другу достанется вторая (или он предложит обмен).</small>${roleBtns('host',[['FW','⚽','НАПАДАЮЩИЙ','Финты, удары'],['GK','🧤','ВРАТАРЬ','Сейвы, выброс']])}${cs?`<div class="stk">💾 Карьера на двоих: <b>${escA(cn2)}</b> · сезон ${cs.yr|0} · $${cs.money|0} · матчей ${cs.m|0}</div>`:'<div class="stk">💾 Новая карьера на двоих начнётся с первой комнаты. Одиночная карьера не затрагивается.</div>'}<button class="big" onclick="hostRoom()">${cs?'ПРОДОЛЖИТЬ · СОЗДАТЬ КОМНАТУ':'СОЗДАТЬ КОМНАТУ'}</button>${cs?'<button onclick="newCoop()">Начать новую карьеру на двоих</button>':''}</div>`;
+ h+=`<div class="netActions"><div class="netCreate"><div class="netIcon">＋</div><b>СОЗДАТЬ КОМНАТУ</b><small>Ты ведёшь карьеру и запускаешь матчи. Выбери свою роль — другу достанется вторая (или он предложит обмен).</small>${roleBtns('host',[['FW','⚽','НАПАДАЮЩИЙ','Финты, удары'],['GK','🧤','ВРАТАРЬ','Сейвы, выброс']])}${cs?`<div class="stk">💾 Карьера на двоих: <b>${escA(cn2)}</b> · сезон ${cs.yr|0} · $${cs.money|0} · матчей ${cs.m|0}</div>`:'<div class="stk">💾 Новая карьера на двоих начнётся с первой комнаты. Одиночная карьера не затрагивается.</div>'}${window.PADX?PADX.ctlUI():''}<button class="big" onclick="hostRoom()">${cs?'ПРОДОЛЖИТЬ · СОЗДАТЬ КОМНАТУ':'СОЗДАТЬ КОМНАТУ'}</button>${cs?'<button onclick="newCoop()">Начать новую карьеру на двоих</button>':''}</div>`;
  h+=`<div class="netJoin"><div class="netIcon">↗</div><b>ПОДКЛЮЧИТЬСЯ</b><small>Подключись к карьере друга по коду. Если нужная роль занята, хост получит предложение поменяться.</small>${roleBtns('join',[['any','🎲','ЛЮБАЯ','Что останется'],['FW','⚽','НАПАДАЮЩИЙ',''],['GK','🧤','ВРАТАРЬ','']])}<div class="joinLine"><input id="cd" maxlength="4" placeholder="КОД" autocomplete="off" aria-label="Код комнаты" value="${escA(NR.code)}" oninput="NR.code=this.value.toUpperCase()"><button onclick="joinRoom($('cd').value)">ВОЙТИ</button></div></div></div>`;
  h+=`<div id="st" class="netStatus" style="margin-top:14px"></div><div class="netHint">ⓘ Матч начнётся автоматически, когда друг подключится. Если связь с сервером комнат пропадёт, а игровой канал жив — игра продолжится, а комната восстановится сама.</div>`;return h}
 function tx(o,f){const c=net.conn;if(!c||!c.open)return false;let s;try{s=JSON.stringify(o);
@@ -982,7 +983,7 @@ function togDiag(){ND.open=!ND.open;$('nd').style.display=ND.open?'block':'none'
 addEventListener('keydown',e=>{if(e.code==='KeyN'&&!e.repeat&&!rebind&&!/INPUT|TEXTAREA/.test(e.target.tagName))togDiag()});
 /* ---------- главный цикл ---------- */
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);fpsT(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;if(cn.on){cnStep(dt,now);fx(dt,now);ren.render(scene,cam);return}const paused=inGame&&!locked&&!(window.C3D&&C3D.on)&&!isG&&!(net.conn&&net.conn.open)&&!(net.host&&net.peer);
+function loop(now){requestAnimationFrame(loop);fpsT(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;if(cn.on){cnStep(dt,now);fx(dt,now);ren.render(scene,cam);return}const paused=(window.PADX&&PADX.hold&&PADX.hold())||inGame&&!locked&&!(window.C3D&&C3D.on)&&!isG&&!(net.conn&&net.conn.open)&&!(net.host&&net.peer);
  if(G.mode!=='menu'&&paused){}else if(G.mode!=='menu'){const m=P[ME];stepMe(dt);timers(dt);
   if(charging){charge=Math.min(1,charge+dt/.9)}
   if(!isG){P.forEach(p=>{if(G.mode==='pen'&&p.role!=='GK')return;ai(p,dt)});if(UP()&&!P[1].red){if(net.aiOn){P[1].npc=true}else{P[1].npc=false;interp(P[1],dt,now)}}
@@ -3576,7 +3577,7 @@ try{document.title='STREET FOOTBALL v18: PRO CAREER'}catch(e){}
 'use strict';
 const clm=(v,a,b)=>Math.max(a,Math.min(b,v)),rn=(a,b)=>a+Math.random()*(b-a);
 const DEF={smooth:.15,invY:0,tog:0,buf:1,mark:1,dch:1,pad:1,padS:1,rumble:1,film:1,grain:1,drops:1,part:1,birds:1,flare:1,music:1,mvol:.5,amb:1,avol:.7,chant:1,ui:1};
-let F=Object.assign({},DEF);try{Object.assign(F,JSON.parse(localStorage.getItem('sf19')||'{}'))}catch(e){}
+let F=Object.assign({},DEF);try{Object.assign(F,JSON.parse(localStorage.getItem('sf19')||'{}'))}catch(e){}window.SF19=F;
 const saveF=()=>{try{localStorage.setItem('sf19',JSON.stringify(F))}catch(e){}};
 let LOWFX=0,MENU=false;
 const low=()=>GF.q==='low',wxo=()=>WX[GF.w]||WX.day;
@@ -3631,114 +3632,23 @@ let lastHv=null,lastHt=0;
 document.addEventListener('pointerdown',e=>{try{if(!snd.c)snd.init();else if(snd.c.state==='suspended')snd.c.resume();if(F.ui&&snd.c&&e.target.closest&&e.target.closest('button,.hb,.cc,.pc'))tn(820,1250,.06,'triangle',.05)}catch(_){}},true);
 document.addEventListener('mouseover',e=>{try{if(!F.ui||!snd.c)return;const b=e.target.closest&&e.target.closest('button');if(!b||b===lastHv)return;const n=performance.now();if(n-lastHt<60)return;lastHv=b;lastHt=n;tn(1500,1700,.025,'sine',.02)}catch(_){}},true);
 
-/* ---------- геймпад: автоопределение + калибровка ---------- */
-const PAD={
- name:'',index:-1,keys:{},capture:null,prevButtons:[],axisFilter:{},
- axes:{lx:0,ly:1,rx:2,ry:3},
- map:{}
-};
-const PAD_STD={jump:0,tackle:1,pass2:2,slide:3,fL:4,fR:5,run:6,kick:7,fT:10,fSh:11,fEl:12,fRb:13,fSt:14,fCr:15};
-try{
- const saved=JSON.parse(localStorage.getItem('sfPad26')||'null');
- if(saved&&saved.map)PAD.map=saved.map;
- if(saved&&saved.axes)PAD.axes=Object.assign(PAD.axes,saved.axes);
-}catch(e){}
-const padSave=()=>{try{localStorage.setItem('sfPad26',JSON.stringify({map:PAD.map,axes:PAD.axes}))}catch(e){}};
-const padNotice=(()=>{
- const e=document.createElement('div');e.id='sfPadNotice';
- e.style.cssText='position:fixed;z-index:90;top:18px;left:50%;transform:translateX(-50%);padding:10px 16px;border:1px solid #ffd23f;border-radius:9px;background:#101b2cee;color:#fff;font:700 16px Arial;display:none;pointer-events:none;box-shadow:0 8px 30px #0009';
- document.body.appendChild(e);let tm=0;
- return t=>{e.textContent=t;e.style.display='block';clearTimeout(tm);tm=setTimeout(()=>e.style.display='none',3200)};
-})();
-const padDiag=document.createElement('div');padDiag.id='sfPadDiag';
-padDiag.style.cssText='position:fixed;z-index:89;right:18px;top:70px;width:min(470px,calc(100vw - 28px));max-height:82vh;overflow:auto;display:none;padding:15px;background:#071321f2;border:1px solid #55708f;border-radius:12px;color:#eaf3ff;font:14px/1.45 Arial;box-shadow:0 16px 55px #000c;pointer-events:auto';
-padDiag.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:19px;color:#ffd23f">ГЕЙМПАД · ДИАГНОСТИКА</b><button id="sfPadClose" style="margin:0">Закрыть</button></div>
-<div id="sfPadInfo" style="margin:10px 0;color:#bcd2ec">Подключи Detech и нажми любую кнопку.</div>
-<div style="margin:8px 0"><b>Оси стиков</b><div id="sfPadAxes"></div></div>
-<div style="margin:8px 0"><b>Назначение кнопок</b><small style="display:block;color:#a8bdd5">Нажми «Назначить», затем физическую кнопку на геймпаде.</small><div id="sfPadBinds" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"></div></div>
-<div id="sfPadRaw" style="white-space:pre-wrap;background:#020812;border-radius:7px;padding:8px;color:#a8d7ff;font:12px/1.45 Consolas,monospace;margin-top:10px">Ожидание данных…</div>
-<div style="margin-top:8px;color:#91a7c2;font-size:12px">F8 — открыть/закрыть диагностику. Раскладка неизвестного контроллера сохраняется в этом браузере.</div>`;
-document.body.appendChild(padDiag);
-const PAD_ACTIONS=[
- ['pass','Пас'],['kick','Удар'],['pass2','Доп. пас'],['tackle','Отбор'],
- ['slide','Подкат'],['run','Ускорение'],['jump','Прыжок'],['fL','Финт влево'],
- ['fR','Финт вправо'],['fT','Разворот'],['fEl','Эластико'],['fRb','Радуга']
-];
-function padDraw(){
- const g=gpad(),info=padDiag.querySelector('#sfPadInfo');
- info.textContent=g?`${g.id||'Геймпад'} · индекс ${g.index} · ${g.mapping==='standard'?'стандартная раскладка браузера':'нестандартная раскладка'} · кнопок ${g.buttons.length} · осей ${g.axes.length}`:'Геймпад не обнаружен. Подключи его и нажми любую кнопку.';
- const axes=padDiag.querySelector('#sfPadAxes');
- axes.innerHTML=['lx','ly','rx','ry'].map(k=>`<label style="display:inline-flex;align-items:center;gap:4px;margin:4px 8px 4px 0">${({lx:'Левый X',ly:'Левый Y',rx:'Правый X',ry:'Правый Y'})[k]} <select data-pad-axis="${k}" style="background:#13263c;color:#fff;border:1px solid #456;border-radius:5px;padding:4px">${Array.from({length:Math.max(4,g?g.axes.length:4)},(_,i)=>`<option value="${i}" ${PAD.axes[k]===i?'selected':''}>${i}</option>`).join('')}</select></label>`).join('');
- const binds=padDiag.querySelector('#sfPadBinds');
- binds.innerHTML=PAD_ACTIONS.map(([k,n])=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:5px;background:#ffffff0b;padding:5px 7px;border-radius:6px"><span>${n}: <b style="color:#ffd23f">${Number.isInteger(PAD.map[k])?'№'+PAD.map[k]:'—'}</b></span><button data-pad-bind="${k}" style="margin:0;padding:5px 8px;font-size:12px">${PAD.capture===k?'НАЖМИ…':'Назначить'}</button></div>`).join('');
-}
-padDiag.addEventListener('click',e=>{
- const b=e.target.closest('[data-pad-bind]');
- if(b){padRel();PAD.capture=b.dataset.padBind;padDraw();return}
- if(e.target.id==='sfPadClose'){padDiag.style.display='none';PAD.capture=null}
-});
-padDiag.addEventListener('change',e=>{
- const k=e.target.dataset.padAxis;if(k){PAD.axes[k]=+e.target.value;PAD.axisFilter={};padSave()}
-});
-function padToggle(){padDiag.style.display=padDiag.style.display==='none'?'block':'none';PAD.capture=null;if(padDiag.style.display!=='none'){padDraw();requestAnimationFrame(padDiagPoll)}else padRel()}
-addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();padToggle()}});
-addEventListener('gamepadconnected',e=>{
- PAD.index=e.gamepad.index;PAD.name=(e.gamepad.id||'').slice(0,80);
- if(e.gamepad.mapping==='standard'&&!Object.keys(PAD.map).length)PAD.map=Object.assign({},PAD_STD);
- padNotice('Геймпад подключён: '+PAD.name);
- if(padDiag.style.display!=='none')padDraw();
-});
-addEventListener('gamepaddisconnected',e=>{
- if(PAD.index===e.gamepad.index||PAD.index<0){PAD.name='';PAD.index=-1;padRel();padNotice('Геймпад отключён');}
- if(padDiag.style.display!=='none')padDraw();
-});
-const gpad=()=>{
- try{
-  const l=navigator.getGamepads?navigator.getGamepads():[];
-  if(PAD.index>=0&&l[PAD.index]&&l[PAD.index].connected)return l[PAD.index];
-  for(const g of l)if(g&&g.connected){PAD.index=g.index;PAD.name=(g.id||'').slice(0,80);if(g.mapping==='standard'&&!Object.keys(PAD.map).length)PAD.map=Object.assign({},PAD_STD);return g}
- }catch(e){}return null
-};
+/* ---------- геймпад ---------- */
+const PAD={name:'',keys:{}};
+addEventListener('gamepadconnected',e=>{PAD.name=(e.gamepad.id||'').slice(0,48)});
+addEventListener('gamepaddisconnected',()=>{PAD.name='';padRel()});
+const gpad=()=>{try{const l=navigator.getGamepads?navigator.getGamepads():[];for(const g of l)if(g&&g.connected)return g}catch(e){}return null};
 function pset(code,on){if(!code||!!PAD.keys[code]===!!on)return;PAD.keys[code]=!!on;inp(code,on?1:0)}
-function padRel(){for(const c in PAD.keys)if(PAD.keys[c])pset(c,false);PAD.axisFilter={}}
-const dz=v=>{v=Number(v)||0;const a=Math.abs(v);return a<.16?0:Math.sign(v)*(a-.16)/.84};
-function padDiagPoll(){
- if(padDiag.style.display!=='none'){
-  const g=gpad();
-  if(g){
-   const pressed=g.buttons.map((b,i)=>!!(b&&(b.pressed||b.value>.65)));
-   if(PAD.capture){
-    const i=pressed.findIndex((v,j)=>v&&!PAD.prevButtons[j]);
-    if(i>=0){PAD.map[PAD.capture]=i;PAD.capture=null;padSave();padNotice('Кнопка назначена: №'+i);padDraw()}
-   }
-   PAD.prevButtons=pressed;
-   const av=g.axes.map((v,i)=>`${i}: ${Number(v).toFixed(2)}`).join('  ');
-   const bv=g.buttons.map((b,i)=>b&&(b.pressed||b.value>.55)?`[${i}]`:null).filter(Boolean).join(' ')||'нет';
-   padDiag.querySelector('#sfPadRaw').textContent='ОСИ: '+av+'\nНАЖАТЫЕ КНОПКИ: '+bv;
-  }else padDiag.querySelector('#sfPadRaw').textContent='Ожидание подключения…';
-  requestAnimationFrame(padDiagPoll);
- }
-}
+function padRel(){for(const c in PAD.keys)if(PAD.keys[c])pset(c,false)}
+const dz=v=>{v=v||0;const a=Math.abs(v);return a<.14?0:Math.sign(v)*(a-.14)/.86};
 let padStart=0;
-function padStep(dt){
- if(!F.pad)return;
- const g=gpad();
- if(!g||!locked){if(Object.keys(PAD.keys).length)padRel();return}
- if(PAD.capture)return;
- const ax_=g.axes||[],bt=g.buttons||[];
- const axis=k=>{const n=PAD.axes[k],v=Number.isInteger(n)?(ax_[n]||0):0;const f=PAD.axisFilter[k]||0;const sm=f+(v-f)*(1-Math.exp(-Math.max(.001,dt)*20));PAD.axisFilter[k]=sm;return dz(sm)};
- const lx=axis('lx'),ly=axis('ly'),rx=axis('rx'),ry=axis('ry');
- pset(KB.fwd,ly<-.22);pset(KB.back,ly>.22);pset(KB.left,lx<-.22);pset(KB.right,lx>.22);
- const action=(a,threshold=.55)=>{const i=PAD.map[a];return Number.isInteger(i)&&!!bt[i]&&(bt[i].pressed||bt[i].value>threshold)};
- ['jump','tackle','pass2','slide','fL','fR','run','kick','fT','fSh','fEl','fRb','fSt','fCr','pass'].forEach(a=>{
-  const code=KB[a];if(code)pset(code,action(a,a==='kick'?.16:.55));
- });
- const st=action('start');if(st&&!padStart){try{document.exitPointerLock()}catch(e){}}padStart=st;
- if(rx||ry){
-  const m=P[ME],sp=3.4*S.sens*(F.padS||1),px=Math.sign(rx)*Math.pow(Math.abs(rx),1.55),py=Math.sign(ry)*Math.pow(Math.abs(ry),1.55);
-  m.yaw-=px*sp*dt;m.pitch=clm(m.pitch-(F.invY?-1:1)*py*sp*.75*dt,-1.5,1.5);yawRate=yawRate*.8+(-px*sp)*.2
- }
-}
+function padStep(dt){if(!F.pad||window.PADX)return;const g=gpad();if(!g||!locked){if(g||Object.keys(PAD.keys).length)padRel();return}
+ const ax_=g.axes,bt=g.buttons,B=i=>!!(bt[i]&&(bt[i].pressed||bt[i].value>.5)),lx=ax_[0]||0,ly=ax_[1]||0;
+ pset(KB.fwd,ly<-.35);pset(KB.back,ly>.35);pset(KB.left,lx<-.35);pset(KB.right,lx>.35);
+ pset(KB.jump,B(0));pset(KB.tackle,B(1));pset(KB.pass2,B(2));pset(KB.slide,B(3));pset(KB.fL,B(4));pset(KB.fR,B(5));
+ pset(KB.run,!!(bt[6]&&bt[6].value>.3));pset(KB.kick,!!(bt[7]&&bt[7].value>.15));
+ pset(KB.fT,B(10));pset(KB.fSh,B(11));pset(KB.fEl,B(12));pset(KB.fRb,B(13));pset(KB.fSt,B(14));pset(KB.fCr,B(15));
+ const st=B(9);if(st&&!padStart){try{document.exitPointerLock()}catch(e){}}padStart=st;
+ const rx=dz(ax_[2]),ry=dz(ax_[3]);if(rx||ry){const m=P[ME],sp=3.4*S.sens*(F.padS||1),px=Math.sign(rx)*Math.pow(Math.abs(rx),1.7),py=Math.sign(ry)*Math.pow(Math.abs(ry),1.7);m.yaw-=px*sp*dt;m.pitch=clm(m.pitch-(F.invY?-1:1)*py*sp*.75*dt,-1.5,1.5);yawRate=yawRate*.8+(-px*sp)*.2}}
 function rum(s,w,ms){if(!F.rumble)return;try{const g=gpad();g&&g.vibrationActuator&&g.vibrationActuator.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:clm(s,0,1),weakMagnitude:clm(w,0,1)}).catch(()=>{})}catch(e){}}
 
 /* ---------- мышь: плавность и инверсия Y ---------- */
@@ -3852,7 +3762,7 @@ window.F19={t(k_){F[k_]=F[k_]?0:1;saveF();apply();tab('set')},v(k_,x){F[k_]=x;sa
 const tgl=(k_,t)=>`<div class="row"><span>${t}</span><button class="${F[k_]?'on':''}" onclick="F19.t('${k_}')">${F[k_]?'Вкл':'Выкл'}</button></div>`;
 const sld=(k_,t,a,b2,s)=>`<div class="row"><span>${t}</span><input type="range" min="${a}" max="${b2}" step="${s}" value="${F[k_]}" oninput="F19.v('${k_}',+this.value)" style="width:200px;text-transform:none"></div>`;
 function panel(){return `<b>Управление</b>`+sld('smooth','Плавность камеры (0 — «сырая» мышь)',0,1,.05)+tgl('invY','Инверсия оси Y')+tgl('tog','Бег по нажатию Shift (вкл/выкл)')+tgl('buf','Буфер удара: нажал чуть раньше — удар пройдёт')+tgl('mark','Метка паса над партнёром')+tgl('dch','Живой прицел (зелёный — мяч в зоне удара)')
- +`<hr><b>Геймпад</b>`+tgl('pad','Геймпад включён')+sld('padS','Чувствительность правого стика',.5,2,.1)+tgl('rumble','Вибрация (удары, голы)')+`<small>${PAD.name?'Подключён: '+PAD.name:'Не найден — подключи и нажми любую кнопку. Кликни по игре один раз, чтобы захватить курсор.'}<br>Левый стик — бег · правый — камера · RT — удар (удерживай) · LT — бег · A — прыжок · B — отбор · X — пас · Y — слайд · LB/RB — финты · D-pad — доп. финты · Start — меню</small>`
+ +`<hr><b>Геймпад</b>`+tgl('pad','Геймпад включён')+tgl('rumble','Вибрация (удары, голы)')+`${PADX.ctlUI()}<div style="margin:6px 0"><label>Мёртвая зона стика: <input type="range" min="0.05" max="0.4" step="0.01" value="${PADX.cfg.dz}" oninput="PADX.set('dz',+this.value)"></label><br><label>Плавность стика: <input type="range" min="0" max="1" step="0.05" value="${PADX.cfg.sm}" oninput="PADX.set('sm',+this.value)"></label><br><label>Скорость камеры (правый стик): <input type="range" min="0.4" max="2.5" step="0.05" value="${PADX.cfg.look}" oninput="PADX.set('look',+this.value)"></label><br><label><input type="checkbox" ${PADX.cfg.invY?'checked':''} onchange="PADX.set('invY',this.checked?1:0)"> Инверсия вертикали камеры</label><br><label><input type="checkbox" ${PADX.cfg.field?'checked':''} onchange="PADX.set('field',this.checked?1:0)"> Левый стик — «по полю» (игрок сам поворачивается к направлению)</label></div>${PADX.feUI()}<button onclick="PADX.diag(1)">🎮 Диагностика (F8)</button> <button onclick="PADX.diag(1);setTimeout(PADX.wiz,50)">🛠 Определить кнопки</button><small>${PAD.name?'Подключён: '+PAD.name:'Не найден — подключи USB и нажми любую кнопку.'}<br><b>Левый стик</b> — бег · <b>правый стик</b> — камера · кнопка «3» пас · «2» удар (держи — сила) · «1» проброс · «4» навес · L1 отбор · R1 подкат · L2 бег · R2 прыжок · <b>крестовина</b> и клики стиков — финты (настраиваются выше) · START — пауза · SELECT+START (1,5 с) — диагностика. В меню: крестовина/стик — выбор, «3» — нажать, «2» — назад, START — играть.</small>`
  +`<hr><b>Картинка</b>`+tgl('film','Кино-фильтр (цвет под погоду)')+tgl('grain','Зерно плёнки')+tgl('drops','Капли дождя на экране')+tgl('part','Пылинки / светлячки')+tgl('birds','Птицы в небе')+tgl('flare','Блики прожекторов, солнце и луна')
  +`<hr><b>Звук</b>`+tgl('music','Музыка в меню')+sld('mvol','Громкость музыки',0,1,.05)+tgl('amb','Атмосфера: птицы, сверчки, ветер, дождь, гром')+sld('avol','Громкость атмосферы',0,1,.05)+tgl('chant','Кричалки трибун')+tgl('ui','Звуки интерфейса')
  +(LOWFX?`<small>Эффекты временно упрощены из-за низкого FPS.</small>`:'')}
@@ -4335,6 +4245,8 @@ document.addEventListener('visibilitychange',()=>{try{if(!document.hidden)P.forE
 <script>
 /* ===== v26: персонажи «как люди», образ, рейтинг, ставки 2×2, ТВ-плашка, свайпы финтов ===== */
 (function(){'use strict';
+/* v27: HSN/EYE были объявлены в другом замыкании — из-за этого person3 падал и игроки пропадали с поля */
+const HSN=['Короткая','Ёжик','Колючая','Ирокез','Хвост','Афро','Пучок','Зачёс','Лысый'],EYE=[0x5a3a1e,0x2e6fb4,0x3f8f5a,0x7a7f86];
 /* ====== ПЕРСОНАЖИ v26: анатомия, лицо, глаза, веки, нос, губы, уши, волосы, борода, кисти, бутсы, дыхание, моргание, взгляд на мяч ====== */
 const rn26=(()=>{let s=20261208;return()=>(s=(s*16807)%2147483647)/2147483647})();
 const mkTex=(w,h,fn,srgb)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');fn(x,w,h);const t=new T.CanvasTexture(c);if(srgb&&T.sRGBEncoding)t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
@@ -4535,10 +4447,212 @@ celeb=(f=>function(ev){f.apply(this,arguments);try{const nm=(typeof nmOf==='func
  try{if(!localStorage.sfSwipe26){localStorage.sfSwipe26='1';setTimeout(()=>tip('Свайп по ФИНТ: ←→ в сторону, ↑ эластико, ↓ разворот, круг — рулетка'),1500)}}catch(e){}})();
 
 /* --- пересобрать персонажей --- */
-try{const pl=person;person=person3;P.forEach(p=>{const old=p.mesh;try{const fresh=person3(p.i);if(fresh){p.mesh=fresh;if(old)scene.remove(old);p.mesh.visible=p.on!==false}}catch(e){console.error('v26 person rebuild failed; keeping previous model',p.i,e);if(old){p.mesh=old;old.visible=p.on!==false}person=pl}});scene.updateMatrixWorld(true);if(TK.ref)scene.remove(TK.ref);TK.init();dress()}catch(e){console.error('v26 chars',e)}
+try{const pl=person;person=person3;P.forEach(p=>{try{scene.remove(p.mesh);p.mesh=person3(p.i)}catch(e){console.error('person3',e);person=pl}});if(TK.ref)scene.remove(TK.ref);TK.init();dress()}catch(e){console.error('v26 chars',e)}
 anim=(f=>function(p,dt,t){f.apply(this,arguments);try{life(p,dt,t)}catch(e){}})(anim);
 
 })();
 </script>
-<script>try{document.title='STREET FOOTBALL v26: PRO CAREER';const vt=document.getElementById('versionTag');if(vt)vt.textContent='v26 · '+(window.IS_MOBILE?'МОБИЛЬНАЯ ВЕРСИЯ':'ПК')}catch(e){}</script>
+<script>
+/* ====== v27: ГЕЙМПАД (Detech и любые USB-геймпады). Подключён к существующей системе: inp()/KB/onAct, аналоговое движение через stepMe ====== */
+(function(){'use strict';
+const $d=id=>document.getElementById(id),ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const CFG=Object.assign({dz:.16,field:0,sm:.5,look:1,invY:0,mode:'',fe:{}},ld('sfPadX',{}));
+const FE0={U:'fEl',D:'fT',L:'fL',R:'fR',UR:'fRb',UL:'fSt',DR:'fHl',DL:'fCr',L3:'fRu',R3:'fSh'};
+const FSL=[['U','Крестовина ↑'],['D','Крестовина ↓'],['L','Крестовина ←'],['R','Крестовина →'],['UL','↖ диагональ'],['UR','↗ диагональ'],['DL','↙ диагональ'],['DR','↘ диагональ'],['L3','Нажатие левого стика'],['R3','Нажатие правого стика']];
+const FEL=[['fL','Финт влево'],['fR','Финт вправо'],['fEl','Эластико'],['fT','Разворот'],['fSt','Накладка'],['fCr','Круйфа'],['fRu','Рулетка'],['fNm','Проброс'],['fSh','Щит'],['fHl','Пятка'],['fRb','Радуга'],['none','— нет —']];
+const MAPS=ld('sfPadMap',{});            // сохранённые профили по id геймпада
+const G_=()=>window.SF19||{pad:1};       // настройки старого блока (F.pad — «Геймпад включён»)
+const ROLES=[['lx','Левый стик → вправо','a'],['ly','Левый стик ↓ вниз','a'],['rx','Правый стик → вправо','a'],['ry','Правый стик ↓ вниз','a'],
+ ['ft','Кнопка «1» (верхняя)','b'],['fr','Кнопка «2» (правая)','b'],['fb','Кнопка «3» (нижняя)','b'],['fl','Кнопка «4» (левая)','b'],
+ ['l1','Левый верхний (L1)','b'],['r1','Правый верхний (R1)','b'],['l2','Левый нижний/курок (L2)','b'],['r2','Правый нижний/курок (R2)','b'],
+ ['sel','SELECT','b'],['start','START','b'],['l3','Нажать левый стик','b'],['r3','Нажать правый стик','b'],
+ ['du','Крестовина ↑','b'],['dd','Крестовина ↓','b'],['dl','Крестовина ←','b'],['dr','Крестовина →','b']];
+/* игровые действия (имена из KB существующей игры) */
+const GA={fb:'pass2',fr:'kick',ft:'fNm',fl:'cross',l1:'tackle',r1:'slide',l2:'run',r2:'jump'};
+
+let g=null,id='',prof=null,ctr={},had=false,lt=0,held={},prevB={},dirC='',dirT=0,dirF=false,PEER={m:'',c:0,ts:0},sentK='',sentT=0,uiT=0,lastBtn=-1,fake=false,fakeT=0,toastT=0;
+let diagOn=false,wiz=null,startHold=0,lockTry=0;
+const S0={mx:0,my:0,rx:0,ry:0,dpx:0,dpy:0,act:0};   // состояние стиков (после deadzone)
+
+/* ---------- профили ---------- */
+function defaults(p){const std=p.mapping==='standard',B=i=>({k:'b',i}),A=(i,s)=>({k:'a',i,s:s||1}),o={};
+ o.lx=A(0);o.ly=A(1);o.rx=A(2);o.ry=A(!std&&p.axes.length>=6?5:3);
+ if(std){Object.assign(o,{fb:B(0),fr:B(1),fl:B(2),ft:B(3),l1:B(4),r1:B(5),l2:B(6),r2:B(7),sel:B(8),start:B(9),l3:B(10),r3:B(11),du:B(12),dd:B(13),dl:B(14),dr:B(15)})}
+ else{Object.assign(o,{ft:B(0),fr:B(1),fb:B(2),fl:B(3),l1:B(4),r1:B(5),l2:B(6),r2:B(7),sel:B(8),start:B(9),l3:B(10),r3:B(11),du:B(12),dd:B(13),dl:B(14),dr:B(15)})}
+ return o}
+function resolve(p){const o=defaults(p),s=MAPS[p.id];if(s)Object.assign(o,s);
+ /* крестовина на hat-оси (нейтраль ≈ 1.29): -1 ↑, -.43 →, .14 ↓, .71 ← */
+ if(!(s&&(s.du||s.dd||s.dl||s.dr)))for(let i=0;i<p.axes.length;i++)if(p.axes[i]>1.1){o.hat=i;break}
+ return o}
+const hatD=v=>({u:v<-.9||(v>.9&&v<1.1)||Math.abs(v+.714)<.1,r:Math.abs(v+.714)<.1||Math.abs(v+.428)<.1||Math.abs(v+.143)<.1,d:Math.abs(v+.143)<.1||Math.abs(v-.143)<.1||Math.abs(v-.428)<.1,l:Math.abs(v-.428)<.1||Math.abs(v-.714)<.1||(v>.9&&v<1.1)});
+function bv(b){if(!b||!g)return 0;if(b.k==='b'){const x=g.buttons[b.i];return x&&(x.pressed||x.value>.5)?1:0}
+ const v=g.axes[b.i];if(v==null)return 0;if(b.h!=null)return Math.abs(v-b.h)<.12?1:0;return v*b.s>.55?1:0}
+const ax=(b)=>{if(!b||b.k==='b')return 0;const v=g.axes[b.i];return v==null?0:(v-(ctr[b.i]||0))*b.s};
+function dpad(){let u=bv(prof.du),d=bv(prof.dd),l=bv(prof.dl),r=bv(prof.dr);
+ if(prof.hat!=null&&g.axes[prof.hat]!=null&&g.axes[prof.hat]<1.1){const h=hatD(g.axes[prof.hat]);u=u||h.u;d=d||h.d;l=l||h.l;r=r||h.r}
+ return{u,d,l,r}}
+const sticks=(x,y)=>{const m=Math.hypot(x,y);if(m<CFG.dz)return[0,0,0];const s=Math.min(1,(m-CFG.dz)/(1-CFG.dz)),c=Math.pow(s,1.25);return[x/m*c,y/m*c,c]};
+
+/* ---------- уведомления ---------- */
+const st=document.createElement('style');st.textContent=`#padxT{position:fixed;z-index:60;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .35s;background:#0a1220f2;border:2px solid #ffd23f;border-radius:12px;padding:8px 18px;color:#fff;font:800 17px 'Barlow Condensed',Arial,sans-serif;text-align:center;box-shadow:0 8px 30px #000a;pointer-events:none;max-width:92vw}#padxT.on{transform:translate(-50%,0)}#padxT small{display:block;font:600 13px Arial,sans-serif;color:#9ab;margin-top:2px}
+.padfocus{outline:3px solid #ffd23f!important;outline-offset:2px;box-shadow:0 0 18px #ffd23f!important;position:relative;z-index:2}
+#padx{position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,640px);max-height:92vh;overflow:auto;background:#0a1220f7;border:1px solid #ffd23f;border-radius:14px;padding:12px 14px;color:#fff;font:700 14px Arial,sans-serif;display:none;box-shadow:0 20px 80px #000d}#padx h3{margin:0 0 6px;color:#ffd23f;font:800 20px 'Barlow Condensed',Arial,sans-serif}#padx button{margin:3px;padding:6px 12px;border-radius:7px;min-height:34px}
+#padx .bt{display:inline-block;min-width:34px;padding:4px 6px;margin:2px;border-radius:6px;background:#1c2a44;text-align:center;font-size:13px}#padx .bt.on{background:#ffd23f;color:#111}#padx .ar{display:flex;align-items:center;gap:6px;margin:2px 0;font-size:12px}#padx .ar i{display:block;height:8px;flex:1;background:#223;border-radius:4px;position:relative}#padx .ar i b{position:absolute;top:-2px;width:4px;height:12px;background:#ffd23f;border-radius:2px}#padx small{color:#9ab;font-weight:600}`;
+document.head.appendChild(st);
+const tw=document.createElement('div');tw.id='padxT';document.body.appendChild(tw);
+function toast(h,sub,ms){tw.innerHTML=h+(sub?'<small>'+sub+'</small>':'');tw.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>tw.classList.remove('on'),ms||4200)}
+const nm=p=>(p.id||'').replace(/\(.*?(vendor|STANDARD).*?\)/i,'').replace(/\s+/g,' ').trim().slice(0,46)||'Геймпад';
+
+function relAll(){for(const a in held)if(held[a])act(a,false);S0.mx=S0.my=S0.rx=S0.ry=0}
+function act(a,on){on=!!on;if(!!held[a]===on)return;held[a]=on;try{const c=KB[a];if(c)inp(c,on?1:0)}catch(e){}}
+function tap(a){act(a,true);setTimeout(()=>act(a,false),70)}
+
+function connect(p){g=p;id=p.id;if(!CFG.mode){CFG.mode='pad';sv('sfPadX',CFG)}prof=resolve(p);ctr={};prevB={};relAll();had=true;
+ const known=!!MAPS[p.id],std=p.mapping==='standard';
+ /* центр стиков по первому кадру (если стик не тронут) */
+ [prof.lx,prof.ly,prof.rx,prof.ry].forEach(b=>{if(b&&b.k==='a'){const v=p.axes[b.i];if(v!=null&&Math.abs(v)<.3)ctr[b.i]=v}});
+ toast('🎮 Геймпад подключён',nm(p)+' · '+(known?'профиль кнопок загружен':std?'стандартная раскладка':'раскладка определяется автоматически — если кнопки не те: F8 или Настройки → Геймпад'));
+ try{if(window.snd&&snd.c&&snd.c.state==='suspended')snd.c.resume()}catch(e){}}
+function disconnect(){relAll();had=false;g=null;id='';if(fake){fake=false}toast('🔌 Геймпад отключён','Управление клавиатурой и мышью работает как обычно',3500)}
+
+function pick(){let l=[];try{l=navigator.getGamepads?navigator.getGamepads():[]}catch(e){}
+ let best=null;for(const p of l){if(!p||!p.connected)continue;if(g&&p.index===g.index)return p;if(!best||(p.buttons.length>=8&&p.axes.length>=2))best=p}return best}
+
+/* ---------- состояние игры / захват курсора ---------- */
+const hubOn=()=>{try{return !!hubMode}catch(e){return false}};
+const menuVis=()=>{const m=$d('menu');return !!m&&getComputedStyle(m).display!=='none'};
+const live=()=>{try{return inGame&&locked&&!(window.C3D&&C3D.on)}catch(e){return false}};
+function ensureLock(){try{if(!inGame||locked||menuVis()||hubOn()||(window.ND&&ND.open)||(typeof cn!=='undefined'&&cn.on))return;
+ const t=performance.now();if(t-lockTry<300)return;if(!lockTry||t-lockTry>1500){lockTry=t;try{const r=ren.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}return}
+ lockTry=t;if(!locked){fake=true;locked=true}}catch(e){}}
+function unlock(){try{if(document.pointerLockElement)document.exitPointerLock();else{locked=false;fake=false;document.dispatchEvent(new Event('pointerlockchange'))}}catch(e){}}
+addEventListener('keydown',e=>{if(e.code==='F8'){e.preventDefault();diag(!diagOn)}if(e.code==='Escape'&&fake&&locked){fake=false;locked=false;document.dispatchEvent(new Event('pointerlockchange'))}
+ if(wiz&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();e.stopImmediatePropagation();wizSkip()}if(wiz&&e.code==='Escape'){wizEnd(false)}},true);
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)fake=false});
+
+/* ---------- движение: вызывается из stepMe ---------- */
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function mv(dt,m){if(!g||!G_().pad||diagOn||wiz)return null;
+ /* правый стик = камера */
+ if(S0.rx||S0.ry){const sp=3.4*((window.S&&S.sens)||1)*CFG.look,px=Math.sign(S0.rx)*Math.pow(Math.abs(S0.rx),1.5),py=Math.sign(S0.ry)*Math.pow(Math.abs(S0.ry),1.5),iv=(CFG.invY||(window.SF19&&SF19.invY))?-1:1;
+  m.yaw-=px*sp*dt;m.pitch=Math.max(-1.5,Math.min(1.5,m.pitch-iv*py*sp*.75*dt));try{yawRate=yawRate*.8+(-px*sp)*.2}catch(e){}}
+ const x=S0.mx,y=S0.my,mag=Math.hypot(x,y);if(mag<.02)return null;
+ if(!CFG.field)return{x:x,z:-y};
+ const dz=m.team?-1:1,hx=-dz*x/mag,hz=-y/mag*dz,psi=Math.atan2(-hx,-hz);
+ if(!(m.spin>0)){const diff=wrap(psi-m.yaw),step=(9+4*mag)*dt,tn=Math.abs(diff)<step?diff:Math.sign(diff)*step;m.yaw+=tn;try{yawRate=yawRate*.8+(tn/dt)*.2}catch(e){}}
+ const df=Math.abs(wrap(psi-m.yaw)),fw=Math.max(0,1-df/1.7);
+ return{x:0,z:mag*fw}}
+
+/* ---------- кадр ---------- */
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-lt)/1000||.016);lt=t;netTick();
+ const p=pick();
+ if(!p){if(had)disconnect();return}
+ if(!g||p.index!==g.index||p.id!==id)connect(p);else g=p;
+ if(wiz){wizStep();return}
+ if(diagOn){renderDiag();relAll();return}
+ if(!G_().pad){relAll();return}
+ const lx=ax(prof.lx),ly=ax(prof.ly),rx=ax(prof.rx),ry=ax(prof.ry);
+ const dp=dpad(),btn={};for(const r of['ft','fr','fb','fl','l1','r1','l2','r2','sel','start','l3','r3'])btn[r]=bv(prof[r]);
+ const edge=r=>btn[r]&&!prevB[r];
+ /* SELECT+START удерживать 1.5 с — диагностика */
+ if(btn.sel&&btn.start){startHold+=dt;if(startHold>1.5){startHold=-9;diag(true)}}else if(startHold>0||startHold<-1)startHold=0;
+ const any=Object.values(btn).some(Boolean)||Math.hypot(lx,ly)>.4||dp.u||dp.d||dp.l||dp.r;
+ const [sx,sy,sm]=sticks(lx,ly),[fx,fy,fm]=sticks(rx,ry);
+ const k1=1-Math.exp(-dt/(CFG.sm*.06+.001));S0.mx+=(sx-S0.mx)*k1;S0.my+=(sy-S0.my)*k1;S0.rx=fx;S0.ry=fy;S0.dp=dp;
+ if(any){ensureLock();try{if(window.snd&&snd.c&&snd.c.state==='suspended')snd.c.resume()}catch(e){}}
+ if(live()){
+  for(const r in GA)act(GA[r],btn[r]);
+  /* финты: крестовина (8 направлений) + клики стиков — настраиваются */
+  const fe=Object.assign({},FE0,CFG.fe),dir=(dp.u?'U':dp.d?'D':'')+(dp.r?'R':dp.l?'L':'');
+  if(dir!==dirC){dirC=dir;dirT=0;dirF=false}else if(dir&&!dirF){dirT+=dt;if(dirT>=.045){dirF=true;if(fe[dir]&&fe[dir]!=='none')tap(fe[dir])}}
+  if(btn.l3&&!prevB.l3&&fe.L3!=='none')tap(fe.L3);if(btn.r3&&!prevB.r3&&fe.R3!=='none')tap(fe.R3);
+  if(edge('start')){unlock()}
+ }else{
+  for(const a in held)if(held[a])act(a,false);
+  dirC='';
+  if(!btn.sel||!btn.start)menuFrame(dt,btn,edge,dp,lx,ly);
+ }
+ prevB=btn}
+
+/* ---------- меню: навигация геймпадом ---------- */
+let cur=null,nT=0,nPrev='';
+const SEL='button,[onclick],a[href],input[type=range],.hb,.cc,.pc,.tab';
+function cands(){const root=document.querySelector('.v26m.on')||document,out=[],vw=innerWidth,vh=innerHeight;
+ root.querySelectorAll(SEL).forEach(e=>{if(e.closest('#padx,#padxT')||e.disabled)return;const r=e.getBoundingClientRect();if(r.width<6||r.height<6||r.bottom<0||r.top>vh||r.right<0||r.left>vw)return;
+  const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.pointerEvents==='none'||cs.display==='none')return;
+  const cx=Math.min(vw-2,Math.max(2,r.left+r.width/2)),cy=Math.min(vh-2,Math.max(2,r.top+r.height/2)),t=document.elementFromPoint(cx,cy);if(!t||!(e===t||e.contains(t)||t.contains(e)))return;
+  out.push({e,cx:r.left+r.width/2,cy:r.top+r.height/2})});
+ return out}
+function setCur(c){document.querySelectorAll('.padfocus').forEach(x=>x.classList.remove('padfocus'));cur=c?c.e:null;if(cur){cur.classList.add('padfocus');try{cur.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
+function navTo(dx,dy){const cs=cands();if(!cs.length)return;let c0=cs.find(c=>c.e===cur);if(!c0){const pr=cs.find(c=>/СЛЕДУЮЩИЙ|ВЕРНУТЬСЯ|ПРОДОЛЖ/i.test(c.e.textContent));setCur(pr||cs[0]);return}
+ if(cur.type==='range'&&dx){const s=+cur.step||1,v=Math.min(+cur.max,Math.max(+cur.min,+cur.value+dx*s));cur.value=v;cur.dispatchEvent(new Event('input',{bubbles:true}));cur.dispatchEvent(new Event('change',{bubbles:true}));return}
+ let best=null,bs=1e9;for(const c of cs){if(c===c0)continue;const vx=c.cx-c0.cx,vy=c.cy-c0.cy,al=vx*dx+vy*dy;if(al<4)continue;const pe=Math.abs(vx*dy-vy*dx),s=al+2.4*pe;if(s<bs){bs=s;best=c}}
+ if(best)setCur(best)}
+function menuFrame(dt,btn,edge,dp,lx,ly){
+ let dx=0,dy=0;if(dp.l||lx<-.6)dx=-1;else if(dp.r||lx>.6)dx=1;if(dp.u||ly<-.6)dy=-1;else if(dp.d||ly>.6)dy=1;
+ const key=dx+','+dy;nT-=dt;if((dx||dy)&&(key!==nPrev||nT<=0)){navTo(dx,dy);nT=key===nPrev?.12:.38}if(!dx&&!dy)nT=0;nPrev=key;
+ try{if(typeof cn!=='undefined'&&cn.on&&(edge('fb')||edge('start'))){cnSkip();return}if(typeof REP!=='undefined'&&REP.on&&(edge('fb')||edge('start'))){dispatchEvent(new KeyboardEvent('keydown',{code:'Enter'}));return}}catch(e){}
+ if(edge('fb')){if(cur&&document.body.contains(cur)){try{cur.click()}catch(e){}}else navTo(0,0)}
+ if(edge('fr')){const cs=cands().find(c=>c.e.matches('[data-close]')||/^\s*(←|✕|назад|закрыть)/i.test(c.e.textContent));if(cs)cs.e.click()}
+ if(edge('start')){const cs=cands().find(c=>/СЛЕДУЮЩИЙ МАТЧ|ВЕРНУТЬСЯ В МАТЧ|В ИГРУ|ПРОДОЛЖИТЬ/i.test(c.e.textContent));
+  if(cs)cs.e.click();else try{if(inGame)resumeGame()}catch(e){}}
+ if(edge('l1')||edge('r1')){const tb=[...document.querySelectorAll('#tabs button,.tabs button')].filter(b=>b.offsetParent);if(tb.length){let i=tb.findIndex(b=>b.classList.contains('on'));i=(i+(edge('r1')?1:-1)+tb.length)%tb.length;tb[i].click()}}}
+addEventListener('mousemove',()=>{if(cur)setCur(null)},true);
+
+/* ---------- диагностика ---------- */
+const ov=document.createElement('div');ov.id='padx';document.body.appendChild(ov);
+let ovKey='';
+function diag(on){diagOn=on;if(on){relAll();try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}ov.style.display='block';ovKey='';renderDiag(true)}else{ov.style.display='none';wiz=null}}
+function renderDiag(force){if(!diagOn||wiz)return;if(!g){ov.innerHTML='<h3>🎮 Диагностика геймпада</h3>Геймпад не найден. Подключи USB и нажми любую кнопку.<br><button onclick="PADX.diag(0)">Закрыть</button>';return}
+ const sk=g.id+g.axes.length+g.buttons.length;
+ if(ovKey!==sk||force){ovKey=sk;ov.innerHTML=`<h3>🎮 Диагностика геймпада</h3><small id="pdi"></small><div id="pda" style="margin:8px 0"></div><div id="pdb"></div><div id="pdl" style="margin:8px 0;color:#ffd23f"></div>
+ <div><button onclick="PADX.wiz()">🛠 Определить кнопки (мастер)</button><button onclick="PADX.reset()">Сбросить профиль</button><button onclick="PADX.diag(0)">Закрыть (F8)</button></div>
+ <small>Двигай стики и жми кнопки — загораются их реальные номера. Мастер запомнит раскладку именно твоего Detech.</small>`;
+  $d('pdi').textContent=g.id+' · mapping: '+(g.mapping||'нет (нестандартный)')+' · осей '+g.axes.length+' · кнопок '+g.buttons.length+(MAPS[g.id]?' · профиль сохранён':'')}
+ $d('pda').innerHTML=[...g.axes].map((v,i)=>`<div class="ar"><span style="width:52px">ось ${i}</span><i><b style="left:${Math.max(0,Math.min(98,(Math.max(-1.3,Math.min(1.3,v))+1.3)/2.6*100))}%"></b></i><span style="width:48px;text-align:right">${v.toFixed(2)}</span></div>`).join('');
+ $d('pdb').innerHTML=[...g.buttons].map((b,i)=>{const on=b.pressed||b.value>.5;if(on)lastBtn=i;return`<span class="bt ${on?'on':''}">${i}</span>`}).join('');
+ $d('pdl').textContent='Последняя нажатая кнопка: '+(lastBtn<0?'—':'№ '+lastBtn)}
+
+/* ---------- мастер определения кнопок ---------- */
+function wizStart(){if(!g)return;diagOn=true;ov.style.display='block';relAll();wiz={i:0,map:{},base:[...g.axes],bw:g.buttons.map(b=>b.pressed||b.value>.5),wait:performance.now()+400};wizDraw()}
+function wizDraw(){if(!wiz)return;const r=ROLES[wiz.i];ov.innerHTML=`<h3>🛠 Определение кнопок · шаг ${wiz.i+1}/${ROLES.length}</h3><div style="font-size:22px;margin:14px 0;color:#ffd23f">${r[2]==='a'?'Подвигай: ':'Нажми: '}${r[1]}</div><small>Отпусти всё и сделай действие один раз. «Пропустить» — если такой кнопки нет (Enter на клавиатуре).</small><div style="margin-top:10px"><button onclick="PADX.skip()">Пропустить</button><button onclick="PADX.endw()">Отмена (Esc)</button></div>`}
+function wizSkip(){if(!wiz)return;wiz.i++;wiz.wait=performance.now()+400;wiz.base=[...g.axes];wiz.bw=g.buttons.map(b=>b.pressed||b.value>.5);if(wiz.i>=ROLES.length)wizEnd(true);else wizDraw()}
+function wizStep(){if(!wiz||!g)return;if(performance.now()<wiz.wait){wiz.base=[...g.axes];wiz.bw=g.buttons.map(b=>b.pressed||b.value>.5);return}
+ const r=ROLES[wiz.i];let hit=null;
+ if(r[2]==='a'){let bi=-1,bd=.6;for(let i=0;i<g.axes.length;i++){if(g.axes[i]>1.1||wiz.base[i]>1.1)continue;const d=g.axes[i]-wiz.base[i];if(Math.abs(d)>bd){bd=Math.abs(d);bi=i}}if(bi>=0)hit={k:'a',i:bi,s:Math.sign(g.axes[bi]-wiz.base[bi])||1}}
+ else{for(let i=0;i<g.buttons.length;i++){const on=g.buttons[i].pressed||g.buttons[i].value>.5;if(on&&!wiz.bw[i]){hit={k:'b',i};break}}
+  if(!hit)for(let i=0;i<g.axes.length;i++){const v=g.axes[i],b=wiz.base[i];if(Math.abs(v-b)>.5&&(b>1.1||v>1.1||/^d/.test(r[0]))){hit={k:'a',i,s:Math.sign(v-b)||1,h:(b>1.1||Math.abs(v-b)>.9&&false)?v:(b>1.1?v:null)};break}}}
+ if(hit){wiz.map[r[0]]=hit;wiz.i++;wiz.wait=performance.now()+500;if(wiz.i>=ROLES.length)wizEnd(true);else wizDraw()}}
+function wizEnd(save){if(!wiz)return;const m=wiz.map;wiz=null;if(save&&Object.keys(m).length){MAPS[g.id]=Object.assign(MAPS[g.id]||{},m);sv('sfPadMap',MAPS);prof=resolve(g);ctr={};toast('✅ Раскладка сохранена','Профиль для: '+nm(g))}ovKey='';renderDiag(true)}
+function reset(){if(g){delete MAPS[g.id];sv('sfPadMap',MAPS);prof=resolve(g);toast('Профиль сброшен','Используется автоопределение')}ovKey='';renderDiag(true)}
+
+/* ---------- сеть: тип управления, ожидание геймпадов ---------- */
+const peerOk=()=>PEER.m&&performance.now()-PEER.ts<6000;
+function hold(){try{if(!(netOn()&&UP()&&inGame))return false}catch(e){return false}
+ return (CFG.mode==='pad'&&!g)||(peerOk()&&PEER.m==='pad'&&!PEER.c)}
+function setMode(m){CFG.mode=m;sv('sfPadX',CFG);sentK='';refreshUI()}
+function ctlHTML(){const pe=peerOk()?(PEER.m==='pad'?'🎮 геймпад'+(PEER.c?' · подключён':' · ещё не подключён'):'⌨ клавиатура+мышь'):'—',mm=CFG.mode||'kb',on='background:#ffd23f;color:#111';
+ return `<span>🎮 Твоё управление:</span><span><button style="${mm==='kb'?on:''}" onclick="PADX.mode('kb')">⌨ Клавиатура+мышь</button> <button style="${mm==='pad'?on:''}" onclick="PADX.mode('pad')">🎮 Геймпад${g?' ✓':' (не найден)'}</button></span><small>Друг: ${pe}${mm==='pad'||(peerOk()&&PEER.m==='pad')?' · игра подождёт, пока подключатся геймпады':''}</small>`}
+function ctlUI(){return '<div class="row padxCtl" style="margin:6px 0;flex-wrap:wrap">'+ctlHTML()+'</div>'}
+function refreshUI(){document.querySelectorAll('.padxCtl').forEach(e=>{const h=ctlHTML();if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}})}
+function feUI(){const fe=Object.assign({},FE0,CFG.fe);return '<div style="margin:6px 0"><b>Финты (крестовина и клики стиков)</b><br>'+FSL.map(([k,n])=>`<label style="display:inline-block;margin:2px 8px 2px 0">${n}: <select onchange="PADX.fe('${k}',this.value)">${FEL.map(([v,t])=>`<option value="${v}"${fe[k]===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')+' <button onclick="PADX.feReset()">Сбросить</button></div>'}
+const gt=document.createElement('div');gt.id='padxG';gt.style.cssText='position:fixed;inset:0;z-index:80;background:#050a14ee;color:#fff;display:none;align-items:center;justify-content:center;text-align:center;font:800 24px Arial,sans-serif;flex-direction:column;gap:12px;padding:20px';document.body.appendChild(gt);
+let gtK='';
+function gateUI(){const h=hold();if(!h){if(gt.style.display!=='none'){gt.style.display='none';gtK=''}return}
+ const mine=CFG.mode==='pad'&&!g,pe=peerOk()&&PEER.m==='pad'&&!PEER.c,k=''+mine+pe;gt.style.display='flex';if(k===gtK)return;gtK=k;
+ gt.innerHTML=`<div style="font-size:42px">🎮</div><div>${mine?'Подключи геймпад по USB и нажми любую кнопку':'Твой геймпад подключён ✓'}</div><div style="color:${pe?'#ffd23f':'#6bff8a'}">${pe?'⏳ Ждём геймпад друга…':'Геймпад друга подключён ✓'}</div><small style="font-weight:600;color:#9ab">Игра на паузе, пока подключатся все, кто выбрал геймпад</small><div><button style="font:700 16px Arial;padding:8px 16px" onclick="PADX.mode('kb')">⌨ Играть с клавиатурой и мышью (K)</button></div>`}
+function netTick(){const t=performance.now();
+ if(t-uiT>500){uiT=t;refreshUI()}
+ try{if(UP()){const k=(CFG.mode||'kb')+(g?1:0);if(k!==sentK||t-sentT>1200){sentK=k;sentT=t;tx({t:'ctl',m:CFG.mode==='pad'?'pad':'kb',c:g?1:0})}}else{sentK=''}}catch(e){}
+ gateUI()}
+if(typeof onRaw0==='function'){const o0=onRaw0;onRaw0=function(d,f){if(typeof d==='string'&&d.length<90&&d.indexOf('"t":"ctl"')>=0){try{const o=JSON.parse(d);PEER={m:o.m==='pad'?'pad':'kb',c:o.c?1:0,ts:performance.now()}}catch(e){}return}return o0.apply(this,arguments)}}
+addEventListener('keydown',e=>{if(e.code==='KeyK'&&gt.style.display==='flex'){e.preventDefault();setMode('kb')}},true);
+
+window.PADX={on:true,cfg:CFG,hold,mode:setMode,ctlUI,feUI,fe:(k,v)=>{CFG.fe=Object.assign({},CFG.fe);CFG.fe[k]=v;sv('sfPadX',CFG)},feReset:()=>{CFG.fe={};sv('sfPadX',CFG)},diag,wiz:wizStart,skip:wizSkip,endw:()=>wizEnd(false),reset,mv,
+ set:(k,v)=>{CFG[k]=v;sv('sfPadX',CFG)},info:()=>g?{id:g.id,mapping:g.mapping,prof}:null,ok:true};
+requestAnimationFrame(frame);
+})();
+</script>
+
+<script>try{document.title='STREET FOOTBALL v28: PRO CAREER';const vt=document.getElementById('versionTag');if(vt)vt.textContent='v28 · '+(window.IS_MOBILE?'МОБИЛЬНАЯ ВЕРСИЯ':'ПК')}catch(e){}</script>
 </body></html>
