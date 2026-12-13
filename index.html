@@ -1,280 +1,221 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nikly AI — Prime v2</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nikly AI — Prime 2.1</title>
 <style>
-:root{--bg:#080c15;--panel:#111827;--panel2:#172238;--line:#293751;--txt:#edf3ff;--muted:#91a0ba;--blue:#829cff;--cyan:#50d9c0;--red:#ff8297}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px Inter,system-ui,Arial,sans-serif}
-button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:650;background:var(--blue);color:#091020}
-button.secondary{background:#263550;color:#e4ebff}button.danger{background:#482634;color:#ffc2ce}button:disabled{opacity:.45;cursor:not-allowed}
-.app{display:flex;min-height:100vh}.side{width:240px;background:#0d1422;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:22px}
-.logo{display:flex;gap:11px;align-items:center;padding:8px}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#668aff,#a26eff);display:grid;place-items:center;font-size:25px;font-weight:900}.logo b{font-size:23px}.logo small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}
-nav{display:grid;gap:6px}nav button{text-align:left;background:transparent;color:var(--muted);font-weight:550}nav button.active,nav button:hover{background:#1c2a43;color:white}
-.sidefoot{margin-top:auto;padding:13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.6}
-main{width:min(1450px,100%);padding:27px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}.top h1{font-size:26px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:6px}.pill{border:1px solid #285d54;background:#10342e;color:var(--cyan);border-radius:30px;padding:8px 12px;font-size:11px}
-.page{display:none}.page.active{display:block}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.metric{font-size:27px;font-weight:750;margin-top:10px}.label{font-size:11px;color:var(--muted)}
-.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:15px}.stack{display:grid;gap:15px;align-content:start}h2{font-size:17px;margin:0 0 15px}h3{font-size:14px;margin:0 0 12px}
-.muted{color:var(--muted);line-height:1.6;font-size:12px}textarea,input,select{width:100%;background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--txt);outline:none}textarea{min-height:145px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--blue)}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .fixed{flex:0 0 auto}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.progress{height:9px;border-radius:20px;background:#26344c;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#7895ff,#50d9c0);transition:width .2s}
-canvas{width:100%;height:220px;background:#0a111e;border-radius:11px;display:block}
-.log{height:145px;overflow:auto;background:#080e18;color:#91d9c4;border-radius:10px;padding:11px;font:11px/1.7 ui-monospace,monospace;white-space:pre-wrap}
-.chat{height:340px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}.msg{max-width:90%;padding:12px 14px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.ai{background:#1c2a40;align-self:flex-start}.user{background:#344f91;align-self:flex-end}
-.note{padding:12px;border:1px solid #4a3f25;background:#282315;color:#e7d8a5;border-radius:10px;font-size:12px;line-height:1.6}
-.statline{display:flex;justify-content:space-between;gap:12px;margin:8px 0;font-size:12px}.statline span{color:var(--muted)}
-@media(max-width:850px){.app{display:block}.side{width:100%;padding:12px}.sidefoot{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap;padding:10px}main{padding:14px}.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.top h1{font-size:21px}}
-</style>
-</head>
-<body>
-<div class="app">
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#17243a;--line:#293a56;--txt:#edf3ff;--muted:#93a4c0;--blue:#8ba5ff;--cyan:#54dfc3;--pink:#ff8ca8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#172647 0,transparent 38%),var(--bg);color:var(--txt);font:14px Inter,system-ui,Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{border:0;border-radius:11px;padding:12px 16px;background:var(--blue);color:#091226;font-weight:750;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#263753;color:#eaf0ff}.danger{background:#482536;color:#ffd3df}
+.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.side{background:#0b1322;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;gap:12px;align-items:center;padding:5px}.logo{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#668cff,#a66cff);font-size:25px;font-weight:900}.brand b{font-size:24px;letter-spacing:-1px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px}
+nav{display:grid;gap:8px}nav button{background:transparent;color:var(--muted);text-align:left;font-weight:600}nav button.active,nav button:hover{background:#1b2a43;color:#fff}.sidebottom{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--muted);font-size:12px;line-height:1.7}
+main{width:min(1450px,100%);padding:28px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.top h1{font-size:26px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:6px}.status{border:1px solid #285d54;background:#10342e;color:var(--cyan);border-radius:30px;padding:9px 13px;font-size:11px}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:15px}.stack{display:grid;gap:15px;align-content:start}.card{background:linear-gradient(155deg,#131e31,#101827);border:1px solid var(--line);border-radius:17px;padding:19px;min-width:0}.card h2{font-size:17px;margin:0 0 14px}.card h3{font-size:14px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px;line-height:1.65}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.stat small{color:var(--muted)}.stat b{display:block;font-size:24px;margin-top:8px}
+input,textarea,select{width:100%;background:#0a1220;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}textarea{min-height:125px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--blue)}label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .fit{flex:0 0 auto}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.chatbox{height:min(58vh,560px);min-height:320px;overflow:auto;display:flex;flex-direction:column;gap:11px;padding:3px 4px 12px}.bubble{max-width:92%;padding:12px 15px;border-radius:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.ai{background:#1b2a42;align-self:flex-start;border-bottom-left-radius:4px}.bubble.me{background:#344f8e;align-self:flex-end;border-bottom-right-radius:4px}.bubble small{display:block;color:#aab8d2;font-size:10px;margin-top:7px}.chatinput{display:flex;gap:9px;align-items:end}.chatinput textarea{min-height:55px;max-height:140px}.chatinput button{height:55px}.progress{height:10px;border-radius:20px;background:#26344c;overflow:hidden;margin:13px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#7895ff,#50d9c0);transition:width .15s}.log{height:190px;overflow:auto;background:#080e18;color:#9be2ce;border-radius:11px;padding:12px;font:11px/1.7 ui-monospace,monospace;white-space:pre-wrap}.tag{display:inline-block;border:1px solid #344866;color:#c5d3ed;border-radius:20px;padding:5px 9px;font-size:11px;margin:3px}.notice{padding:13px;border:1px solid #66552b;background:#282315;color:#e9dba8;border-radius:12px;font-size:12px;line-height:1.6}.knowledge-list{display:grid;gap:8px;max-height:380px;overflow:auto}.item{background:#0b1423;border:1px solid var(--line);border-radius:11px;padding:11px;font-size:12px;line-height:1.5}.item b{color:#cbd8ff}.empty{color:var(--muted);text-align:center;padding:25px}
+@media(max-width:850px){.app{display:block}.side{padding:12px;width:100%;gap:12px}.sidebottom{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap;padding:10px 12px}main{padding:14px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.top h1{font-size:21px}}
+@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}.status{display:none}.chatinput{align-items:stretch}.chatinput button{padding:10px}}
+</style></head>
+<body><div class="app">
 <aside class="side">
- <div class="logo"><div class="mark">N</div><div><b>nikly</b><small>PRIME V2 · NEURAL ENGINE</small></div></div>
+ <div class="brand"><div class="logo">N</div><div><b>nikly</b><small>PRIME 2.1 · LOCAL AI</small></div></div>
  <nav>
-  <button class="active" data-page="overview">◈ Обзор</button>
-  <button data-page="train">⬡ Обучение сети</button>
-  <button data-page="chat">◉ Генерация</button>
-  <button data-page="model">▤ Модель и веса</button>
+  <button class="active" data-page="chat">◉ Чат с Nikly</button>
+  <button data-page="learn">⬡ Обучение</button>
+  <button data-page="knowledge">▤ Дополнительные знания</button>
  </nav>
- <div class="sidefoot"><span style="color:var(--cyan)">● LOCAL COMPUTE</span><br>Все вычисления выполняются в браузере на этом компьютере.<br><br>Prime v2 · Character Neural LM</div>
+ <div class="sidebottom"><span style="color:var(--cyan)">● РАБОТАЕТ ЛОКАЛЬНО</span><br>Без API и регистрации.<br>Знания сохраняются в браузере на этом компьютере.<br><br><b>Nikly Prime 2.1</b></div>
 </aside>
 <main>
-<header class="top"><div><h1 id="heading">Обзор Prime v2</h1><div class="sub">Собственная обучаемая нейронная сеть · без API и облака</div></div><div class="pill">● OFFLINE ENGINE</div></header>
+<header class="top"><div><h1 id="heading">Чат с Nikly</h1><div class="sub">Локальный помощник, который пополняет базу знаний из твоих файлов</div></div><div class="status">● LOCAL MODE</div></header>
 
-<section class="page active" id="overview">
- <div class="cards">
-  <div class="card"><div class="label">Обучающие параметры</div><div class="metric" id="params">0</div></div>
-  <div class="card"><div class="label">Символы корпуса</div><div class="metric" id="chars">0</div></div>
-  <div class="card"><div class="label">Эпохи</div><div class="metric" id="epochs">0</div></div>
-  <div class="card"><div class="label">Последняя ошибка</div><div class="metric" id="loss">—</div></div>
+<section class="page active" id="chat">
+ <div class="stats">
+  <div class="stat"><small>Фрагментов знаний</small><b id="statSnippets">0</b></div>
+  <div class="stat"><small>Обученных фраз</small><b id="statPairs">0</b></div>
+  <div class="stat"><small>Слов в словаре</small><b id="statWords">0</b></div>
  </div>
- <div class="layout">
-  <div class="card"><h2>Динамика обучения</h2><canvas id="lossChart"></canvas><p class="muted">Loss — средняя ошибка предсказания следующего символа. Снижение ошибки на обучении само по себе не гарантирует понимание или хорошие ответы.</p></div>
-  <div class="stack">
-   <div class="card"><h2>Архитектура Prime v2</h2>
-    <div class="statline"><span>Тип</span><b>Character-level MLP</b></div>
-    <div class="statline"><span>Скрытый слой</span><b id="hiddenInfo">64 нейрона</b></div>
-    <div class="statline"><span>Оптимизатор</span><b>SGD + momentum-free</b></div>
-    <div class="statline"><span>Алгоритм</span><b>Backpropagation</b></div>
-    <div class="statline"><span>Генерация</span><b>Next-character</b></div>
-    <p class="muted">Это компактная учебная языковая модель: она учит закономерности последовательностей символов. Это не готовый универсальный ассистент.</p>
-   </div>
-   <div class="card"><h2>Состояние</h2><div id="state" style="color:var(--cyan)">Модель не обучена</div><p class="muted" id="stateText">Добавь текст в разделе «Обучение сети».</p><button onclick="showPage('train')">Перейти к обучению</button></div>
-  </div>
+ <div class="card">
+  <div class="chatbox" id="chatbox"><div class="bubble ai">Привет! Я Nikly Prime 2.1. Загрузи текст в разделе «Обучение» или добавь вопрос и ответ в «Дополнительные знания». Я буду искать подходящие фразы даже если ты напишешь только начало слова — например, «прив» вместо «привет».</div></div>
+  <div class="chatinput"><textarea id="chatInput" placeholder="Напиши сообщение Nikly..." rows="2"></textarea><button id="send">Отправить</button></div>
+  <p class="muted">Nikly ищет совпадения в загруженных материалах и обученных фразах. Он не подключается к интернету.</p>
  </div>
 </section>
 
-<section class="page" id="train">
- <div class="layout">
+<section class="page" id="learn">
+ <div class="grid">
   <div class="stack">
    <div class="card">
-    <h2>1. Учебные данные</h2>
-    <p class="muted">Загрузи TXT/MD или вставь текст. Для первого теста используй несколько тысяч символов на одну тему. Не загружай личные пароли и конфиденциальные документы.</p>
-    <input type="file" id="file" accept=".txt,.md,.csv,.json,.log">
-    <div style="height:10px"></div>
-    <textarea id="corpus" placeholder="Вставь сюда учебный текст. Сеть будет учиться предсказывать следующий символ в последовательности..."></textarea>
-    <div class="row" style="margin-top:10px"><div class="muted" id="dataInfo">0 символов</div><button class="secondary fixed" id="sample">Загрузить пример</button></div>
+    <h2>1. Добавь учебные файлы</h2>
+    <p class="muted">Выбери один или несколько текстовых файлов. Поддерживаются TXT, MD, CSV, JSON и LOG. Общий размер выбранных файлов — до 50 МБ.</p>
+    <input id="files" type="file" multiple accept=".txt,.md,.csv,.json,.log,text/plain">
+    <div class="actions"><button class="secondary" id="sampleFile">Добавить встроенный учебный материал</button></div>
+    <p class="muted" id="fileInfo">Файлы ещё не выбраны.</p>
    </div>
    <div class="card">
-    <h2>2. Параметры обучения</h2>
-    <div class="row">
-     <label class="muted">Скрытых нейронов<select id="hidden"><option>32</option><option selected>64</option><option>96</option><option>128</option></select></label>
-     <label class="muted">Контекст (символов)<select id="context"><option>1</option><option selected>3</option><option>5</option></select></label>
-    </div>
-    <div class="row" style="margin-top:10px">
-     <label class="muted">Эпох<select id="epochCount"><option>5</option><option selected>20</option><option>40</option><option>80</option></select></label>
-     <label class="muted">Скорость обучения<select id="lr"><option value=".03">0.03</option><option value=".01" selected>0.01</option><option value=".005">0.005</option></select></label>
-    </div>
-    <div class="actions"><button id="start">▶ Начать обучение</button><button class="secondary" id="stop" disabled>Остановить</button></div>
-    <div class="progress"><div class="bar" id="progress"></div></div>
-    <div class="row"><span class="muted" id="progressText">Ожидание запуска</span><b id="progressPct">0%</b></div>
+    <h2>2. Запусти обучение</h2>
+    <p class="muted">Nikly прочитает документы, выделит предложения, посчитает слова и добавит фрагменты в собственную базу знаний. После нажатия откроется экран процесса обучения.</p>
+    <button id="startLearn">▶ Начать обучение</button>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="row"><span class="muted" id="progressText">Ожидание файлов</span><b id="percent">0%</b></div>
    </div>
   </div>
   <div class="stack">
-   <div class="card"><h2>Монитор нейросети</h2><canvas id="trainChart"></canvas><div class="statline"><span>Train loss</span><b id="trainLoss">—</b></div><div class="statline"><span>Validation loss</span><b id="valLoss">—</b></div><div class="statline"><span>Шаги обучения</span><b id="steps">0</b></div><div class="statline"><span>Словарь символов</span><b id="vocab">0</b></div></div>
-   <div class="card"><h2>Журнал обучения</h2><div class="log" id="logs">[SYSTEM] Nikly Prime v2 initialized.\n[SYSTEM] Ожидание учебного корпуса.</div></div>
-   <div class="note">Важно: сеть обучается только на загруженном корпусе. Для проверки качества часть последовательностей отделяется в validation-набор и не используется для обновления весов.</div>
+   <div class="card"><h2>Что происходит во время обучения</h2>
+    <div class="item"><b>01 · Чтение</b><br>Извлечение текста из файлов.</div>
+    <div class="item"><b>02 · Разделение</b><br>Текст делится на небольшие предложения и фрагменты.</div>
+    <div class="item"><b>03 · Словарь</b><br>Nikly запоминает встреченные слова и частоту их появления.</div>
+    <div class="item"><b>04 · Индексация</b><br>Фрагменты становятся доступными для поиска в чате.</div>
+   </div>
+   <div class="card"><h2>Журнал обучения</h2><div class="log" id="log">[SYSTEM] Nikly Prime 2.1 запущен.\n[SYSTEM] Локальная база знаний готова.</div></div>
   </div>
  </div>
 </section>
 
-<section class="page" id="chat">
- <div class="layout">
-  <div class="card"><h2>Генератор Prime v2</h2><div class="chat" id="messages"><div class="msg ai">Я — генератор Prime v2. После обучения введи начальный текст, и я попробую продолжить последовательность символов, которую изучил.</div></div><textarea id="prompt" style="min-height:90px" placeholder="Начальный текст..."></textarea><div class="row" style="margin-top:10px"><label class="muted">Длина продолжения<input id="genLength" type="number" min="20" max="500" value="180"></label><label class="muted">Температура<input id="temperature" type="number" min=".2" max="2" step=".1" value=".8"></label></div><div class="actions"><button id="generate">Сгенерировать продолжение</button></div><p class="muted">Генерация вероятностная. На маленьком корпусе возможны повторы, ошибки и бессвязный текст.</p></div>
-  <div class="card"><h2>Как работает генерация</h2><p class="muted">Модель получает последние символы, вычисляет вероятности следующего символа и выбирает один из них. Затем добавляет его к контексту и повторяет процесс.</p><div class="statline"><span>Статус весов</span><b id="weightStatus">Не загружены</b></div><div class="statline"><span>Размер словаря</span><b id="chatVocab">0</b></div><div class="statline"><span>Параметров</span><b id="chatParams">0</b></div></div>
- </div>
-</section>
-
-<section class="page" id="model">
- <div class="layout">
-  <div class="card"><h2>Сохранение модели</h2><p class="muted">Экспортируй веса в JSON, чтобы перенести обученную Prime v2 на другой компьютер или восстановить её позже.</p><div class="actions"><button id="saveModel">↓ Экспорт весов</button><button class="secondary" id="loadModelBtn">↑ Загрузить веса</button><input id="modelFile" type="file" accept=".json" hidden></div><p class="muted" id="modelInfo">Модель пока не создана.</p></div>
-  <div class="card"><h2>Состав модели</h2><div class="statline"><span>Embedding/context input</span><b>One-hot context</b></div><div class="statline"><span>Hidden layer</span><b>Tanh</b></div><div class="statline"><span>Output layer</span><b>Softmax</b></div><div class="statline"><span>Обучение</span><b>Cross-entropy + SGD</b></div><div class="statline"><span>Хранение</span><b>JSON export</b></div></div>
+<section class="page" id="knowledge">
+ <div class="grid">
+  <div class="stack">
+   <div class="card">
+    <h2>Обучи Nikly отвечать на фразы</h2>
+    <p class="muted">Добавляй пары «как пользователь спрашивает → что Nikly должен ответить». Совпадение учитывает начало слов: «прив» найдёт «привет», а «как д» найдёт «как дела».</p>
+    <label>Фраза пользователя</label><input id="qText" placeholder="Например: привет">
+    <div style="height:10px"></div><label>Ответ Nikly</label><textarea id="aText" placeholder="Например: Привет! Рад тебя видеть."></textarea>
+    <div class="actions"><button id="addPair">Сохранить обучение</button></div>
+   </div>
+   <div class="card">
+    <h2>Обучи отдельному факту или слову</h2>
+    <label>Тема или слово</label><input id="factTitle" placeholder="Например: Солнце">
+    <div style="height:10px"></div><label>Объяснение</label><textarea id="factBody" placeholder="Солнце — звезда в центре Солнечной системы..."></textarea>
+    <div class="actions"><button id="addFact">Добавить знание</button></div>
+   </div>
+  </div>
+  <div class="stack">
+   <div class="card"><h2>Мои обученные фразы</h2><div class="knowledge-list" id="pairList"><div class="empty">Пока нет собственных фраз.</div></div></div>
+   <div class="card"><h2>Мои факты</h2><div class="knowledge-list" id="factList"><div class="empty">Пока нет добавленных фактов.</div></div><div class="actions"><button class="secondary" id="exportData">Экспорт знаний</button><button class="secondary" id="importData">Импорт знаний</button><button class="danger" id="clearData">Очистить базу</button><input id="importFile" type="file" accept=".json" hidden></div></div>
+  </div>
  </div>
 </section>
 </main></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-let model=null, history=[], running=false, stopRequested=false, epochDone=0, stepCount=0, lastTrain=null,lastVal=null;
-const sampleText=`Nikly — это собственный проект искусственного интеллекта. Первая модель называется Prime v2. Она изучает текстовые последовательности и учится предсказывать следующий символ. Нейронная сеть состоит из входного контекста, скрытого слоя и выходного слоя. Во время обучения модель сравнивает предсказание с правильным символом, вычисляет ошибку и изменяет веса с помощью обратного распространения ошибки. Чем разнообразнее и качественнее учебные данные, тем больше закономерностей может встретить модель. Проверочная выборка нужна для оценки работы на данных, которые не использовались для обновления весов.`;
-function log(s){let el=$("logs");el.textContent+="\n["+new Date().toLocaleTimeString()+"] "+s;el.scrollTop=el.scrollHeight}
-function showPage(id){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));$("heading").textContent=({overview:"Обзор Prime v2",train:"Обучение нейронной сети",chat:"Генерация текста",model:"Модель и веса"})[id]}
+const STORE="nikly_prime_21_knowledge";
+const seedPairs=[
+ ["привет","Привет! Я Nikly. Чем могу помочь?"],
+ ["здравствуй","Здравствуйте! Рад продолжить разговор."],
+ ["как дела","У меня всё хорошо. Я готов искать ответы в своих знаниях."],
+ ["кто ты","Я Nikly Prime 2.1 — локальный обучаемый помощник."],
+ ["что ты умеешь","Я могу находить похожие фразы, искать сведения в загруженных текстах и запоминать новые ответы и факты."],
+ ["что такое искусственный интеллект","Искусственный интеллект — область информатики, которая создаёт системы для выполнения задач, обычно требующих человеческого интеллекта."],
+ ["что такое нейронная сеть","Нейронная сеть — вычислительная модель из связанных искусственных нейронов, которая настраивает параметры на примерах."],
+ ["что такое компьютер","Компьютер — электронное устройство, которое принимает, обрабатывает, хранит и передаёт данные."],
+ ["что такое интернет","Интернет — глобальная система взаимосвязанных компьютерных сетей."],
+ ["пока","До встречи!"]
+];
+const seedFacts=[
+ {title:"Nikly Prime 2.1",body:"Nikly Prime 2.1 — локальный прототип обучаемого помощника. Он хранит фразы, факты и текстовые фрагменты в браузере пользователя."},
+ {title:"Солнце",body:"Солнце — звезда в центре Солнечной системы. Земля и другие планеты обращаются вокруг него."},
+ {title:"Земля",body:"Земля — третья планета от Солнца. На ней есть жидкая вода на поверхности и известная нам жизнь."},
+ {title:"Вода",body:"Вода — химическое соединение H₂O. Молекула состоит из двух атомов водорода и одного атома кислорода."},
+ {title:"Python",body:"Python — высокоуровневый язык программирования общего назначения с простым и читаемым синтаксисом."},
+ {title:"HTML",body:"HTML — язык разметки, который задаёт структуру веб-страниц."},
+ {title:"JavaScript",body:"JavaScript — язык программирования, который широко используется для интерактивности веб-страниц и приложений."}
+];
+let db=loadDB(),selectedFiles=[],sampleAdded=false,training=false;
+function loadDB(){try{let x=JSON.parse(localStorage.getItem(STORE)||"null");if(x&&Array.isArray(x.pairs)&&Array.isArray(x.facts)&&Array.isArray(x.snippets))return x}catch(e){}return {pairs:seedPairs.map(([q,a])=>({q,a})),facts:seedFacts.slice(),snippets:[],words:{},trainedChars:0}}
+function saveDB(){try{localStorage.setItem(STORE,JSON.stringify(db));}catch(e){log("ПРЕДУПРЕЖДЕНИЕ: хранилище браузера заполнено. Экспортируй знания в JSON.");}}
+function normalize(s){return String(s||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim()}
+function tokens(s){return normalize(s).split(" ").filter(Boolean)}
+function prefixTokenMatch(a,b){if(a===b)return 1;if(Math.min(a.length,b.length)>=4&&(a.startsWith(b)||b.startsWith(a)))return .88;return 0}
+function similarity(query,candidate){
+ const q=tokens(query),c=tokens(candidate);if(!q.length||!c.length)return 0;
+ let hits=0,used=new Set();
+ for(const qw of q){let best=0,bestI=-1;for(let i=0;i<c.length;i++){if(used.has(i))continue;let v=prefixTokenMatch(qw,c[i]);if(v>best){best=v;bestI=i}}if(bestI>=0){hits+=best;used.add(bestI)}}
+ const coverage=hits/q.length,precision=hits/Math.max(q.length,c.length);
+ return coverage*.72+precision*.28;
+}
+function log(s){let el=$("log");el.textContent+="\n["+new Date().toLocaleTimeString()+"] "+s;el.scrollTop=el.scrollHeight}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("heading").textContent=({chat:"Чат с Nikly",learn:"Обучение Nikly",knowledge:"Дополнительные знания"})[id];if(id==="knowledge")renderLists()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-$("sample").onclick=()=>{$("corpus").value=sampleText.repeat(8);updateDataInfo()};
-$("file").onchange=async e=>{let f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){alert("Максимальный размер файла — 50 МБ.");return}$("corpus").value=await f.text();updateDataInfo();log("Загружен файл: "+f.name)};
-$("corpus").addEventListener("input",updateDataInfo);
-function updateDataInfo(){$("dataInfo").textContent=$("corpus").value.length.toLocaleString()+" символов"}
-function rand(scale){return (Math.random()*2-1)*scale}
-function softmax(a){let m=Math.max(...a),ex=a.map(v=>Math.exp(v-m)),s=ex.reduce((x,y)=>x+y,0);return ex.map(v=>v/s)}
-function buildModel(text,H,C){
- let chars=[...new Set(text)], V=chars.length;
- if(V<3)throw Error("Нужно минимум 3 разных символа.");
- let ids=new Map(chars.map((c,i)=>[c,i]));
- let D=V*C;
- let W1=Array.from({length:H},()=>Array.from({length:D},()=>rand(Math.sqrt(2/D))));
- let b1=Array(H).fill(0);
- let W2=Array.from({length:V},()=>Array.from({length:H},()=>rand(Math.sqrt(2/H))));
- let b2=Array(V).fill(0);
- return {version:"nikly-prime-v2-mlp",chars,H,C,V,W1,b1,W2,b2,epochs:0,steps:0,lossHistory:[]};
+function updateStats(){ $("statSnippets").textContent=db.snippets.length.toLocaleString("ru");$("statPairs").textContent=db.pairs.length.toLocaleString("ru");$("statWords").textContent=Object.keys(db.words||{}).length.toLocaleString("ru")}
+function renderLists(){
+ $("pairList").innerHTML=db.pairs.length?db.pairs.slice(-100).reverse().map((p,i)=>`<div class="item"><b>${esc(p.q)}</b><br>${esc(p.a)}</div>`).join(""):'<div class="empty">Пока нет собственных фраз.</div>';
+ $("factList").innerHTML=db.facts.length?db.facts.slice(-100).reverse().map(f=>`<div class="item"><b>${esc(f.title)}</b><br>${esc(f.body)}</div>`).join(""):'<div class="empty">Пока нет добавленных фактов.</div>';
 }
-function forward(m,context){
- let x=new Array(m.V*m.C).fill(0);
- for(let j=0;j<m.C;j++){let id=context[j]??0;x[j*m.V+id]=1}
- let h=new Array(m.H);
- for(let i=0;i<m.H;i++){let z=m.b1[i];for(let j=0;j<x.length;j++)z+=m.W1[i][j]*x[j];h[i]=Math.tanh(z)}
- let logits=new Array(m.V);
- for(let k=0;k<m.V;k++){let z=m.b2[k];for(let i=0;i<m.H;i++)z+=m.W2[k][i]*h[i];logits[k]=z}
- return {x,h,p:softmax(logits)};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addBubble(text,who,meta=""){let d=document.createElement("div");d.className="bubble "+who;d.textContent=text;if(meta){let sm=document.createElement("small");sm.textContent=meta;d.appendChild(sm)}$("chatbox").appendChild(d);$("chatbox").scrollTop=$("chatbox").scrollHeight}
+function findAnswer(query){
+ let best={score:0,text:"",source:""};
+ for(const p of db.pairs){let s=similarity(query,p.q);if(s>best.score)best={score:s,text:p.a,source:"обученная фраза"}}
+ for(const f of db.facts){let s=Math.max(similarity(query,f.title),similarity(query,f.title+" "+f.body)*.88);if(s>best.score)best={score:s,text:f.title+" — "+f.body,source:"сохранённый факт"}}
+ for(const sn of db.snippets){let s=similarity(query,sn);if(s>best.score)best={score:s,text:sn,source:"загруженный материал"}}
+ return best;
 }
-function exampleSet(text,m){
- let ids=[...text].map(c=>m.chars.indexOf(c)).filter(x=>x>=0);
- let examples=[];
- for(let i=m.C;i<ids.length;i++)examples.push({ctx:ids.slice(i-m.C,i),target:ids[i]});
- return examples;
+function answer(query){
+ const r=findAnswer(query);
+ if(r.score>=.46)return {text:r.text,meta:"Найдено в базе Nikly · "+r.source+" · совпадение "+Math.round(r.score*100)+"%"};
+ const words=tokens(query),known=words.filter(w=>db.words&&db.words[w]);
+ if(known.length)return {text:"Я нашёл в своём словаре слова: "+known.join(", ")+". Попробуй спросить чуть подробнее — я поищу подходящий фрагмент в загруженных материалах.",meta:"Словарь Nikly"};
+ return {text:"Я пока не нашёл достаточно близкого совпадения в своей базе. Добавь ответ на эту фразу в разделе «Дополнительные знания» или загрузи документ в «Обучение».",meta:"Совпадение не найдено"};
 }
-function trainOne(m,ex,lr){
- let {x,h,p}=forward(m,ex.ctx),target=ex.target;
- let loss=-Math.log(Math.max(p[target],1e-12));
- let dh=new Array(m.H).fill(0);
- for(let k=0;k<m.V;k++){
-  let dz=p[k]-(k===target?1:0);
-  for(let i=0;i<m.H;i++){dh[i]+=m.W2[k][i]*dz;m.W2[k][i]-=lr*dz*h[i]}
-  m.b2[k]-=lr*dz;
- }
- for(let i=0;i<m.H;i++){
-  let dz=dh[i]*(1-h[i]*h[i]);
-  for(let j=0;j<x.length;j++)m.W1[i][j]-=lr*dz*x[j];
-  m.b1[i]-=lr*dz;
- }
- return loss;
+function send(){let q=$("chatInput").value.trim();if(!q)return;addBubble(q,"me");$("chatInput").value="";let r=answer(q);addBubble(r.text,"ai",r.meta)}
+$("send").onclick=send;$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("addPair").onclick=()=>{let q=$("qText").value.trim(),a=$("aText").value.trim();if(!q||!a){alert("Заполни фразу и ответ.");return}db.pairs.push({q,a});for(let w of tokens(q+" "+a))db.words[w]=(db.words[w]||0)+1;saveDB();updateStats();renderLists();$("qText").value="";$("aText").value="";log("Добавлена обученная фраза: "+q);alert("Nikly запомнил новую фразу и ответ.")};
+$("addFact").onclick=()=>{let title=$("factTitle").value.trim(),body=$("factBody").value.trim();if(!title||!body){alert("Заполни тему и объяснение.");return}db.facts.push({title,body});for(let w of tokens(title+" "+body))db.words[w]=(db.words[w]||0)+1;saveDB();updateStats();renderLists();$("factTitle").value="";$("factBody").value="";log("Добавлен факт: "+title);alert("Новое знание добавлено в базу Nikly.")};
+$("files").onchange=e=>{selectedFiles=[...e.target.files];let size=selectedFiles.reduce((s,f)=>s+f.size,0);if(size>50*1024*1024){selectedFiles=[];$("files").value="";$("fileInfo").textContent="Превышен общий лимит 50 МБ. Выбери меньше файлов.";return}$("fileInfo").textContent=selectedFiles.length+" файл(ов) · "+(size/1024/1024).toFixed(2)+" МБ · "+selectedFiles.map(f=>f.name).join(", ")};
+$("sampleFile").onclick=()=>{sampleAdded=true;selectedFiles=[];$("fileInfo").textContent="Будет добавлен встроенный учебный материал (русский язык, наука, программирование).";};
+const builtin=`Русский язык — государственный язык Российской Федерации. Слова состоят из букв и имеют значение. Предложение выражает законченную мысль. Приветствие — это слова, которыми люди начинают общение. Например: привет, здравствуй, добрый день. Вежливость помогает людям общаться уважительно. Пожалуйста и спасибо — слова вежливости.
+Искусственный интеллект — направление информатики, связанное с созданием систем, выполняющих задачи, для которых обычно требуется человеческий интеллект. Машинное обучение позволяет компьютерной программе находить закономерности в данных. Нейронная сеть состоит из связанных вычислительных элементов. Во время обучения параметры модели настраиваются по примерам.
+Компьютер обрабатывает информацию. Процессор выполняет команды программ. Оперативная память хранит данные, необходимые работающим программам. Файл — именованная область данных на носителе. Текстовый файл может содержать обычный текст.
+HTML задаёт структуру веб-страницы. CSS отвечает за внешний вид страницы. JavaScript добавляет интерактивное поведение. Python — язык программирования общего назначения. Переменная хранит значение. Функция объединяет команды в отдельный блок.
+Солнце — звезда в центре Солнечной системы. Земля вращается вокруг своей оси и обращается вокруг Солнца. Вода состоит из молекул H2O. Кислород необходим многим живым организмам для дыхания. Растения используют свет для фотосинтеза.
+Математика изучает числа, величины, формы и закономерности. Сумма — результат сложения. Разность — результат вычитания. Произведение — результат умножения. Частное — результат деления.`;
+function splitSentences(text){return text.replace(/\r/g," ").split(/(?<=[.!?…])\s+|\n+/u).map(s=>s.trim()).filter(s=>s.length>=18&&s.length<=650)}
+function addTextToDb(text){
+ db.trainedChars+=(text||"").length;
+ const words=normalize(text).split(" ").filter(w=>w.length>=2);
+ for(const w of words)db.words[w]=(db.words[w]||0)+1;
+ const sentences=splitSentences(text);
+ let added=0;
+ for(let s of sentences){if(db.snippets.length>=100000)break;let n=normalize(s);if(n.length<18)continue;db.snippets.push(s);added++}
+ return {words:words.length,sentences:added};
 }
-function evaluate(m,examples,maxN=1200){
- if(!examples.length)return NaN;
- let total=0,n=Math.min(maxN,examples.length),stride=Math.max(1,Math.floor(examples.length/n));
- for(let i=0;i<examples.length;i+=stride){let p=forward(m,examples[i].ctx).p;total-=Math.log(Math.max(p[examples[i].target],1e-12));}
- return total/Math.ceil(examples.length/stride);
-}
-function paramCount(m){return m.W1.length*m.W1[0].length+m.b1.length+m.W2.length*m.W2[0].length+m.b2.length}
-function updateStats(){
- let n=model?paramCount(model):0;
- $("params").textContent=n.toLocaleString();$("chars").textContent=$("corpus").value.length.toLocaleString();$("epochs").textContent=epochDone;$("loss").textContent=lastVal==null?"—":lastVal.toFixed(3);
- $("trainLoss").textContent=lastTrain==null?"—":lastTrain.toFixed(4);$("valLoss").textContent=lastVal==null?"—":lastVal.toFixed(4);$("steps").textContent=stepCount.toLocaleString();$("vocab").textContent=model?model.V:0;
- $("chatVocab").textContent=model?model.V:0;$("chatParams").textContent=n.toLocaleString();$("weightStatus").textContent=model?"Загружены":"Не загружены";
- $("state").textContent=model?"Нейронная сеть готова":"Модель не обучена";$("stateText").textContent=model?"Весов: "+n.toLocaleString()+" · Эпох: "+epochDone:"Добавь текст и запусти обучение.";
- $("modelInfo").textContent=model?"Prime v2 · "+model.V+" символов · "+n.toLocaleString()+" параметров · "+model.epochs+" эпох":"Модель пока не создана.";
-}
-function draw(canvas,vals){
- let ctx=canvas.getContext("2d"),w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
- canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- ctx.strokeStyle="#26344c";ctx.lineWidth=1;
- for(let i=1;i<5;i++){let y=i*h/5;ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-10,y);ctx.stroke()}
- if(vals.length<2){ctx.fillStyle="#91a0ba";ctx.font="12px system-ui";ctx.fillText("График появится после первых эпох",15,25);return}
- let min=Math.min(...vals),max=Math.max(...vals);if(max-min<.001)max=min+1;
- ctx.strokeStyle="#829cff";ctx.lineWidth=2;ctx.beginPath();
- vals.forEach((v,i)=>{let x=35+i*(w-50)/(vals.length-1),y=8+(max-v)/(max-min)*(h-25);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
- ctx.fillStyle="#91a0ba";ctx.font="10px system-ui";ctx.fillText("Loss",8,13);
-}
-function refreshCharts(){draw($("lossChart"),history);draw($("trainChart"),history)}
-async function train(){
- if(running)return;
- let text=$("corpus").value;
- if(text.length<100){alert("Добавь не менее 100 символов для обучения.");return}
- running=true;stopRequested=false;$("start").disabled=true;$("stop").disabled=false;
+async function startTraining(){
+ if(training)return;
+ if(!selectedFiles.length&&!sampleAdded){alert("Сначала выбери текстовый файл или нажми «Добавить встроенный учебный материал».");return}
+ training=true;showPage("learn");$("startLearn").disabled=true;$("bar").style.width="0%";$("percent").textContent="0%";
  try{
-  let H=+$("hidden").value,C=+$("context").value,epochs=+$("epochCount").value,lr=+$("lr").value;
-  let chars=[...new Set(text)];
-  if(chars.length>180){throw Error("Слишком большой алфавит для этой учебной версии (максимум 180 уникальных символов). Удали редкие символы или используй обычный текст.");}
-  model=buildModel(text,H,C);history=[];epochDone=0;stepCount=0;lastTrain=null;lastVal=null;
-  let cut=Math.max(C+2,Math.floor(text.length*.9));
-  let trainText=text.slice(0,cut),valText=text.slice(Math.max(0,cut-C));
-  let trainEx=exampleSet(trainText,model),valEx=exampleSet(valText,model);
-  if(trainEx.length<10)throw Error("Недостаточно обучающих примеров.");
-  log("Инициализация сети: "+model.V+" символов, "+H+" скрытых нейронов, контекст "+C+".");
-  log("Параметров: "+paramCount(model).toLocaleString());
-  log("Train: "+trainEx.length+" примеров; validation: "+valEx.length+".");
-  updateStats();
-  for(let ep=0;ep<epochs;ep++){
-   if(stopRequested)break;
-   for(let i=trainEx.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[trainEx[i],trainEx[j]]=[trainEx[j],trainEx[i]]}
-   let sum=0;
-   for(let i=0;i<trainEx.length;i++){
-    if(stopRequested)break;
-    sum+=trainOne(model,trainEx[i],lr);stepCount++;
-    if(i%300===0)await new Promise(r=>setTimeout(r,0));
+  let docs=[];
+  if(sampleAdded)docs.push({name:"Nikly starter knowledge.txt",text:builtin});
+  for(const f of selectedFiles){if(f.size>50*1024*1024)throw Error(f.name+": размер больше 50 МБ");docs.push({name:f.name,file:f})}
+  const total=docs.reduce((s,d)=>s+(d.file?d.file.size:d.text.length),0);let done=0,totWords=0,totSent=0;
+  log("Начато обучение. Файлов: "+docs.length+".");
+  for(let i=0;i<docs.length;i++){
+   let d=docs[i],text=d.text??await d.file.text();
+   log("Чтение: "+d.name+" ("+text.length.toLocaleString()+" символов).");
+   // Process in chunks so the page can repaint and the user can see progress.
+   const chunkSize=250000;
+   for(let p=0;p<text.length;p+=chunkSize){
+    let chunk=text.slice(p,p+chunkSize);
+    const r=addTextToDb(chunk);totWords+=r.words;totSent+=r.sentences;
+    done+=chunk.length;
+    let pct=Math.min(99,Math.round(done/Math.max(1,total)*100));
+    $("bar").style.width=pct+"%";$("percent").textContent=pct+"%";$("progressText").textContent="Обработано "+done.toLocaleString()+" из "+total.toLocaleString()+" символов";
+    updateStats();
+    await new Promise(resolve=>setTimeout(resolve,0));
    }
-   if(stopRequested)break;
-   lastTrain=sum/trainEx.length;lastVal=evaluate(model,valEx);
-   epochDone++;model.epochs=epochDone;model.steps=stepCount;
-   history.push(lastVal);model.lossHistory=history.slice();
-   let pct=Math.round(epochDone/epochs*100);
-   $("progress").style.width=pct+"%";$("progressPct").textContent=pct+"%";$("progressText").textContent="Эпоха "+epochDone+" из "+epochs;
-   updateStats();refreshCharts();
-   log("Эпоха "+epochDone+"/"+epochs+" · train loss "+lastTrain.toFixed(4)+" · val loss "+lastVal.toFixed(4));
-   await new Promise(r=>setTimeout(r,0));
+   log("Готово: "+d.name);
   }
-  log(stopRequested?"Обучение остановлено пользователем.":"Обучение завершено.");
-  $("stateText").textContent="Обучение завершено. Проверь генерацию и validation loss.";
- }catch(e){alert(e.message);log("ОШИБКА: "+e.message)}
- finally{running=false;$("start").disabled=false;$("stop").disabled=true;updateStats()}
+  saveDB();updateStats();$("bar").style.width="100%";$("percent").textContent="100%";$("progressText").textContent="Обучение завершено";
+  log("Обучение завершено. Добавлено словоупотреблений: "+totWords.toLocaleString()+", фрагментов: "+totSent.toLocaleString()+".");
+  addBubble("Я обработал новые материалы и добавил их в свою базу знаний. Теперь можешь задавать вопросы по загруженному тексту.","ai","Обучение завершено");
+  sampleAdded=false;selectedFiles=[];$("files").value="";$("fileInfo").textContent="Материалы обработаны и сохранены в базе Nikly.";
+ }catch(err){log("ОШИБКА: "+err.message);alert("Не удалось завершить обучение: "+err.message)}
+ finally{training=false;$("startLearn").disabled=false}
 }
-$("start").onclick=train;$("stop").onclick=()=>{stopRequested=true;$("progressText").textContent="Остановка после текущей операции..."};
-function sampleNext(probs,temp){
- let scaled=probs.map(p=>Math.log(Math.max(p,1e-12))/temp),max=Math.max(...scaled),a=scaled.map(v=>Math.exp(v-max)),sum=a.reduce((x,y)=>x+y,0),r=Math.random()*sum;
- for(let i=0;i<a.length;i++){r-=a[i];if(r<=0)return i}return a.length-1;
-}
-function generate(){
- if(!model){alert("Сначала обучи или загрузи модель.");return}
- let prompt=$("prompt").value;if(!prompt){alert("Введи начальный текст.");return}
- let len=Math.max(20,Math.min(500,+$("genLength").value||180)),temp=Math.max(.2,Math.min(2,+$("temperature").value||.8));
- let ids=[...prompt].map(c=>model.chars.indexOf(c));
- let unknown=ids.filter(x=>x<0).length;
- ids=ids.map(x=>x<0?0:x);
- let out=prompt;
- for(let i=0;i<len;i++){
-  let ctx=ids.slice(-model.C);while(ctx.length<model.C)ctx.unshift(0);
-  let p=forward(model,ctx).p,next=sampleNext(p,temp);
-  ids.push(next);out+=model.chars[next];
- }
- let wrap=document.createElement("div");wrap.className="msg ai";wrap.textContent=out+(unknown?"\n\n[Некоторые входные символы отсутствовали в словаре модели.]":"");
- $("messages").appendChild(wrap);$("messages").scrollTop=$("messages").scrollHeight;
-}
-$("generate").onclick=generate;
-function download(name,data){let blob=new Blob([JSON.stringify(data)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-$("saveModel").onclick=()=>{if(!model){alert("Нет обученной модели.");return}download("nikly-prime-v2-weights.json",model);log("Экспорт весов выполнен.")};
-$("loadModelBtn").onclick=()=>$("modelFile").click();
-$("modelFile").onchange=async e=>{
- let f=e.target.files[0];if(!f)return;
- try{
-  let m=JSON.parse(await f.text());
-  if(m.version!=="nikly-prime-v2-mlp"||!Array.isArray(m.chars)||!Array.isArray(m.W1)||!Array.isArray(m.W2)||!Array.isArray(m.b1)||!Array.isArray(m.b2))throw Error("Неподдерживаемый формат модели.");
-  let V=m.chars.length,H=m.H,C=m.C;
-  if(V<3||V>180||!Number.isInteger(H)||H<1||H>128||!Number.isInteger(C)||C<1||C>5||m.W1.length!==H||m.W2.length!==V||m.b1.length!==H||m.b2.length!==V||m.W1.some(r=>!Array.isArray(r)||r.length!==V*C||r.some(x=>!Number.isFinite(x)))||m.W2.some(r=>!Array.isArray(r)||r.length!==H||r.some(x=>!Number.isFinite(x)))||m.b1.some(x=>!Number.isFinite(x))||m.b2.some(x=>!Number.isFinite(x)))throw Error("Размеры или значения весов повреждены.");
-  model=m;epochDone=m.epochs||0;stepCount=m.steps||0;history=Array.isArray(m.lossHistory)?m.lossHistory.filter(Number.isFinite):[];lastVal=history.length?history[history.length-1]:null;lastTrain=null;
-  updateStats();refreshCharts();log("Загружены веса Prime v2.");
- }catch(err){alert("Не удалось загрузить модель: "+err.message)}
- e.target.value="";
-};
-updateDataInfo();updateStats();refreshCharts();
-</script>
-</body></html>
+$("startLearn").onclick=startTraining;
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(db)],{type:"application/json"}),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="nikly-prime-21-knowledge.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+$("importData").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.pairs)||!Array.isArray(x.facts)||!Array.isArray(x.snippets)||!x.words)throw Error("Неверный формат файла");db=x;saveDB();updateStats();renderLists();alert("Знания импортированы.")}catch(err){alert("Ошибка импорта: "+err.message)}e.target.value=""};
+$("clearData").onclick=()=>{if(!confirm("Удалить все сохранённые знания и вернуть стартовый набор?"))return;db={pairs:seedPairs.map(([q,a])=>({q,a})),facts:seedFacts.slice(),snippets:[],words:{},trainedChars:0};saveDB();updateStats();renderLists();log("База знаний сброшена.")};
+updateStats();renderLists();
+</script></body></html>
