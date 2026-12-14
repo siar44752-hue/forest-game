@@ -3,447 +3,425 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Руки от первого лица — детализированные</title>
+<title>Реалистичная рука от первого лица</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#7fc4e8;font:600 14px/1.35 system-ui,sans-serif;color:#0b2a3a}
+  html,body{margin:0;height:100%;overflow:hidden;background:#a9c7d8}
   canvas{display:block}
-  #hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#ffffffcc;padding:6px 14px;border-radius:10px;pointer-events:none;text-align:center}
-  #hint b{color:#b35a00}
+  #hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);
+        background:#ffffffd0;color:#123;padding:6px 14px;border-radius:10px;
+        font:600 13px system-ui,sans-serif;pointer-events:none}
 </style>
 </head>
 <body>
-<div id="hint">
-  <b>1</b> покой · <b>2</b> шевелить пальцами · <b>3</b> кулак · <b>4</b> хват · <b>5</b> удар/хлопок · мышь — осмотреться
-</div>
+<div id="hint"><b>1</b> покой · <b>2</b> раздвинуть · <b>3</b> кулак · <b>4</b> хват · <b>5</b> мах · мышь — осмотр</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 'use strict';
 const T = THREE;
 
-/* ================= РЕНДЕР / СЦЕНА ================= */
+/* ================= РЕНДЕР ================= */
 const ren = new T.WebGLRenderer({antialias:true});
 ren.setPixelRatio(Math.min(devicePixelRatio,2));
 ren.setSize(innerWidth, innerHeight);
 ren.outputEncoding = T.sRGBEncoding;
 ren.toneMapping = T.ACESFilmicToneMapping;
-ren.toneMappingExposure = 1.05;
+ren.toneMappingExposure = 1.02;
+ren.shadowMap.enabled = true;
+ren.shadowMap.type = T.PCFSoftShadowMap;
 document.body.appendChild(ren.domElement);
 
 const scene = new T.Scene();
-scene.background = new T.Color(0x7fc4e8);           // чистый голубой фон
+scene.background = new T.Color(0xa9c7d8);
 
-const cam = new T.PerspectiveCamera(62, innerWidth/innerHeight, 0.01, 50);
-cam.rotation.order = 'YXZ';
+const cam = new T.PerspectiveCamera(58, innerWidth/innerHeight, 0.01, 50);
 scene.add(cam);
 
-/* Свет: мягкий небесный + тёплый ключ спереди-сверху + холодная подсветка */
-scene.add(new T.HemisphereLight(0xffffff, 0x8aa0b0, 0.85));
-const key = new T.DirectionalLight(0xfff2dc, 1.15);
-key.position.set(0.6, 1.2, 0.8);
+/* ================= СВЕТ (мягкий студийный) ================= */
+scene.add(new T.HemisphereLight(0xffffff, 0x7f8f9a, 0.85));
+const key = new T.DirectionalLight(0xfff4e8, 1.15);
+key.position.set(0.7, 1.1, 0.9);
+key.castShadow = true;
+key.shadow.mapSize.set(1024,1024);
 scene.add(key);
-const rim = new T.DirectionalLight(0x9fd0ff, 0.5);
-rim.position.set(-1, 0.5, -1);
+const fill = new T.DirectionalLight(0xcfe4ff, 0.45);
+fill.position.set(-0.9, 0.3, 0.6);
+scene.add(fill);
+const rim = new T.DirectionalLight(0xffffff, 0.35);
+rim.position.set(0.2, 0.4, -1.0);
 scene.add(rim);
 
-/* ================= ПРОЦЕДУРНАЯ КОЖА ================= */
-/* Генерируем canvas-текстуру: базовый тон + шум + поры + мелкая складка.
-   Две текстуры: albedo и bump (для рельефа). */
-function makeSkinTextures(){
+/* ================= ПРОЦЕДУРНАЯ ТЕКСТУРА КОЖИ ================= */
+/* albedo (тёплый тон + неоднородность), bump (поры, складки, прожилки) */
+function makeSkin(){
   const S = 512;
   const alb = document.createElement('canvas'); alb.width = alb.height = S;
   const bmp = document.createElement('canvas'); bmp.width = bmp.height = S;
   const ac = alb.getContext('2d'), bc = bmp.getContext('2d');
-
-  // базовый тон кожи
-  ac.fillStyle = '#e3a983'; ac.fillRect(0,0,S,S);
+  ac.fillStyle = '#e6ac8a'; ac.fillRect(0,0,S,S);
   bc.fillStyle = '#808080'; bc.fillRect(0,0,S,S);
 
-  // крупные пятна тона (неоднородность)
   const imgA = ac.getImageData(0,0,S,S), imgB = bc.getImageData(0,0,S,S);
   const A = imgA.data, B = imgB.data;
-  // value-noise
-  function hash(x,y){ let n = x*374761393 + y*668265263; n = (n ^ (n>>13))*1274126177; return ((n ^ (n>>16))>>>0)/4294967295; }
-  function vnoise(x,y){
-    const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi;
+
+  function hash(x,y){ let n=x*374761393+y*668265263; n=(n^(n>>13))*1274126177; return ((n^(n>>16))>>>0)/4294967295; }
+  function vn(x,y){
+    const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
     const u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
-    const a=hash(xi,yi), b=hash(xi+1,yi), c=hash(xi,yi+1), d=hash(xi+1,yi+1);
+    const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);
     return a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v;
   }
-  function fbm(x,y){ return vnoise(x,y)*0.6 + vnoise(x*2.1,y*2.1)*0.3 + vnoise(x*4.3,y*4.3)*0.1; }
+  function fbm(x,y){ return vn(x,y)*0.6 + vn(x*2.1,y*2.1)*0.3 + vn(x*4.3,y*4.3)*0.1; }
 
-  // базовые цвета кожи (в RGB)
-  const base = [0xE3,0xA9,0x83];
-  for(let y=0;y<S;y++){
-    for(let x=0;x<S;x++){
-      const i=(y*S+x)*4;
-      const n1 = fbm(x*0.018, y*0.018);          // крупные пятна
-      const n2 = fbm(x*0.09,  y*0.09);           // средние
-      const n3 = fbm(x*0.45,  y*0.45);           // поры/шероховатость
-      const tone = 0.86 + n1*0.22;                // общий тон
-      const warmth = (n2-0.5)*0.10;               // краснота/желтизна
-      const pore = (n3-0.5)*0.10;                 // мелкая деталь
-
-      let r = base[0]*tone + warmth*120 + pore*40;
-      let g = base[1]*tone + warmth*40  + pore*30;
-      let b = base[2]*tone - warmth*30  + pore*20;
-      A[i]   = Math.max(0,Math.min(255,r));
-      A[i+1] = Math.max(0,Math.min(255,g));
-      A[i+2] = Math.max(0,Math.min(255,b));
-      A[i+3] = 255;
-
-      // bump: поры + складки
-      const bump = 128 + (n3-0.5)*90 + (n2-0.5)*30;
-      B[i]=B[i+1]=B[i+2]=Math.max(0,Math.min(255,bump));
-      B[i+3]=255;
-    }
+  const base=[0xE6,0xAC,0x8A];
+  for(let y=0;y<S;y++) for(let x=0;x<S;x++){
+    const i=(y*S+x)*4;
+    const n1=fbm(x*0.016,y*0.016), n2=fbm(x*0.08,y*0.08), n3=fbm(x*0.42,y*0.42);
+    const tone=0.88+n1*0.18, warm=(n2-0.5)*0.09, pore=(n3-0.5)*0.08;
+    A[i]   = Math.max(0,Math.min(255, base[0]*tone + warm*120 + pore*36));
+    A[i+1] = Math.max(0,Math.min(255, base[1]*tone + warm*40  + pore*28));
+    A[i+2] = Math.max(0,Math.min(255, base[2]*tone - warm*26  + pore*18));
+    A[i+3] = 255;
+    const bump = 128 + (n3-0.5)*80 + (n2-0.5)*26;
+    B[i]=B[i+1]=B[i+2]=Math.max(0,Math.min(255,bump)); B[i+3]=255;
   }
-  ac.putImageData(imgA,0,0);
-  bc.putImageData(imgB,0,0);
+  ac.putImageData(imgA,0,0); bc.putImageData(imgB,0,0);
 
-  // добавляем вены/прожилки на bump (тонкие извилистые линии)
-  bc.strokeStyle = 'rgba(255,255,255,0.35)';
-  bc.lineWidth = 1.2;
-  for(let k=0;k<18;k++){
-    bc.beginPath();
-    let x = Math.random()*S, y = Math.random()*S;
-    bc.moveTo(x,y);
-    for(let s=0;s<40;s++){
-      x += (Math.random()-0.5)*10;
-      y += (Math.random()-0.5)*10;
-      bc.lineTo(x,y);
-    }
+  // прожилки/вены на bump
+  bc.strokeStyle='rgba(255,255,255,0.38)'; bc.lineWidth=1.2;
+  for(let k=0;k<16;k++){
+    bc.beginPath(); let x=Math.random()*S,y=Math.random()*S; bc.moveTo(x,y);
+    for(let s=0;s<36;s++){ x+=(Math.random()-0.5)*9; y+=(Math.random()-0.5)*9; bc.lineTo(x,y); }
     bc.stroke();
   }
-  // лёгкие тёмные поры на albedo
-  ac.fillStyle = 'rgba(120,70,50,0.10)';
-  for(let k=0;k<2600;k++){
-    const x=Math.random()*S, y=Math.random()*S, r=Math.random()*1.1+0.3;
-    ac.beginPath(); ac.arc(x,y,r,0,6.283); ac.fill();
+  // складки-линии (ладони/сгибы)
+  bc.strokeStyle='rgba(70,70,70,0.30)'; bc.lineWidth=1.4;
+  for(let k=0;k<10;k++){
+    bc.beginPath(); let x=Math.random()*S,y=Math.random()*S; bc.moveTo(x,y);
+    for(let s=0;s<20;s++){ x+=(Math.random()-0.5)*16; y+=(Math.random()-0.5)*16; bc.lineTo(x,y); }
+    bc.stroke();
   }
+  // поры на albedo
+  ac.fillStyle='rgba(120,70,50,0.10)';
+  for(let k=0;k<2400;k++){ const x=Math.random()*S,y=Math.random()*S,r=Math.random()*1.1+0.3; ac.beginPath(); ac.arc(x,y,r,0,6.283); ac.fill(); }
 
-  const tAlb = new T.CanvasTexture(alb); tAlb.encoding = T.sRGBEncoding;
-  tAlb.wrapS = tAlb.wrapT = T.RepeatWrapping;
-  const tBmp = new T.CanvasTexture(bmp);
-  tBmp.wrapS = tBmp.wrapT = T.RepeatWrapping;
-  return { albedo:tAlb, bump:tBmp };
+  const tAlb=new T.CanvasTexture(alb); tAlb.encoding=T.sRGBEncoding; tAlb.wrapS=tAlb.wrapT=T.RepeatWrapping;
+  const tBmp=new T.CanvasTexture(bmp); tBmp.wrapS=tBmp.wrapT=T.RepeatWrapping;
+  return {alb:tAlb,bmp:tBmp};
 }
-const SKIN = makeSkinTextures();
+const SKT = makeSkin();
 
-/* Материал кожи (используется всеми частями руки) */
-function skinMat(){
+function skinMat(color, rough, bump){
   return new T.MeshStandardMaterial({
-    map: SKIN.albedo,
-    bumpMap: SKIN.bump,
-    bumpScale: 0.035,
-    roughness: 0.62,
-    metalness: 0.0,
-    color: 0xffffff
+    map: SKT.alb,
+    bumpMap: SKT.bmp,
+    bumpScale: bump===undefined?0.028:bump,
+    color: color===undefined?0xffffff:color,
+    roughness: rough===undefined?0.62:rough,
+    metalness: 0.0
   });
 }
-/* Ногти — чуть более глянцевые и светлые */
-const NAIL = new T.MeshStandardMaterial({
-  color: 0xf3d9c6,
-  roughness: 0.35,
-  metalness: 0.0,
-  bumpMap: SKIN.bump,
-  bumpScale: 0.01
+const SKIN      = skinMat(0xffffff, 0.62, 0.030);
+const SKIN_DARK = skinMat(0xdcbfae, 0.66, 0.032);
+const SKIN_TIP  = skinMat(0xffe9dc, 0.50, 0.018);
+const NAIL      = new T.MeshStandardMaterial({
+  color: 0xf6e2d6, roughness: 0.28, metalness: 0.0,
+  bumpMap: SKT.bmp, bumpScale: 0.006
+});
+const CUTICLE   = new T.MeshStandardMaterial({
+  color: 0xd9a98f, roughness: 0.55, metalness: 0.0
 });
 
-/* ================= ГЕОМЕТРИЯ ПАЛЬЦА ================= */
-/* Строим палец из 3 фаланг + суставов + ногтя.
-   Возвращаем группу; userData.j = [сустав0, сустав1, сустав2] для анимации сгиба. */
-function makeFinger(len, rad, isThumb){
-  const finger = new T.Group();
-  const mat = skinMat();
-  // длины фаланг: пропорции
-  const L = isThumb ? [len*0.42, len*0.32, len*0.26]
-                    : [len*0.44, len*0.31, len*0.25];
-  const R = [rad, rad*0.92, rad*0.82, rad*0.72]; // радиусы к кончику
-
-  let parent = finger;
-  const joints = [];
-  for(let i=0;i<3;i++){
-    const j = new T.Group();                 // сустав
-    j.position.y = (i===0?0:L[i-1]);
-    parent.add(j);
-    joints.push(j);
-
-    // фаланга — капсула (цилиндр + два сферических торца)
-    const cap = new T.Group();
-    const h = L[i];
-    // цилиндр
-    const cyl = new T.Mesh(new T.CylinderGeometry(R[i+1], R[i], h, 12, 4, true), mat);
-    cyl.position.y = h/2;
-    cyl.castShadow = true;
-    cap.add(cyl);
-    // сферические торцы (суставные утолщения)
-    const knuckleTop = new T.Mesh(new T.SphereGeometry(R[i], 14, 10), mat);
-    knuckleTop.position.y = 0;
-    knuckleTop.scale.set(1, 0.85, 1);
-    cap.add(knuckleTop);
-    const knuckleBot = new T.Mesh(new T.SphereGeometry(R[i+1], 14, 10), mat);
-    knuckleBot.position.y = h;
-    knuckleBot.scale.set(1, 0.9, 1);
-    cap.add(knuckleBot);
-    j.add(cap);
-
-    // на первом суставе — «костяшка» (утолщение снаружи)
-    if(i===0){
-      const kn = new T.Mesh(new T.SphereGeometry(rad*1.02, 14, 10), mat);
-      kn.position.set(0, 0.0, rad*0.35);
-      kn.scale.set(1.0, 0.9, 1.15);
-      j.add(kn);
-      // сухожилие-валик с тыльной стороны
-      const tendon = new T.Mesh(new T.CylinderGeometry(rad*0.18, rad*0.22, L[0]*0.9, 6), mat);
-      tendon.position.set(0, L[0]*0.45, rad*0.75);
-      tendon.rotation.x = 0.05;
-      j.add(tendon);
-    }
-
-    parent = j;
-  }
-
-  // ноготь на последней фаланге
-  const lastJ = joints[2];
-  const nail = new T.Mesh(new T.SphereGeometry(R[3]*0.92, 12, 8), NAIL);
-  nail.position.set(0, L[2]*0.72, -R[3]*0.55);
-  nail.scale.set(0.95, 0.38, 1.05);
-  lastJ.add(nail);
-  // кутикула
-  const cut = new T.Mesh(new T.TorusGeometry(R[3]*0.85, R[3]*0.08, 6, 12), skinMat());
-  cut.position.set(0, L[2]*0.55, -R[3]*0.5);
-  cut.rotation.x = Math.PI/2;
-  lastJ.add(cut);
-
-  finger.userData.j = joints;
-  return finger;
+/* ================= УТИЛИТЫ ================= */
+function capsule(r, len, mat, seg){
+  const g = new T.Group();
+  const s = seg||18;
+  const cyl = new T.Mesh(new T.CylinderGeometry(r, r, len, s, 1, false), mat);
+  cyl.position.y = len/2;
+  g.add(cyl);
+  const top = new T.Mesh(new T.SphereGeometry(r, s, Math.max(8,s*0.7), 0, Math.PI*2, 0, Math.PI/2), mat);
+  top.position.y = len;
+  g.add(top);
+  const bot = new T.Mesh(new T.SphereGeometry(r, s, Math.max(8,s*0.7), 0, Math.PI*2, Math.PI/2, Math.PI/2), mat);
+  bot.position.y = 0;
+  g.add(bot);
+  g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  return g;
 }
 
-/* ================= КИСТЬ ================= */
-/* Собираем ладонь (плоский параллелепипед со скруглениями), 4 пальца, большой палец.
-   Рука в локальной системе: ладонь смотрит в -Z (вперёд), пальцы вверх +Y, тыл в +Z. */
-function makeHand(){
-  const hand = new T.Group();
-  const mat = skinMat();
+/* ================= ПАЛЕЦ ================= */
+/* 3 фаланги с суставными утолщениями; кончик — подушечка + ногтевая пластина
+   + кутикула + боковые ногтевые валики. */
+function makeFinger(len, rad, isThumb){
+  const F = new T.Group();
+  const L = isThumb ? [len*0.44, len*0.33, len*0.23]
+                    : [len*0.43, len*0.33, len*0.24];
+  const R = [rad, rad*0.95, rad*0.89, rad*0.82];
 
-  // ---- ЛАДОНЬ ----
-  const palm = new T.Group();
-  // основная «подушка» ладони
-  const palmGeo = new T.BoxGeometry(0.085, 0.10, 0.032, 6, 8, 3);
-  // скруглим вершины вручную: вытянем углы к сферической форме
-  const pos = palmGeo.attributes.position;
-  for(let i=0;i<pos.count;i++){
-    let x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i);
-    // мягкое сужение к запястью (низ -Y) и расширение к пальцам (верх +Y)
-    const ty = (y/0.10)+0.5;             // 0..1
-    const widen = 0.82 + ty*0.28;
-    x *= widen;
-    // толщина ладони больше у основания, тоньше к пальцам
-    const thick = 1.05 - ty*0.35;
-    z *= thick;
-    // скругление в плане (по x,z) — приплюснутый эллипс
-    const rx = 0.042, rz = 0.016;
-    // тянем крайние вершины к эллипсу
-    const ex = x/rx, ez = z/rz;
-    const r = Math.hypot(ex, ez);
-    if(r>1){ x/=r; z/=r; }
-    // лёгкая вогнутость ладони (ямочка)
-    if(z<0){ z += 0.004 * (1 - (x/rx)*(x/rx)); }
-    pos.setXYZ(i, x, y, z);
+  let parent = F;
+  const joints = [];
+
+  for(let i=0;i<3;i++){
+    const J = new T.Group();
+    J.position.y = (i===0 ? 0 : L[i-1]);
+    parent.add(J);
+    joints.push(J);
+
+    const mat = (i===2) ? SKIN_TIP : SKIN;
+    const cap = capsule(R[i], L[i], mat);
+    cap.scale.set(1.06, 1.0, 0.92);
+    J.add(cap);
+
+    // суставное утолщение на стыке (с тыльной стороны)
+    if(i>0){
+      const kn = new T.Mesh(new T.SphereGeometry(R[i]*1.12, 16, 12), SKIN);
+      kn.position.set(0, 0, rad*0.28);
+      kn.scale.set(1.0, 0.85, 1.05);
+      J.add(kn);
+    }
+
+    // кончик: подушечка
+    if(i===2){
+      const pad = new T.Mesh(new T.SphereGeometry(R[3]*0.98, 18, 14), SKIN_TIP);
+      pad.position.set(0, L[2]*0.66, -R[3]*0.45);
+      pad.scale.set(1.02, 0.82, 0.92);
+      J.add(pad);
+    }
+
+    parent = J;
   }
-  palmGeo.computeVertexNormals();
-  const palmMesh = new T.Mesh(palmGeo, mat);
-  palmMesh.castShadow = true;
-  palm.add(palmMesh);
 
-  // тенар (подушечка большого пальца) — сферический бугор
-  const thenar = new T.Mesh(new T.SphereGeometry(0.026, 16, 12), mat);
-  thenar.position.set(0.032, -0.028, -0.006);
-  thenar.scale.set(1.0, 1.15, 0.7);
+  /* --- НОГОТЬ + КУТИКУЛА + ВАЛИКИ --- */
+  const last = joints[2];
+  const nr = R[3];
+
+  // ногтевая пластина (слегка выпуклая, вытянутая)
+  const nail = new T.Mesh(new T.SphereGeometry(nr*0.86, 18, 12), NAIL);
+  nail.position.set(0, L[2]*0.78, -nr*0.78);
+  nail.scale.set(0.86, 0.30, 1.05);
+  last.add(nail);
+
+  // кутикула (полумесяц у основания ногтя)
+  const cut = new T.Mesh(new T.TorusGeometry(nr*0.66, nr*0.10, 8, 18, Math.PI), CUTICLE);
+  cut.position.set(0, L[2]*0.60, -nr*0.66);
+  cut.rotation.x = Math.PI*0.52;
+  cut.scale.set(1.0, 1.0, 0.55);
+  last.add(cut);
+
+  // боковые валики вокруг ногтя
+  for(const s of [-1,1]){
+    const w = new T.Mesh(new T.CapsuleGeometry
+      ? new T.CapsuleGeometry(nr*0.08, L[2]*0.34, 6, 10)
+      : new T.CylinderGeometry(nr*0.08, nr*0.08, L[2]*0.34, 8), SKIN_DARK);
+    w.position.set(s*nr*0.72, L[2]*0.68, -nr*0.62);
+    w.rotation.x = -0.18;
+    last.add(w);
+  }
+
+  F.userData.j = joints;
+  return F;
+}
+
+/* ================= КИСТЬ (ладонь + предплечье) ================= */
+function makeHand(){
+  const H = new T.Group();
+
+  /* --- предплечье (сужается к кисти, слегка сплющено) --- */
+  const fore = new T.Group();
+  const fa = new T.Mesh(new T.CylinderGeometry(0.060, 0.088, 0.52, 28, 6), SKIN);
+  fa.position.y = -0.34;
+  fa.scale.z = 0.78;
+  fore.add(fa);
+  // локтевой/лучевой рельеф (два валика на тыле предплечья)
+  for(const s of [-1,1]){
+    const ridge = new T.Mesh(new T.CylinderGeometry(0.018, 0.024, 0.46, 12), SKIN);
+    ridge.position.set(s*0.030, -0.34, 0.036);
+    ridge.scale.z = 0.55;
+    fore.add(ridge);
+  }
+  // вены (тонкие извилистые трубки)
+  for(let k=0;k<3;k++){
+    const curve = new T.CatmullRomCurve3([
+      new T.Vector3(-0.02+k*0.02, -0.10, 0.052),
+      new T.Vector3( 0.01+k*0.015, -0.26, 0.058),
+      new T.Vector3(-0.01+k*0.02, -0.42, 0.052),
+      new T.Vector3( 0.02+k*0.01, -0.58, 0.044)
+    ]);
+    const vein = new T.Mesh(new T.TubeGeometry(curve, 24, 0.006, 6, false), SKIN_DARK);
+    fore.add(vein);
+  }
+  H.add(fore);
+
+  /* --- запястье --- */
+  const wrist = new T.Mesh(new T.CylinderGeometry(0.058, 0.062, 0.11, 26, 3), SKIN);
+  wrist.position.y = -0.055;
+  wrist.scale.z = 0.72;
+  H.add(wrist);
+  // шишка на запястье (тыльная)
+  const wb = new T.Mesh(new T.SphereGeometry(0.016, 12, 9), SKIN);
+  wb.position.set(0, -0.06, 0.034); wb.scale.set(1.5, 0.8, 0.6);
+  H.add(wb);
+
+  /* --- ладонь --- */
+  const palm = new T.Group();
+
+  // основа ладони — сплющенная сфера с лёгкой трапецией
+  const base = new T.Mesh(new T.SphereGeometry(0.090, 30, 24), SKIN);
+  base.scale.set(1.0, 1.08, 0.40);
+  base.position.y = 0.0;
+  palm.add(base);
+
+  // тенар (бугор большого пальца)
+  const thenar = new T.Mesh(new T.SphereGeometry(0.040, 18, 14), SKIN);
+  thenar.position.set(0.052, -0.030, -0.012);
+  thenar.scale.set(1.0, 1.25, 0.62);
   palm.add(thenar);
-  // гипотенар (подушечка с мизинцевой стороны)
-  const hypo = new T.Mesh(new T.SphereGeometry(0.020, 14, 10), mat);
-  hypo.position.set(-0.032, -0.022, 0.0);
-  hypo.scale.set(0.8, 1.2, 0.75);
+  // гипотенар (бугор мизинца)
+  const hypo = new T.Mesh(new T.SphereGeometry(0.032, 16, 12), SKIN);
+  hypo.position.set(-0.050, -0.020, -0.004);
+  hypo.scale.set(0.85, 1.3, 0.66);
   palm.add(hypo);
+  // впадина ладони
+  const hollow = new T.Mesh(new T.SphereGeometry(0.030, 16, 12), SKIN_DARK);
+  hollow.position.set(0.0, -0.006, -0.034);
+  hollow.scale.set(1.1, 1.25, 0.32);
+  palm.add(hollow);
 
-  // запястье — сужающийся цилиндр вниз
-  const wrist = new T.Mesh(new T.CylinderGeometry(0.030, 0.036, 0.09, 16, 4), mat);
-  wrist.position.set(0, -0.095, 0.0);
-  palm.add(wrist);
-  // костяная шишка запястья (тыльная)
-  const wristBone = new T.Mesh(new T.SphereGeometry(0.014, 10, 8), mat);
-  wristBone.position.set(0, -0.075, 0.018);
-  wristBone.scale.set(1.4, 0.8, 0.6);
-  palm.add(wristBone);
+  // складки ладони (3 линии жизни/сердца/головы) — тонкие валики
+  const lineMat = new T.MeshStandardMaterial({color:0xc98f72, roughness:0.7});
+  const mkLine = (pts, r)=>{
+    const c = new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],p[2])));
+    const m = new T.Mesh(new T.TubeGeometry(c, 20, r||0.0028, 5, false), lineMat);
+    palm.add(m);
+  };
+  mkLine([[0.045,-0.02,-0.040],[0.012,0.010,-0.042],[-0.010,0.040,-0.038]], 0.0030); // линия жизни
+  mkLine([[-0.050,0.020,-0.036],[-0.010,0.032,-0.040],[0.035,0.026,-0.034]], 0.0026); // сердца
+  mkLine([[-0.048,0.020,-0.036],[-0.005,0.004,-0.042],[0.045,-0.020,-0.038]], 0.0024); // головы
 
-  hand.add(palm);
+  H.add(palm);
 
-  // ---- ПАЛЬЦЫ ----
-  // Позиции оснований 4 пальцев вдоль верхнего края ладони
-  const fingerDefs = [
-    {x:-0.030, y: 0.050, len:0.078, rad:0.0090, name:'index'},   // указательный
-    {x:-0.010, y: 0.054, len:0.086, rad:0.0095, name:'middle'},  // средний
-    {x: 0.010, y: 0.052, len:0.080, rad:0.0088, name:'ring'},    // безымянный
-    {x: 0.028, y: 0.046, len:0.064, rad:0.0078, name:'pinky'}    // мизинец
+  /* --- пальцы --- */
+  const defs = [
+    {x:-0.050, y:0.080, len:0.112, rad:0.0235, name:'index'},
+    {x:-0.016, y:0.088, len:0.126, rad:0.0245, name:'middle'},
+    {x: 0.018, y:0.086, len:0.118, rad:0.0235, name:'ring'},
+    {x: 0.052, y:0.074, len:0.098, rad:0.0215, name:'pinky'}
   ];
   const fingers = {};
-  fingerDefs.forEach(d=>{
+  defs.forEach((d,i)=>{
     const f = makeFinger(d.len, d.rad, false);
-    f.position.set(d.x, d.y, 0.0);
-    // лёгкий естественный разворот пальцев
-    f.rotation.z = (d.x<0?-1:1) * 0.06;
-    f.rotation.x = -0.05; // чуть согнуты
-    // базовый сгиб по фалангам в покое
-    f.userData.j[0].rotation.x = -0.25;
-    f.userData.j[1].rotation.x = -0.45;
-    f.userData.j[2].rotation.x = -0.30;
-    hand.add(f);
+    f.position.set(d.x, d.y, 0);
+    // естественный веер и разная длина
+    f.rotation.z = ((i-1.5)/1.5) * 0.08;
+    f.rotation.x = -0.04;
+    // расслабленный сгиб
+    f.userData.j[0].rotation.x = -0.14;
+    f.userData.j[1].rotation.x = -0.22;
+    f.userData.j[2].rotation.x = -0.16;
+    H.add(f);
     fingers[d.name] = f;
   });
 
-  // ---- БОЛЬШОЙ ПАЛЕЦ ----
-  const thumb = makeFinger(0.062, 0.0105, true);
-  // противопоставление: отводим в сторону и разворачиваем
-  thumb.position.set(0.036, -0.020, -0.010);
-  thumb.rotation.z = 0.75;   // в сторону
-  thumb.rotation.x = -0.35;  // вперёд-вниз
-  thumb.rotation.y = -0.55;  // поворот ладонью к другим пальцам
-  thumb.userData.j[0].rotation.x = -0.15;
-  thumb.userData.j[1].rotation.x = -0.30;
-  thumb.userData.j[2].rotation.x = -0.25;
-  hand.add(thumb);
+  /* --- большой палец (противопоставлен) --- */
+  const thumb = makeFinger(0.092, 0.026, true);
+  thumb.position.set(0.068, -0.006, -0.006);
+  thumb.rotation.z = 0.95;
+  thumb.rotation.x = -0.22;
+  thumb.rotation.y = -0.45;
+  thumb.userData.j[0].rotation.x = -0.10;
+  thumb.userData.j[1].rotation.x = -0.18;
+  thumb.userData.j[2].rotation.x = -0.12;
+  H.add(thumb);
   fingers.thumb = thumb;
 
-  hand.userData.fingers = fingers;
-  return hand;
+  H.userData.fingers = fingers;
+  return H;
 }
 
-/* ================= ДВЕ РУКИ + КАМЕРА ================= */
+/* ================= РАЗМЕЩЕНИЕ РУК ================= */
 const rig = new T.Group();
 cam.add(rig);
 
-const handR = makeHand();
-handR.position.set( 0.14, -0.16, -0.34);
-handR.rotation.set(-0.35, -0.25, 0.12);
-handR.scale.setScalar(1.0);
-rig.add(handR);
-
-const handL = makeHand();
-handL.position.set(-0.14, -0.16, -0.34);
-handL.rotation.set(-0.35,  0.25, -0.12);
-handL.scale.setScalar(1.0);
-rig.add(handL);
+function place(hand, side){
+  hand.position.set(side*0.30, -0.33, -0.66);
+  hand.rotation.set(-0.50, side*0.28, side*-0.34);
+  if(side<0) hand.scale.x = -1;
+}
+const handR = makeHand(); place(handR,  1); rig.add(handR);
+const handL = makeHand(); place(handL, -1); rig.add(handL);
 
 /* ================= АНИМАЦИЯ ================= */
-let mode = 1;               // 1 покой, 2 шевелить, 3 кулак, 4 хват, 5 удар
-let swing = 0;              // фаза удара
-let swingT = 0;             // таймер удара
-let t0 = performance.now()/1000;
+let mode = 1, swingT = 0, swing = 0, t0 = 0;
+const st = { curl:0.14, spread:0.30, thumb:0.12 };
 
-function setMode(m){ mode = m; }
-
-/* Применяем сгибы пальцев к руке. curl — общий коэффициент сгиба (0..1),
-   spread — разведение пальцев, thumbCurl — отдельно для большого. */
-function poseHand(hand, curl, spread, thumbCurl, wiggle){
+function pose(hand, curl, spread, thumbCurl, wig){
   const F = hand.userData.fingers;
   const order = ['index','middle','ring','pinky'];
   order.forEach((name, i)=>{
-    const f = F[name];
-    const j = f.userData.j;
-    // фаланги сгибаются сильнее к концу
-    const c = curl;
-    const w = wiggle ? Math.sin(t0*3.0 + i*1.7)*0.08 : 0;
-    j[0].rotation.x = -0.15 - c*1.15 + w;
-    j[1].rotation.x = -0.20 - c*1.45 + w*0.8;
-    j[2].rotation.x = -0.15 - c*1.05 + w*0.6;
-    // разведение
-    f.rotation.z = ((i-1.5)/1.5) * spread * 0.35 + (i<2?-1:1)*0.04;
+    const f = F[name], j = f.userData.j;
+    const w = wig ? Math.sin(t0*2.6 + i*1.5)*0.05 : 0;
+    j[0].rotation.x = -0.10 - curl*1.05 + w;
+    j[1].rotation.x = -0.14 - curl*1.25 + w*0.7;
+    j[2].rotation.x = -0.10 - curl*0.90 + w*0.5;
+    f.rotation.z = ((i-1.5)/1.5) * spread * 0.42 + (i<2?-1:1)*0.045;
   });
-  const th = F.thumb;
-  const tj = th.userData.j;
-  tj[0].rotation.x = -0.10 - thumbCurl*0.9;
-  tj[1].rotation.x = -0.15 - thumbCurl*1.1;
-  tj[2].rotation.x = -0.10 - thumbCurl*0.8;
-  // большой палец слегка вращается при хвате
-  th.rotation.z = 0.75 + thumbCurl*0.15;
-  th.rotation.y = -0.55 + thumbCurl*0.35;
+  const th = F.thumb, tj = th.userData.j;
+  tj[0].rotation.x = -0.08 - thumbCurl*0.85;
+  tj[1].rotation.x = -0.12 - thumbCurl*1.05;
+  tj[2].rotation.x = -0.08 - thumbCurl*0.75;
+  th.rotation.z = 0.95 + thumbCurl*0.18;
+  th.rotation.y = -0.45 + thumbCurl*0.32;
 }
 
-/* Плавное сглаживание текущих параметров */
-const state = { curl:0, spread:0.35, thumb:0, wR:0, wL:0 };
-function updateHands(dt){
+function update(dt){
   t0 += dt;
-  let target = { curl:0, spread:0.35, thumb:0, wiggle:0 };
-  switch(mode){
-    case 1: // покой
-      target = { curl:0.10, spread:0.30, thumb:0.08, wiggle:0 };
-      break;
-    case 2: // шевелить пальцами
-      target = { curl:0.18, spread:0.55, thumb:0.15, wiggle:1 };
-      break;
-    case 3: // кулак
-      target = { curl:1.0, spread:0.05, thumb:0.85, wiggle:0 };
-      break;
-    case 4: // хват (средний сгиб, пальцы разведены)
-      target = { curl:0.55, spread:0.45, thumb:0.55, wiggle:0 };
-      break;
-    case 5: // удар/хлопок
-      target = { curl:0.25, spread:0.55, thumb:0.25, wiggle:0 };
-      break;
-  }
-  const k = 1 - Math.exp(-dt*10);
-  state.curl += (target.curl - state.curl)*k;
-  state.spread += (target.spread - state.spread)*k;
-  state.thumb += (target.thumb - state.thumb)*k;
+  let tg = {curl:0.14, spread:0.30, thumb:0.12, wig:0};
+  if(mode===2) tg = {curl:0.16, spread:0.78, thumb:0.14, wig:1};
+  if(mode===3) tg = {curl:0.98, spread:0.05, thumb:0.85, wig:0};
+  if(mode===4) tg = {curl:0.55, spread:0.42, thumb:0.55, wig:0};
+  if(mode===5) tg = {curl:0.25, spread:0.50, thumb:0.25, wig:0};
 
-  // удар: короткий импульс
-  if(swingT > 0){
+  const k = 1 - Math.exp(-dt*12);
+  st.curl   += (tg.curl   - st.curl)*k;
+  st.spread += (tg.spread - st.spread)*k;
+  st.thumb  += (tg.thumb  - st.thumb)*k;
+
+  if(swingT>0){
     swingT -= dt;
-    const p = 1 - swingT/0.22;           // 0..1
-    const pulse = Math.sin(p*Math.PI);   // 0..1..0
-    swing = pulse;
-  } else swing *= 0.8;
+    const p = 1 - swingT/0.26;
+    swing = Math.sin(p*Math.PI);
+  } else swing *= 0.75;
 
-  // правая рука — основной аниматор; левая — чуть отстаёт
-  poseHand(handR, state.curl + swing*0.15, state.spread, state.thumb, target.wiggle);
-  poseHand(handL, state.curl + swing*0.10, state.spread, state.thumb, target.wiggle);
+  pose(handR, st.curl + swing*0.18, st.spread, st.thumb, tg.wig);
+  pose(handL, st.curl + swing*0.12, st.spread, st.thumb, tg.wig);
 
-  // при ударе подкидываем руки вперёд-вверх
-  const punch = swing*0.10;
-  handR.position.set( 0.14 + swing*0.02, -0.16 + punch, -0.34 - swing*0.10);
-  handR.rotation.x = -0.35 - swing*0.35;
-  handL.position.set(-0.14 - swing*0.02, -0.16 + punch*0.6, -0.34 - swing*0.06);
-  handL.rotation.x = -0.35 - swing*0.25;
+  const up = swing*0.14, fw = swing*0.16;
+  handR.position.set( 0.30 + swing*0.02, -0.33 + up, -0.66 - fw);
+  handR.rotation.x = -0.50 - swing*0.45;
+  handL.position.set(-0.30 - swing*0.02, -0.33 + up*0.6, -0.66 - fw*0.7);
+  handL.rotation.x = -0.50 - swing*0.35;
 
-  // лёгкое дыхание (покачивание рук в покое)
-  const breathe = Math.sin(t0*1.6)*0.004;
-  handR.position.y += breathe;
-  handL.position.y -= breathe*0.6;
+  const br = Math.sin(t0*1.5)*0.006;
+  handR.position.y += br;
+  handL.position.y -= br*0.6;
 }
 
-/* ================= УПРАВЛЕНИЕ ================= */
+/* ================= ВВОД ================= */
 addEventListener('keydown', e=>{
-  if(e.code==='Digit1') setMode(1);
-  if(e.code==='Digit2') setMode(2);
-  if(e.code==='Digit3') setMode(3);
-  if(e.code==='Digit4') setMode(4);
-  if(e.code==='Digit5'){ swingT = 0.22; }
+  if(e.code==='Digit1') mode=1;
+  if(e.code==='Digit2') mode=2;
+  if(e.code==='Digit3') mode=3;
+  if(e.code==='Digit4') mode=4;
+  if(e.code==='Digit5') swingT=0.26;
 });
-
-// осмотр мышью (необязательно, но приятно)
-let mx=0, my=0, yaw=0, pitch=0;
+addEventListener('mousedown', e=>{ if(e.button===0) swingT=0.26; });
+let yaw=0,pitch=0;
 addEventListener('mousemove', e=>{
-  mx = (e.clientX/innerWidth - 0.5);
-  my = (e.clientY/innerHeight - 0.5);
-  yaw += (e.movementX||0)*0.0015;
-  pitch += (e.movementY||0)*0.0015;
-  pitch = Math.max(-0.5, Math.min(0.5, pitch));
-  cam.rotation.y = -yaw;
-  cam.rotation.x = -pitch;
+  yaw += (e.movementX||0)*0.0016;
+  pitch += (e.movementY||0)*0.0016;
+  pitch = Math.max(-0.45, Math.min(0.45, pitch));
+  cam.rotation.y = -yaw; cam.rotation.x = -pitch;
 });
-
 addEventListener('resize', ()=>{
   cam.aspect = innerWidth/innerHeight;
   cam.updateProjectionMatrix();
@@ -452,17 +430,12 @@ addEventListener('resize', ()=>{
 
 /* ================= ЦИКЛ ================= */
 let last = performance.now();
-function loop(now){
+(function loop(now){
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - last)/1000);
-  last = now;
-
-  updateHands(dt);
-
-  // руки всегда перед камерой — легкое покачивание при «дыхании»
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  update(dt);
   ren.render(scene, cam);
-}
-requestAnimationFrame(loop);
+})(performance.now());
 </script>
 </body>
 </html>
