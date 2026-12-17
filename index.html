@@ -1,441 +1,173 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Реалистичная рука от первого лица</title>
+<html lang="ru"><head><meta charset="utf-8"><title>ЛЕКСА 2 — самообучающийся ИИ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#a9c7d8}
-  canvas{display:block}
-  #hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);
-        background:#ffffffd0;color:#123;padding:6px 14px;border-radius:10px;
-        font:600 13px system-ui,sans-serif;pointer-events:none}
-</style>
-</head>
-<body>
-<div id="hint"><b>1</b> покой · <b>2</b> раздвинуть · <b>3</b> кулак · <b>4</b> хват · <b>5</b> мах · мышь — осмотр</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+:root{--bg:#0b0d1a;--p:#151831;--p2:#1d2142;--t:#e8eaff;--m:#8c92c4;--a:#7c5cff;--b:#27d3c3;--bd:#2a2f5c}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f1f2fb;--p:#fff;--p2:#e7e9fa;--t:#1b1e3a;--m:#5d6392;--bd:#d3d7f0}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--t);font:15px/1.45 system-ui,sans-serif;display:flex;justify-content:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#app{width:100%;max-width:780px;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--bd)}
+.orb{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--b),var(--a));box-shadow:0 0 22px var(--a);animation:pl 3s infinite}
+@keyframes pl{50%{box-shadow:0 0 34px var(--b)}}
+h1{font-size:18px;margin:0;letter-spacing:2px}.ver{font-size:12px;color:var(--b)}
+.st{margin-left:auto;text-align:right;font-size:12px;color:var(--m)}
+nav{display:flex;gap:6px;padding:8px 14px}
+nav button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--p);color:var(--m);font:inherit;cursor:pointer}
+nav button.on{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border-color:transparent}
+.tab{display:none;flex:1;min-height:0;flex-direction:column}.tab.on{display:flex}
+#log{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}
+.me{align-self:flex-end;background:linear-gradient(135deg,var(--a),#5a4bd6);color:#fff;border-bottom-right-radius:4px}
+.ai{align-self:flex-start;background:var(--p2);border-bottom-left-radius:4px}
+.tag{display:block;font-size:11px;color:var(--b);margin-top:6px}
+.fb button,.ask button{background:var(--p);color:var(--t);border:1px solid var(--bd);border-radius:14px;padding:3px 10px;margin:6px 6px 0 0;cursor:pointer;font:inherit;font-size:13px}
+.bar{display:flex;gap:8px;padding:10px 14px}
+input,textarea{flex:1;background:var(--p);color:var(--t);border:1px solid var(--bd);border-radius:12px;padding:11px;font:inherit;min-width:0}
+input[type=checkbox]{flex:none}
+.go{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;border:0;border-radius:12px;padding:10px 16px;font:inherit;cursor:pointer}
+.box{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--p);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.card h3{margin:0 0 8px;font-size:14px}.row{display:flex;gap:8px}
+.chips span{display:inline-block;background:var(--p2);border-radius:20px;padding:3px 10px;margin:3px;font-size:12px}
+.m{color:var(--m);font-size:12px}canvas{width:100%;display:block}
+.lg b{margin-right:12px;font-size:12px}
+</style></head><body><div id="app">
+<header><div class="orb"></div><div><h1>ЛЕКСА 2</h1><div class="ver" id="ver"></div></div><div class="st" id="stat"></div></header>
+<nav><button class="on" data-t="chat">Чат</button><button data-t="learn">Обучение</button><button data-t="brain">Мозг</button></nav>
+<section class="tab on" id="chat"><div id="log"></div><div class="bar"><input id="q" placeholder="Напиши Лексе…" autocomplete="off"><button class="go" id="send">➤</button></div></section>
+<section class="tab" id="learn"><div class="box">
+<div class="card"><h3>🔗 Учиться по ссылке</h3><div class="row"><input id="url" placeholder="https://ru.wikipedia.org/wiki/…"><button class="go" id="lu">Изучить</button></div>
+<p class="m" id="ls">Лекса скачивает страницу, режет на фразы, запоминает слова, связи и смысловые векторы.</p></div>
+<div class="card"><h3>🌐 Выучить тему из Википедии</h3><div class="row"><input id="wt" placeholder="например: чёрные дыры"><button class="go" id="lw">Учить</button></div></div>
+<div class="card"><h3>📝 Учиться по тексту</h3><textarea id="tx" rows="5" placeholder="Вставь любой текст…"></textarea><div class="row" style="margin-top:8px"><button class="go" id="lt">Изучить текст</button></div></div>
+<div class="card"><h3>⚙️ Автоматика</h3>
+<label><input type="checkbox" id="wk" checked> Если не знаю ответ — искать в Википедии и учиться</label><br>
+<label><input type="checkbox" id="chatlearn" checked> Учиться на моих сообщениях в чате</label><br>
+<label><input type="checkbox" id="auto"> Перечитывать сохранённые ссылки каждые 5 минут</label>
+<div id="src" class="m" style="margin-top:8px"></div></div>
+<div class="card"><h3>📜 Журнал обучения</h3><div id="lg" class="m"></div></div>
+<div class="card"><button class="go" id="rst" style="background:#c2415a">Стереть память</button></div>
+</div></section>
+<section class="tab" id="brain"><div class="box">
+<div class="card"><h3>📈 Как она обучается</h3><canvas id="ch" height="180"></canvas><div class="lg" id="lgd"></div><p class="m">Линии нормированы по высоте. Пунктир — доля 👍 в оценках ответов.</p></div>
+<div class="card"><h3>🕸 Карта связей слов</h3><canvas id="gr" height="300"></canvas></div>
+<div class="card"><h3>🧠 Частые слова</h3><div class="chips" id="top"></div></div>
+<div class="card"><h3>🔎 Соседи слова (по смыслу)</h3><div class="row"><input id="bw" placeholder="слово"><button class="go" id="bb">Показать</button></div><div class="chips" id="bl"></div></div>
+</div></section>
+</div>
 <script>
-'use strict';
-const T = THREE;
-
-/* ================= РЕНДЕР ================= */
-const ren = new T.WebGLRenderer({antialias:true});
-ren.setPixelRatio(Math.min(devicePixelRatio,2));
-ren.setSize(innerWidth, innerHeight);
-ren.outputEncoding = T.sRGBEncoding;
-ren.toneMapping = T.ACESFilmicToneMapping;
-ren.toneMappingExposure = 1.02;
-ren.shadowMap.enabled = true;
-ren.shadowMap.type = T.PCFSoftShadowMap;
-document.body.appendChild(ren.domElement);
-
-const scene = new T.Scene();
-scene.background = new T.Color(0xa9c7d8);
-
-const cam = new T.PerspectiveCamera(58, innerWidth/innerHeight, 0.01, 50);
-scene.add(cam);
-
-/* ================= СВЕТ (мягкий студийный) ================= */
-scene.add(new T.HemisphereLight(0xffffff, 0x7f8f9a, 0.85));
-const key = new T.DirectionalLight(0xfff4e8, 1.15);
-key.position.set(0.7, 1.1, 0.9);
-key.castShadow = true;
-key.shadow.mapSize.set(1024,1024);
-scene.add(key);
-const fill = new T.DirectionalLight(0xcfe4ff, 0.45);
-fill.position.set(-0.9, 0.3, 0.6);
-scene.add(fill);
-const rim = new T.DirectionalLight(0xffffff, 0.35);
-rim.position.set(0.2, 0.4, -1.0);
-scene.add(rim);
-
-/* ================= ПРОЦЕДУРНАЯ ТЕКСТУРА КОЖИ ================= */
-/* albedo (тёплый тон + неоднородность), bump (поры, складки, прожилки) */
-function makeSkin(){
-  const S = 512;
-  const alb = document.createElement('canvas'); alb.width = alb.height = S;
-  const bmp = document.createElement('canvas'); bmp.width = bmp.height = S;
-  const ac = alb.getContext('2d'), bc = bmp.getContext('2d');
-  ac.fillStyle = '#e6ac8a'; ac.fillRect(0,0,S,S);
-  bc.fillStyle = '#808080'; bc.fillRect(0,0,S,S);
-
-  const imgA = ac.getImageData(0,0,S,S), imgB = bc.getImageData(0,0,S,S);
-  const A = imgA.data, B = imgB.data;
-
-  function hash(x,y){ let n=x*374761393+y*668265263; n=(n^(n>>13))*1274126177; return ((n^(n>>16))>>>0)/4294967295; }
-  function vn(x,y){
-    const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
-    const u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
-    const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);
-    return a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v;
-  }
-  function fbm(x,y){ return vn(x,y)*0.6 + vn(x*2.1,y*2.1)*0.3 + vn(x*4.3,y*4.3)*0.1; }
-
-  const base=[0xE6,0xAC,0x8A];
-  for(let y=0;y<S;y++) for(let x=0;x<S;x++){
-    const i=(y*S+x)*4;
-    const n1=fbm(x*0.016,y*0.016), n2=fbm(x*0.08,y*0.08), n3=fbm(x*0.42,y*0.42);
-    const tone=0.88+n1*0.18, warm=(n2-0.5)*0.09, pore=(n3-0.5)*0.08;
-    A[i]   = Math.max(0,Math.min(255, base[0]*tone + warm*120 + pore*36));
-    A[i+1] = Math.max(0,Math.min(255, base[1]*tone + warm*40  + pore*28));
-    A[i+2] = Math.max(0,Math.min(255, base[2]*tone - warm*26  + pore*18));
-    A[i+3] = 255;
-    const bump = 128 + (n3-0.5)*80 + (n2-0.5)*26;
-    B[i]=B[i+1]=B[i+2]=Math.max(0,Math.min(255,bump)); B[i+3]=255;
-  }
-  ac.putImageData(imgA,0,0); bc.putImageData(imgB,0,0);
-
-  // прожилки/вены на bump
-  bc.strokeStyle='rgba(255,255,255,0.38)'; bc.lineWidth=1.2;
-  for(let k=0;k<16;k++){
-    bc.beginPath(); let x=Math.random()*S,y=Math.random()*S; bc.moveTo(x,y);
-    for(let s=0;s<36;s++){ x+=(Math.random()-0.5)*9; y+=(Math.random()-0.5)*9; bc.lineTo(x,y); }
-    bc.stroke();
-  }
-  // складки-линии (ладони/сгибы)
-  bc.strokeStyle='rgba(70,70,70,0.30)'; bc.lineWidth=1.4;
-  for(let k=0;k<10;k++){
-    bc.beginPath(); let x=Math.random()*S,y=Math.random()*S; bc.moveTo(x,y);
-    for(let s=0;s<20;s++){ x+=(Math.random()-0.5)*16; y+=(Math.random()-0.5)*16; bc.lineTo(x,y); }
-    bc.stroke();
-  }
-  // поры на albedo
-  ac.fillStyle='rgba(120,70,50,0.10)';
-  for(let k=0;k<2400;k++){ const x=Math.random()*S,y=Math.random()*S,r=Math.random()*1.1+0.3; ac.beginPath(); ac.arc(x,y,r,0,6.283); ac.fill(); }
-
-  const tAlb=new T.CanvasTexture(alb); tAlb.encoding=T.sRGBEncoding; tAlb.wrapS=tAlb.wrapT=T.RepeatWrapping;
-  const tBmp=new T.CanvasTexture(bmp); tBmp.wrapS=tBmp.wrapT=T.RepeatWrapping;
-  return {alb:tAlb,bmp:tBmp};
-}
-const SKT = makeSkin();
-
-function skinMat(color, rough, bump){
-  return new T.MeshStandardMaterial({
-    map: SKT.alb,
-    bumpMap: SKT.bmp,
-    bumpScale: bump===undefined?0.028:bump,
-    color: color===undefined?0xffffff:color,
-    roughness: rough===undefined?0.62:rough,
-    metalness: 0.0
-  });
-}
-const SKIN      = skinMat(0xffffff, 0.62, 0.030);
-const SKIN_DARK = skinMat(0xdcbfae, 0.66, 0.032);
-const SKIN_TIP  = skinMat(0xffe9dc, 0.50, 0.018);
-const NAIL      = new T.MeshStandardMaterial({
-  color: 0xf6e2d6, roughness: 0.28, metalness: 0.0,
-  bumpMap: SKT.bmp, bumpScale: 0.006
-});
-const CUTICLE   = new T.MeshStandardMaterial({
-  color: 0xd9a98f, roughness: 0.55, metalness: 0.0
-});
-
-/* ================= УТИЛИТЫ ================= */
-function capsule(r, len, mat, seg){
-  const g = new T.Group();
-  const s = seg||18;
-  const cyl = new T.Mesh(new T.CylinderGeometry(r, r, len, s, 1, false), mat);
-  cyl.position.y = len/2;
-  g.add(cyl);
-  const top = new T.Mesh(new T.SphereGeometry(r, s, Math.max(8,s*0.7), 0, Math.PI*2, 0, Math.PI/2), mat);
-  top.position.y = len;
-  g.add(top);
-  const bot = new T.Mesh(new T.SphereGeometry(r, s, Math.max(8,s*0.7), 0, Math.PI*2, Math.PI/2, Math.PI/2), mat);
-  bot.position.y = 0;
-  g.add(bot);
-  g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
-  return g;
-}
-
-/* ================= ПАЛЕЦ ================= */
-/* 3 фаланги с суставными утолщениями; кончик — подушечка + ногтевая пластина
-   + кутикула + боковые ногтевые валики. */
-function makeFinger(len, rad, isThumb){
-  const F = new T.Group();
-  const L = isThumb ? [len*0.44, len*0.33, len*0.23]
-                    : [len*0.43, len*0.33, len*0.24];
-  const R = [rad, rad*0.95, rad*0.89, rad*0.82];
-
-  let parent = F;
-  const joints = [];
-
-  for(let i=0;i<3;i++){
-    const J = new T.Group();
-    J.position.y = (i===0 ? 0 : L[i-1]);
-    parent.add(J);
-    joints.push(J);
-
-    const mat = (i===2) ? SKIN_TIP : SKIN;
-    const cap = capsule(R[i], L[i], mat);
-    cap.scale.set(1.06, 1.0, 0.92);
-    J.add(cap);
-
-    // суставное утолщение на стыке (с тыльной стороны)
-    if(i>0){
-      const kn = new T.Mesh(new T.SphereGeometry(R[i]*1.12, 16, 12), SKIN);
-      kn.position.set(0, 0, rad*0.28);
-      kn.scale.set(1.0, 0.85, 1.05);
-      J.add(kn);
-    }
-
-    // кончик: подушечка
-    if(i===2){
-      const pad = new T.Mesh(new T.SphereGeometry(R[3]*0.98, 18, 14), SKIN_TIP);
-      pad.position.set(0, L[2]*0.66, -R[3]*0.45);
-      pad.scale.set(1.02, 0.82, 0.92);
-      J.add(pad);
-    }
-
-    parent = J;
-  }
-
-  /* --- НОГОТЬ + КУТИКУЛА + ВАЛИКИ --- */
-  const last = joints[2];
-  const nr = R[3];
-
-  // ногтевая пластина (слегка выпуклая, вытянутая)
-  const nail = new T.Mesh(new T.SphereGeometry(nr*0.86, 18, 12), NAIL);
-  nail.position.set(0, L[2]*0.78, -nr*0.78);
-  nail.scale.set(0.86, 0.30, 1.05);
-  last.add(nail);
-
-  // кутикула (полумесяц у основания ногтя)
-  const cut = new T.Mesh(new T.TorusGeometry(nr*0.66, nr*0.10, 8, 18, Math.PI), CUTICLE);
-  cut.position.set(0, L[2]*0.60, -nr*0.66);
-  cut.rotation.x = Math.PI*0.52;
-  cut.scale.set(1.0, 1.0, 0.55);
-  last.add(cut);
-
-  // боковые валики вокруг ногтя
-  for(const s of [-1,1]){
-    const w = new T.Mesh(new T.CapsuleGeometry
-      ? new T.CapsuleGeometry(nr*0.08, L[2]*0.34, 6, 10)
-      : new T.CylinderGeometry(nr*0.08, nr*0.08, L[2]*0.34, 8), SKIN_DARK);
-    w.position.set(s*nr*0.72, L[2]*0.68, -nr*0.62);
-    w.rotation.x = -0.18;
-    last.add(w);
-  }
-
-  F.userData.j = joints;
-  return F;
-}
-
-/* ================= КИСТЬ (ладонь + предплечье) ================= */
-function makeHand(){
-  const H = new T.Group();
-
-  /* --- предплечье (сужается к кисти, слегка сплющено) --- */
-  const fore = new T.Group();
-  const fa = new T.Mesh(new T.CylinderGeometry(0.060, 0.088, 0.52, 28, 6), SKIN);
-  fa.position.y = -0.34;
-  fa.scale.z = 0.78;
-  fore.add(fa);
-  // локтевой/лучевой рельеф (два валика на тыле предплечья)
-  for(const s of [-1,1]){
-    const ridge = new T.Mesh(new T.CylinderGeometry(0.018, 0.024, 0.46, 12), SKIN);
-    ridge.position.set(s*0.030, -0.34, 0.036);
-    ridge.scale.z = 0.55;
-    fore.add(ridge);
-  }
-  // вены (тонкие извилистые трубки)
-  for(let k=0;k<3;k++){
-    const curve = new T.CatmullRomCurve3([
-      new T.Vector3(-0.02+k*0.02, -0.10, 0.052),
-      new T.Vector3( 0.01+k*0.015, -0.26, 0.058),
-      new T.Vector3(-0.01+k*0.02, -0.42, 0.052),
-      new T.Vector3( 0.02+k*0.01, -0.58, 0.044)
-    ]);
-    const vein = new T.Mesh(new T.TubeGeometry(curve, 24, 0.006, 6, false), SKIN_DARK);
-    fore.add(vein);
-  }
-  H.add(fore);
-
-  /* --- запястье --- */
-  const wrist = new T.Mesh(new T.CylinderGeometry(0.058, 0.062, 0.11, 26, 3), SKIN);
-  wrist.position.y = -0.055;
-  wrist.scale.z = 0.72;
-  H.add(wrist);
-  // шишка на запястье (тыльная)
-  const wb = new T.Mesh(new T.SphereGeometry(0.016, 12, 9), SKIN);
-  wb.position.set(0, -0.06, 0.034); wb.scale.set(1.5, 0.8, 0.6);
-  H.add(wb);
-
-  /* --- ладонь --- */
-  const palm = new T.Group();
-
-  // основа ладони — сплющенная сфера с лёгкой трапецией
-  const base = new T.Mesh(new T.SphereGeometry(0.090, 30, 24), SKIN);
-  base.scale.set(1.0, 1.08, 0.40);
-  base.position.y = 0.0;
-  palm.add(base);
-
-  // тенар (бугор большого пальца)
-  const thenar = new T.Mesh(new T.SphereGeometry(0.040, 18, 14), SKIN);
-  thenar.position.set(0.052, -0.030, -0.012);
-  thenar.scale.set(1.0, 1.25, 0.62);
-  palm.add(thenar);
-  // гипотенар (бугор мизинца)
-  const hypo = new T.Mesh(new T.SphereGeometry(0.032, 16, 12), SKIN);
-  hypo.position.set(-0.050, -0.020, -0.004);
-  hypo.scale.set(0.85, 1.3, 0.66);
-  palm.add(hypo);
-  // впадина ладони
-  const hollow = new T.Mesh(new T.SphereGeometry(0.030, 16, 12), SKIN_DARK);
-  hollow.position.set(0.0, -0.006, -0.034);
-  hollow.scale.set(1.1, 1.25, 0.32);
-  palm.add(hollow);
-
-  // складки ладони (3 линии жизни/сердца/головы) — тонкие валики
-  const lineMat = new T.MeshStandardMaterial({color:0xc98f72, roughness:0.7});
-  const mkLine = (pts, r)=>{
-    const c = new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[1],p[2])));
-    const m = new T.Mesh(new T.TubeGeometry(c, 20, r||0.0028, 5, false), lineMat);
-    palm.add(m);
-  };
-  mkLine([[0.045,-0.02,-0.040],[0.012,0.010,-0.042],[-0.010,0.040,-0.038]], 0.0030); // линия жизни
-  mkLine([[-0.050,0.020,-0.036],[-0.010,0.032,-0.040],[0.035,0.026,-0.034]], 0.0026); // сердца
-  mkLine([[-0.048,0.020,-0.036],[-0.005,0.004,-0.042],[0.045,-0.020,-0.038]], 0.0024); // головы
-
-  H.add(palm);
-
-  /* --- пальцы --- */
-  const defs = [
-    {x:-0.050, y:0.080, len:0.112, rad:0.0235, name:'index'},
-    {x:-0.016, y:0.088, len:0.126, rad:0.0245, name:'middle'},
-    {x: 0.018, y:0.086, len:0.118, rad:0.0235, name:'ring'},
-    {x: 0.052, y:0.074, len:0.098, rad:0.0215, name:'pinky'}
-  ];
-  const fingers = {};
-  defs.forEach((d,i)=>{
-    const f = makeFinger(d.len, d.rad, false);
-    f.position.set(d.x, d.y, 0);
-    // естественный веер и разная длина
-    f.rotation.z = ((i-1.5)/1.5) * 0.08;
-    f.rotation.x = -0.04;
-    // расслабленный сгиб
-    f.userData.j[0].rotation.x = -0.14;
-    f.userData.j[1].rotation.x = -0.22;
-    f.userData.j[2].rotation.x = -0.16;
-    H.add(f);
-    fingers[d.name] = f;
-  });
-
-  /* --- большой палец (противопоставлен) --- */
-  const thumb = makeFinger(0.092, 0.026, true);
-  thumb.position.set(0.068, -0.006, -0.006);
-  thumb.rotation.z = 0.95;
-  thumb.rotation.x = -0.22;
-  thumb.rotation.y = -0.45;
-  thumb.userData.j[0].rotation.x = -0.10;
-  thumb.userData.j[1].rotation.x = -0.18;
-  thumb.userData.j[2].rotation.x = -0.12;
-  H.add(thumb);
-  fingers.thumb = thumb;
-
-  H.userData.fingers = fingers;
-  return H;
-}
-
-/* ================= РАЗМЕЩЕНИЕ РУК ================= */
-const rig = new T.Group();
-cam.add(rig);
-
-function place(hand, side){
-  hand.position.set(side*0.30, -0.33, -0.66);
-  hand.rotation.set(-0.50, side*0.28, side*-0.34);
-  if(side<0) hand.scale.x = -1;
-}
-const handR = makeHand(); place(handR,  1); rig.add(handR);
-const handL = makeHand(); place(handL, -1); rig.add(handL);
-
-/* ================= АНИМАЦИЯ ================= */
-let mode = 1, swingT = 0, swing = 0, t0 = 0;
-const st = { curl:0.14, spread:0.30, thumb:0.12 };
-
-function pose(hand, curl, spread, thumbCurl, wig){
-  const F = hand.userData.fingers;
-  const order = ['index','middle','ring','pinky'];
-  order.forEach((name, i)=>{
-    const f = F[name], j = f.userData.j;
-    const w = wig ? Math.sin(t0*2.6 + i*1.5)*0.05 : 0;
-    j[0].rotation.x = -0.10 - curl*1.05 + w;
-    j[1].rotation.x = -0.14 - curl*1.25 + w*0.7;
-    j[2].rotation.x = -0.10 - curl*0.90 + w*0.5;
-    f.rotation.z = ((i-1.5)/1.5) * spread * 0.42 + (i<2?-1:1)*0.045;
-  });
-  const th = F.thumb, tj = th.userData.j;
-  tj[0].rotation.x = -0.08 - thumbCurl*0.85;
-  tj[1].rotation.x = -0.12 - thumbCurl*1.05;
-  tj[2].rotation.x = -0.08 - thumbCurl*0.75;
-  th.rotation.z = 0.95 + thumbCurl*0.18;
-  th.rotation.y = -0.45 + thumbCurl*0.32;
-}
-
-function update(dt){
-  t0 += dt;
-  let tg = {curl:0.14, spread:0.30, thumb:0.12, wig:0};
-  if(mode===2) tg = {curl:0.16, spread:0.78, thumb:0.14, wig:1};
-  if(mode===3) tg = {curl:0.98, spread:0.05, thumb:0.85, wig:0};
-  if(mode===4) tg = {curl:0.55, spread:0.42, thumb:0.55, wig:0};
-  if(mode===5) tg = {curl:0.25, spread:0.50, thumb:0.25, wig:0};
-
-  const k = 1 - Math.exp(-dt*12);
-  st.curl   += (tg.curl   - st.curl)*k;
-  st.spread += (tg.spread - st.spread)*k;
-  st.thumb  += (tg.thumb  - st.thumb)*k;
-
-  if(swingT>0){
-    swingT -= dt;
-    const p = 1 - swingT/0.26;
-    swing = Math.sin(p*Math.PI);
-  } else swing *= 0.75;
-
-  pose(handR, st.curl + swing*0.18, st.spread, st.thumb, tg.wig);
-  pose(handL, st.curl + swing*0.12, st.spread, st.thumb, tg.wig);
-
-  const up = swing*0.14, fw = swing*0.16;
-  handR.position.set( 0.30 + swing*0.02, -0.33 + up, -0.66 - fw);
-  handR.rotation.x = -0.50 - swing*0.45;
-  handL.position.set(-0.30 - swing*0.02, -0.33 + up*0.6, -0.66 - fw*0.7);
-  handL.rotation.x = -0.50 - swing*0.35;
-
-  const br = Math.sin(t0*1.5)*0.006;
-  handR.position.y += br;
-  handL.position.y -= br*0.6;
-}
-
-/* ================= ВВОД ================= */
-addEventListener('keydown', e=>{
-  if(e.code==='Digit1') mode=1;
-  if(e.code==='Digit2') mode=2;
-  if(e.code==='Digit3') mode=3;
-  if(e.code==='Digit4') mode=4;
-  if(e.code==='Digit5') swingT=0.26;
-});
-addEventListener('mousedown', e=>{ if(e.button===0) swingT=0.26; });
-let yaw=0,pitch=0;
-addEventListener('mousemove', e=>{
-  yaw += (e.movementX||0)*0.0016;
-  pitch += (e.movementY||0)*0.0016;
-  pitch = Math.max(-0.45, Math.min(0.45, pitch));
-  cam.rotation.y = -yaw; cam.rotation.x = -pitch;
-});
-addEventListener('resize', ()=>{
-  cam.aspect = innerWidth/innerHeight;
-  cam.updateProjectionMatrix();
-  ren.setSize(innerWidth, innerHeight);
-});
-
-/* ================= ЦИКЛ ================= */
-let last = performance.now();
-(function loop(now){
-  requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now-last)/1000); last = now;
-  update(dt);
-  ren.render(scene, cam);
-})(performance.now());
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id),D=64;
+const E=()=>({w:{},f:{},n:{},c:{},s:[],src:[],ev:0,v:{},vn:0,nw:0,lk:0,h:[],fb:{up:0,dn:0},ctx:[],lg:[]});
+let S=E();
+const save=()=>{try{localStorage.setItem('lexa2',JSON.stringify(S,(k,v)=>k[0]=='_'?undefined:v))}catch(e){}};
+try{const r=localStorage.getItem('lexa2');if(r)S=Object.assign(E(),JSON.parse(r))}catch(e){}
+const STOP=new Set('это как что для или так его она они был была были при над под про без все всё вот уже еще ещё чем где там тут the and for быть есть этот эти тот'.split(' '));
+const tok=t=>t.toLowerCase().match(/[а-яёa-z0-9-]+/g)||[];
+const SUF='иями,ями,ами,ому,ему,ыми,ими,его,ого,ией,ется,ются,ать,ять,ить,еть,ий,ый,ой,ая,яя,ое,ее,ие,ые,ых,их,ом,ем,ам,ям,ах,ях,ов,ев,ей,ою,ею,ию,ью,ую,юю,ть,ет,ут,ют,ит,ат,ят,ла,ли,ло,ing,ed,es,ы,и,а,я,у,ю,е,о,ь,й,s'.split(',').sort((a,b)=>b.length-a.length);
+const st=w=>{if(w.length<4)return w;for(const e of SUF)if(w.endsWith(e)&&w.length-e.length>=3)return w.slice(0,-e.length);return w};
+const hs=w=>{let h=2166136261;for(let i=0;i<w.length;i++){h^=w.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const RC=new Map();
+const ri=w=>{let r=RC.get(w);if(r)return r;let h=hs(w);r=[];for(let i=0;i<6;i++){h=Math.imul(h^(h>>>15),2246822519)>>>0;r.push([(h>>>4)%D,(h>>>2)&1?1:-1])}RC.set(w,r);return r};
+function bump(o,a,b){const m=o[a]||(o[a]={});if(!m[b]){m[b]=0;if(o===S.c)S.lk++}m[b]++}
+const acc=()=>{const n=S.fb.up+S.fb.dn;return n?Math.round(100*S.fb.up/n):null};
+function pushH(){S.h.push({w:S.nw,s:S.s.length,l:S.lk,a:acc()});if(S.h.length>120)S.h=S.h.filter((_,i)=>i%2==0)}
+function lg(t){S.lg.push(new Date().toLocaleTimeString().slice(0,5)+' '+t);if(S.lg.length>8)S.lg.shift()}
+function learn(text){let added=0,nw=S.nw;
+ for(const s of text.replace(/\s+/g,' ').split(/(?<=[.!?…])\s+/)){const t=tok(s);if(t.length<4||t.length>40)continue;
+  if(S.s.some(x=>x.t===s))continue;
+  const ts=t.filter(w=>w.length>2&&!STOP.has(w)).map(st);
+  S.s.push({t:s,k:[...new Set(ts)],r:0});added++;
+  t.forEach((w,i)=>{if(!S.w[w])S.nw++;S.w[w]=(S.w[w]||0)+1;if(i<t.length-1)bump(S.n,w,t[i+1]);
+   for(let j=i+1;j<=i+3&&j<t.length;j++)if(w.length>2&&t[j].length>2&&!STOP.has(w)&&!STOP.has(t[j])&&w!==t[j]){bump(S.c,w,t[j]);bump(S.c,t[j],w)}});
+  ts.forEach((a,i)=>{S.f[a]=(S.f[a]||0)+1;if(!S.v[a]){if(S.vn>5000)return;S.v[a]=new Array(D).fill(0);S.vn++}
+   for(let j=Math.max(0,i-3);j<Math.min(ts.length,i+4);j++)if(j!==i)for(const[p,g]of ri(ts[j]))S.v[a][p]+=g})}
+ if(S.s.length>2500)S.s=S.s.slice(-2500);
+ S.ev++;pushH();save();draw();return{added,nw:S.nw-nw}}
+try{if(!localStorage.getItem('lexa2')){const o=localStorage.getItem('lexa1');if(o){const old=JSON.parse(o);learn(old.s.map(x=>x.t).join(' '));S.src=old.src||[]}}}catch(e){}
+function emb(pairs){const v=new Array(D).fill(0);for(const[k,wt]of pairs){const a=S.v[k];if(!a)continue;const n=Math.hypot(...a)||1,idf=1/Math.log(2+(S.f[k]||1));for(let i=0;i<D;i++)v[i]+=a[i]/n*wt*idf}return v}
+function cos(a,b){let d=0,x=0,y=0;for(let i=0;i<D;i++){d+=a[i]*b[i];x+=a[i]*a[i];y+=b[i]*b[i]}return d/(Math.sqrt(x*y)||1)}
+function semb(s){if(s._v!==S.ev){s._e=emb(s.k.map(k=>[k,1]));s._v=S.ev}return s._e}
+const nb=(w,k)=>Object.entries(S.c[w]||{}).sort((a,b)=>b[1]-a[1]).slice(0,k).map(e=>e[0]);
+const pick=o=>{let t=0;for(const k in o)t+=o[k];let r=Math.random()*t;for(const k in o){r-=o[k];if(r<=0)return k}};
+function gen(seed){let w=seed,o=[w];for(let i=0;i<13;i++){const n=S.n[w];if(!n)break;w=pick(n);o.push(w)}const s=o.join(' ');return s[0].toUpperCase()+s.slice(1)+'.'}
+const kwOf=(s,qs)=>tok(s.t).find(w=>w.length>4&&!STOP.has(w)&&!qs.includes(w)&&S.w[w]>0);
+function reply(q){
+ const qs=tok(q).filter(w=>w.length>2&&!STOP.has(w));
+ if(/^(привет|здравств|хай|добрый)/i.test(q))return{t:'Привет! Я Лекса — учусь на всём, что ты мне даёшь. Кинь ссылку во вкладке «Обучение» 🌱'};
+ if(!S.s.length)return{t:'Я пока пустая. Дай ссылку или текст во вкладке «Обучение» — или спроси что-нибудь, поищу в Википедии.',unk:1,qs};
+ const useC=qs.length<2||/(^|\s)(это|он|она|оно|они|его|её|их|там|тогда|почему)(\s|$|\?)/i.test(q),ctx=useC?S.ctx:[];
+ const pairs=[...qs.map(w=>[st(w),1]),...ctx.map(w=>[st(w),.5])],ex=[];
+ qs.forEach(w=>nb(w,3).forEach(n=>ex.push([st(n),.3])));
+ const qv=emb([...pairs,...ex]),qk=new Set(qs.map(st)),ck=new Set(ctx.map(st)),ek=new Set(ex.map(p=>p[0]));
+ const sc=S.s.map((s,i)=>{let kw=0;for(const k of s.k){if(qk.has(k))kw+=1;else if(ck.has(k))kw+=.4;else if(ek.has(k))kw+=.25}
+  let v=kw/(Math.sqrt(s.k.length||1)*.5+1)+1.2*Math.max(0,cos(qv,semb(s)));
+  return[v*(1+.25*Math.max(-3,Math.min(3,s.r||0))),i]}).sort((a,b)=>b[0]-a[0]);
+ if(qs.length)S.ctx=qs.slice(0,6);
+ const[b,i]=sc[0];
+ if(b<.3){const kn=qs.filter(w=>S.w[w]);return kn.length?{t:gen(kn[0]),n:'🎲 точного знания нет, собрала из связей слов',gen:1,qs}:{t:'Про это я пока не знаю 🤔',unk:1,qs}}
+ if(b<.6&&sc[1]){const a=kwOf(S.s[i],qs),c=kwOf(S.s[sc[1][1]],qs);
+  if(a&&c&&a!==c)return{t:'Я не уверена, что ты имеешь в виду. Уточни: ты про «'+a+'» или про «'+c+'»?',ask:[a,c],q,n:'уверенность '+Math.round(b*80)+'%'}}
+ let t=S.s[i].t,ids=[i];const j=sc[1]?sc[1][1]:-1;
+ if(j>=0&&sc[1][0]>=.7*b&&!t.includes(S.s[j].t)){t+=' '+S.s[j].t;ids.push(j)}
+ const rel=[...new Set(qs.flatMap(w=>nb(w,3)))].slice(0,5);
+ return{t,ids,n:'🕸 связи: '+(rel.join(', ')||'—')+' · уверенность '+Math.min(99,Math.round(b*80))+'%'+(ctx.length?' · помню контекст':'')}}
+async function wiki(q){const c=new AbortController();setTimeout(()=>c.abort(),12000);
+ const r=await fetch('https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&format=json&origin=*',{signal:c.signal});
+ const j=await r.json();return Object.values(j.query.pages)[0].extract}
+function add(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('log').appendChild(d);$('log').scrollTop=1e9;return d}
+function render(d,r){d.textContent=r.t;
+ if(r.n){const g=document.createElement('span');g.className='tag';g.textContent=r.n;d.appendChild(g)}
+ if(r.ask){const a=document.createElement('div');a.className='ask';r.ask.forEach(w=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>say(r.q+' '+w);a.appendChild(b)});d.appendChild(a)}
+ if(r.ids||r.gen){const f=document.createElement('div');f.className='fb';
+  [['👍',1],['👎',-1]].forEach(([e,v])=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{
+   (r.ids||[]).forEach(i=>{if(S.s[i])S.s[i].r=(S.s[i].r||0)+v});v>0?S.fb.up++:S.fb.dn++;
+   if(r.gen&&v>0)learn(r.t);lg((v>0?'👍':'👎')+' оценка ответа');pushH();save();draw();f.remove()};f.appendChild(b)});d.appendChild(f)}
+ $('log').scrollTop=1e9}
+async function say(q){add('me',q);const d=add('ai','…');let r=reply(q);
+ if(r.unk&&$('wk').checked&&r.qs&&r.qs.length){d.textContent='Не знаю — ищу в Википедии…';
+  try{const x=await wiki(r.qs.join(' '));if(x){const a=learn(x);lg('Википедия: «'+r.qs.join(' ')+'» +'+a.added+' фраз');r=reply(q);r.n=(r.n||'')+' · 🌐 выучено из Википедии'}else r.t+=' (в Википедии тоже пусто)'}
+  catch(e){r.t+='\nПоиск в Википедии недоступен — нет сети. Дай мне текст или ссылку.'}}
+ render(d,r);if($('chatlearn').checked&&tok(q).length>3&&!/\?$/.test(q))learn(q+'.')}
+const ask=()=>{const q=$('q').value.trim();if(q){$('q').value='';say(q)}};
+$('send').onclick=ask;$('q').onkeydown=e=>{if(e.key==='Enter')ask()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on');if(b.dataset.t=='brain')setTimeout(()=>{chart();graph()},30)});
+async function fromUrl(u,quiet){try{const c=new AbortController();setTimeout(()=>c.abort(),15000);const r=await fetch('https://r.jina.ai/'+u,{signal:c.signal});if(!r.ok)throw 0;
+  const a=learn((await r.text()).replace(/[#*>\[\]()|`]/g,' '));if(!S.src.includes(u)){S.src.push(u);save()}lg('Страница: +'+a.added+' фраз');draw();
+  if(!quiet)$('ls').textContent='✅ Выучено: +'+a.added+' фраз, +'+a.nw+' новых слов.'}
+ catch(e){if(!quiet)$('ls').textContent='⚠️ Не удалось скачать. Открой файл через GitHub Pages или локально (в предпросмотре сеть закрыта) либо вставь текст.'}}
+$('lu').onclick=()=>{const u=$('url').value.trim();if(!/^https?:\/\//.test(u)){$('ls').textContent='Нужна ссылка с https://';return}$('ls').textContent='Читаю страницу…';fromUrl(u)};
+$('lw').onclick=async()=>{const t=$('wt').value.trim();if(!t)return;$('ls').textContent='Ищу в Википедии…';try{const a=learn(await wiki(t));lg('Википедия: «'+t+'»');$('ls').textContent='✅ +'+a.added+' фраз, +'+a.nw+' слов.'}catch(e){$('ls').textContent='⚠️ Википедия недоступна (нет сети).'}};
+$('lt').onclick=()=>{const t=$('tx').value.trim();if(!t)return;const a=learn(t);lg('Текст: +'+a.added+' фраз');$('ls').textContent='✅ +'+a.added+' фраз, +'+a.nw+' слов.';$('tx').value=''};
+$('rst').onclick=()=>{if($('rst').dataset.s){S=E();save();draw();$('rst').textContent='Стереть память';delete $('rst').dataset.s}else{$('rst').dataset.s=1;$('rst').textContent='Точно? Нажми ещё раз'}};
+$('bb').onclick=()=>{const w=st($('bw').value.trim().toLowerCase()),v=S.v[w];if(!v){$('bl').innerHTML='<span>Такого слова нет</span>';return}
+ const ev=emb([[w,1]]),r=Object.keys(S.v).filter(k=>k!==w).map(k=>[k,cos(ev,emb([[k,1]]))]).sort((a,b)=>b[1]-a[1]).slice(0,12);
+ $('bl').innerHTML=r.map(x=>'<span>'+x[0]+' '+Math.round(x[1]*100)+'%</span>').join('')};
+const cs=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function chart(){const c=$('ch'),dp=devicePixelRatio||1,w=c.clientWidth,h=180;c.width=w*dp;c.height=h*dp;const x=c.getContext('2d');x.scale(dp,dp);const H=S.h;
+ if(H.length<2){x.fillStyle=cs('--m');x.font='13px system-ui';x.fillText('Данных мало — выучи что-нибудь',12,90);$('lgd').innerHTML='';return}
+ x.strokeStyle=cs('--bd');x.strokeRect(8,8,w-16,h-16);
+ const L=[['w',cs('--a'),'слов'],['s',cs('--b'),'фраз'],['l','#f5a623','связей']];
+ L.forEach(([k,col])=>{const mx=Math.max(...H.map(p=>p[k]))||1;x.strokeStyle=col;x.lineWidth=2;x.beginPath();H.forEach((p,i)=>{const X=12+i*(w-24)/(H.length-1),Y=h-14-(p[k]/mx)*(h-30);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()});
+ x.strokeStyle='#4ade80';x.setLineDash([5,4]);x.beginPath();let n0=0;H.forEach((p,i)=>{if(p.a==null)return;const X=12+i*(w-24)/(H.length-1),Y=h-14-(p.a/100)*(h-30);n0++?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();x.setLineDash([]);
+ const l=H[H.length-1];$('lgd').innerHTML=L.map(a=>'<b style="color:'+a[1]+'">● '+a[2]+' '+l[a[0]].toLocaleString()+'</b>').join('')+'<b style="color:#4ade80">┄ точность '+(l.a==null?'—':l.a+'%')+'</b>'}
+function graph(){const c=$('gr'),dp=devicePixelRatio||1,w=c.clientWidth,h=300;c.width=w*dp;c.height=h*dp;const x=c.getContext('2d');x.scale(dp,dp);
+ const top=Object.entries(S.w).filter(e=>e[0].length>3&&!STOP.has(e[0])).sort((a,b)=>b[1]-a[1]).slice(0,36).map(e=>e[0]);
+ if(top.length<3){x.fillStyle=cs('--m');x.font='13px system-ui';x.fillText('Пока нет связей',12,150);return}
+ const N=top.map((t,i)=>({t,x:w/2+Math.cos(i)*w/3,y:h/2+Math.sin(i*1.7)*h/3,vx:0,vy:0,m:S.w[t]})),Ed=[];
+ N.forEach((a,i)=>N.forEach((b,j)=>{if(j>i&&(S.c[a.t]||{})[b.t])Ed.push([a,b,S.c[a.t][b.t]])}));
+ for(let it=0;it<220;it++){N.forEach(a=>{N.forEach(b=>{if(a!==b){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||1;if(d<140){const f=900/(d*d);a.vx+=dx/d*f;a.vy+=dy/d*f}}});a.vx+=(w/2-a.x)*.004;a.vy+=(h/2-a.y)*.004});
+  Ed.forEach(([a,b])=>{const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-70)*.01;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f});
+  N.forEach(a=>{a.x=Math.max(30,Math.min(w-30,a.x+a.vx));a.y=Math.max(14,Math.min(h-14,a.y+a.vy));a.vx*=.6;a.vy*=.6})}
+ Ed.forEach(([a,b,n])=>{x.strokeStyle=cs('--a');x.globalAlpha=Math.min(.7,.1+n*.08);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()});x.globalAlpha=1;
+ x.font='11px system-ui';x.textAlign='center';N.forEach(a=>{x.fillStyle=cs('--b');x.beginPath();x.arc(a.x,a.y,3+Math.log(a.m+1)*1.5,0,7);x.fill();x.fillStyle=cs('--t');x.fillText(a.t,a.x,a.y-8-Math.log(a.m+1))})}
+function draw(){const L=Math.floor(Math.sqrt(S.s.length/6))+1,nm=['Росток','Побег','Крона','Роща','Лес','Эхо','Разум'];
+ $('ver').textContent='Модель v2.'+L+'.'+(S.ev%100)+' «'+nm[Math.min(L-1,6)]+'»';
+ $('stat').innerHTML=S.nw+' слов · '+S.s.length+' фраз<br>'+S.lk+' связей'+(acc()==null?'':' · 👍 '+acc()+'%');
+ $('src').innerHTML=S.src.length?S.src.map(u=>'• '+u.replace(/</g,'')).join('<br>'):'Ссылок пока нет.';
+ $('lg').innerHTML=S.lg.length?S.lg.slice().reverse().join('<br>'):'Пусто.';
+ const top=Object.entries(S.w).filter(e=>e[0].length>3&&!STOP.has(e[0])).sort((a,b)=>b[1]-a[1]).slice(0,30);
+ $('top').innerHTML=top.map(e=>'<span>'+e[0]+' · '+e[1]+'</span>').join('')||'<span>Пусто — научи меня!</span>'}
+setInterval(()=>{if($('auto').checked)S.src.forEach(u=>fromUrl(u,1))},300000);
+draw();add('ai','Привет! Я Лекса 2 — ИИ, который учится сам. Дай ссылку, текст или просто спроси: если не знаю, поищу в Википедии и выучу. Оценивай ответы 👍/👎 — я становлюсь умнее. 🌱');
+</script></body></html>
