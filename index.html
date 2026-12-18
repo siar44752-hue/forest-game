@@ -196,7 +196,7 @@ function openFast(c){try{const ch=c.peerConnection.createDataChannel('mv',{order
 function closeFast(){const f=net.fast;net.fast=null;if(f){f.onmessage=f.onclose=f.onerror=null;try{f.close()}catch(e){}}}
 function closeC(c){try{c.removeAllListeners()}catch(e){}if(net.conn===c)closeFast();try{c.close()}catch(e){}}
 function watchPc(c){const pc=c.peerConnection;if(!pc)return;try{NET9.watch(c)}catch(e){}pc.addEventListener('iceconnectionstatechange',()=>{nlog('ICE '+pc.iceConnectionState);if(pc.iceConnectionState==='failed')NET9.failed(c)});pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')dead(c,'PC '+pc.connectionState)})}
-function attach(c,h,to){c.on('open',()=>{if(net.conn!==c)return;clearTimeout(to);net.openT=net.lastRx=performance.now();D.gapT=0;openFast(c);watchPc(c);nlog('канал открыт ('+(h?'хост':'клиент')+')');if(!h)tx({t:'hello',tok:net.tok,a0:net.aid,want:NR.join,nm:(NR.nm||'').slice(0,10)},0)});
+function attach(c,h,to){c.on('open',()=>{if(net.conn!==c)return;clearTimeout(to);net.openT=net.lastRx=performance.now();D.gapT=0;openFast(c);watchPc(c);nlog('канал открыт ('+(h?'хост':'клиент')+')');if(!h)tx({t:'hello',tok:net.tok,a0:net.aid},0)});
  c.on('data',d=>{if(net.conn===c&&typeof d==='string')onRaw(d,0)});c.on('close',()=>onClosed(c));c.on('error',e=>nerr('conn '+(e&&(e.type||e.message)||e)))}
 function dead(c,why){if(net.conn!==c)return;nerr(why);D.rcWhy.push(((performance.now()/1000)|0)+'с '+why);if(D.rcWhy.length>8)D.rcWhy.shift();closeC(c);onClosed(c)}
 function onClosed(c){if(net.conn!==c)return;nlog('P2P-соединение закрыто');closeC(c);net.conn=null;net.ready=false;net.joining=false;net.state='lost';op.buf=null;net.swap=null;
