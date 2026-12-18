@@ -49,7 +49,7 @@ input,textarea,select{font-size:16px}
 @media(max-width:600px){header{padding:8px 10px}h1{font-size:15px}.orb{width:34px;height:34px}.st{font-size:10px}nav{padding:6px 10px}.bar{padding:8px 10px}#log{padding:8px 10px}.box{padding:10px}pre{font-size:12px}}
 </style></head><body><div id="app">
 <header><div class="orb"></div><div><h1>ЛЕКСА·КОД</h1><div class="ver" id="ver"></div></div><div class="st" id="stat"></div></header>
-<nav><button class="on" data-t="chat">Чат</button><button data-t="learn">Обучение</button><button data-t="brain">Мозг</button></nav>
+<nav><button class="on" data-t="chat">Чат</button><button data-t="learn">Обучение</button><button data-t="brain">Мозг</button><button data-t="office">Офис</button></nav>
 <section class="tab on" id="chat"><div id="log"></div><div class="bar"><input id="q" placeholder="Например: напиши факториал 6 на go" autocomplete="off"><button class="go" id="send">➤</button></div></section>
 <section class="tab" id="learn"><div class="box">
 <div class="card"><h3>🎓 Автообучение</h3>
@@ -79,6 +79,15 @@ input,textarea,select{font-size:16px}
 <div class="card"><h3>🔁 Повторение</h3><div id="rv" class="m"></div></div>
 </div></section>
 </div>
+<section class="tab" id="office"><div class="box">
+<div class="card"><h3>🏢 Офис агентов</h3><label><input type="checkbox" id="of_on"> Чат идёт через офис (40 агентов, конвейер проверки)</label><br><label><input type="checkbox" id="of_bg"> Офис учится в фоне (правила, идиомы, перепроверка)</label>
+<div class="row" style="margin:8px 0"><select id="of_dp"><option value="1">Быстро — базовый состав, лимит 15 с на агента</option><option value="2">Обычно — состав по статистике, сверка с Википедией, доработка</option><option value="3">Глубоко — полный состав, лимит 60 с, доработка</option></select></div>
+<div class="row"><button class="go" id="of_now">🎓 Обучить сейчас</button></div><p class="m" id="of_st"></p></div>
+<div class="card"><h3>📘 Выученные правила</h3><div id="of_rules" class="m"></div></div>
+<div class="card"><h3>👥 Агенты (нажми — паспорт и отчёт)</h3><div id="of_ag"></div></div>
+<div class="card"><h3>📋 Регламент и маршруты</h3><div id="of_reg" class="m"></div></div>
+<div class="card"><h3>🗒 Журнал офиса</h3><div id="of_log" class="m"></div></div>
+</div></section>
 <script>
 window.addEventListener('error',e=>{try{const l=document.getElementById('log');if(l){const d=document.createElement('div');d.className='msg ai';d.textContent='⚠️ Ошибка: '+(e.message||'скрипт')+(e.lineno?' (строка '+e.lineno+')':'');l.appendChild(d)}}catch(_){}});
 const $=id=>document.getElementById(id),D=64;
@@ -774,9 +783,9 @@ async function say(q){add('me',q);const d=add('ai','…');S.qa.push(q);if(S.qa.l
    if(U.code&&r&&!r.unk){steps.push('💻 Нашла в своей базе подходящий код');await think(d,steps);render(d,r);if(useWeb)webCard(d,{facts:out.slice(0,2).map(c=>c.s),codes:webCodes(U,items),links,keys})}
    else if(U.code&&webCodes(U,items).length){steps.push('💻 Своего готового решения нет — беру лучшее из найденного в сети');await think(d,steps);render(d,{t:'Нашла в интернете готовые решения:',n:'🧭 тип: код из сети'});webCard(d,{facts:out.slice(0,2).map(c=>c.s),codes:webCodes(U,items),links,keys})}
    else if(out[0]&&out[0].v>=.45||out[0]&&(!r||r.unk)){
-    steps.push('🧩 Собрала ответ из '+new Set(out.map(c=>c.x.key)).size+' источн., убрала повторы; уверенность '+conf+'%');await think(d,steps);
+    steps.push('🧩 Собрала ответ из '+new Set(out.map(c=>c.x.key)).size+' источн., убрала повторы');await think(d,steps);
     const t=out[0].s+(out.length>1?'\n\n'+out.slice(1,4).map(c=>'• '+compress(c.s)).join('\n'):'');
-    render(d,{t,n:'🧭 тип: '+TY[U.it]+' · уверенность '+conf+'% · 🌐 '+links.length+' источн.'});webCard(d,{links,keys,copy:t})}
+    render(d,{t,n:'🧭 тип: '+TY[U.it]+' · 🌐 '+links.length+' источн.'});webCard(d,{links,keys,copy:t})}
    else if(r&&!r.unk){steps.push('📚 В сети ничего лучше не нашла — отвечаю из того, что уже выучила');await think(d,steps);render(d,r);if(useWeb)webCard(d,{links,keys})}
    else{steps.push('⚠️ Надёжного ответа не нашла');await think(d,steps);
     queue((U.code?'so:'+enq(q):'wp:'+(/[а-яё]/i.test(U.core)?'ru':'en')+':'+U.core));
@@ -1070,4 +1079,308 @@ draw();add('ai','Привет! Я Лекса·Код 💻 Сначала раз�
 if(!S.cfg.v8s){S.cfg.v8s=1;add('ai','🆕 v8: делаю игры (змейка, крестики-нолики, угадай число, найди пару), обратный отсчёт, галерею, многостраничный сайт, снег и переключатель темы. Из документа — тест и карточки. «Проверь мой сайт» — аудит с автоисправлением. «Изучи тему …» — целевое обучение. Есть ZIP, голос 🎤 и озвучка 🔊, экспорт чата.');save()}
 if(!S.cfg.v7s){S.cfg.v7s=1;add('ai','🆕 v7: теперь я создаю! Попробуй: «создай сайт с текстом привет на весь экран», потом правь словами: «сделай фон синим», «добавь часы», «неоновый текст», «отмени». Умею часы, секундомер, счётчик, список дел, калькулятор, форму, лендинг. А ещё читаю документы (📎): txt, md, csv, docx, pdf — пересказ, темы, вопросы, страница из файла.');save()}
 if(!S.cfg.v6s){S.cfg.v6s=1;add('ai','🆕 v6: на каждый вопрос я теперь ищу в интернете (Википедия, DuckDuckGo, сайты, Stack Overflow), всё запоминаю и собираю ответ из нескольких источников со ссылками. «Хай» теперь выводится как «хай», а не «Привет, мир». Попроси: «напиши реферат про космос» или «что такое рекурсия».');save()}
+
+/* ===== v9: ОФИС АГЕНТОВ — 40 агентов, конвейер проверки, обучение ПРАВИЛАМ ===== */
+try{
+S.rules=S.rules||[];S.ol=S.ol||[];S.aw=S.aw||{};S.pl=S.pl||{};S.ptr=S.ptr||0;S.cur=S.cur||[];S.arb=S.arb||{};S.syn=S.syn||{};S.ap=S.ap||{};S.tru=S.tru||{};S.ph=S.ph||{};S.mi=S.mi||0;S.rq=S.rq||{};
+S.cfg.of=S.cfg.of||{on:1,depth:2,bg:1};const OF=S.cfg.of;
+/* id|имя|зона|делает|хранит|даёт|берёт|кому|как учится */
+const AGS=`ORCHESTRATOR|Шеф|приём запроса и итог|ставит цель, режет на подзадачи, назначает агентов, следит за конвейером, отдаёт ответ|цель, очередь, карта агентов, журнал решений|план и итоговый ответ|запрос и отчёты агентов|все|считает, какой состав агентов дал годный ответ для типа задачи, и выбирает его чаще
+TASK_PLANNER|Дирижёр|план работ|выбирает базовый или полный состав и порядок, задаёт входы и выходы|статистика планов по типам задач|план с ответственными|разобранный запрос|Шеф, агенты|обновляет успешность плана по вердикту Контролёра и оценке пользователя
+DEPUTY|Зам|сроки и очередь|следит за временем агентов, эскалирует зависших, подменяет Шефа|статусы и время агентов|сводка хода работ|статусы|Шеф|копит среднее время каждого агента
+INTENT_PARSER|Чегоизволите|намерение|определяет: код, определение, сравнение, «почему», работа|типовые начала фраз|намерение и сущности|сырой запрос|Сканер, Дирижёр|пополняет базу начал фраз по типам
+ENTITY_EXTRACTOR|Сканер|сущности|язык, числа, строки в кавычках, идентификаторы|словарь сущностей|список сущностей|запрос|Уточнялкин, Требовалкин|считает частоту новых идентификаторов
+AMBIGUITY_RESOLVER|Уточнялкин|двусмысленность|находит пробелы (нет языка, слишком коротко), фиксирует допущение|история допущений|допущение или вопрос|запрос, сущности|Шеф|считает, каких допущений требуют чаще
+TERM_NORMALIZER|Словарь-надзиратель|термины|заменяет жаргон на канонические термины прямо в тексте ответа|словарь синонимов (свой и выученный)|нормализованный текст, список замен|тексты|Грамотей|добавляет синонимы из текстов вида «X (также Y)»
+REQUIREMENTS_KEEPER|Требовалкин|требования|собирает чек-лист из запроса и сверяет с ответом|чек-лист задачи|список ✓/✗|запрос, ответ|Контролёр|считает, какие требования чаще не выполняются
+SOURCE_COLLECTOR|Ссылколов|источники|собирает ссылки, на которые опирается ответ|база сайтов|подборка ссылок|ответ|Оценщик|ранжирует сайты по прошлым оценкам
+SOURCE_GRADER|Оценщик источников|качество источников|оценивает авторитет, https, наличие примеров|доверие к сайтам|достаточно / частично / недостаточно|ссылки|Таможня, Ревизор|двигает доверие к сайту по оценке 👍/👎
+IMPORT_FILTER|Таможня|фильтр импорта|отсеивает шум, дубли, капслок, рекламу и убирает из памяти|правила фильтрации|чистый набор фраз|новые фразы|Фактолов|считает, какой шум встречается чаще
+CODE_FRAGMENT_INGESTOR|Фрагментолов|фрагменты кода|проверяет скобки и метаданные, отбраковывает битые|библиотека фрагментов|проверенные фрагменты|новый код|Золотоискатель|связывает фрагменты с идиомами языка
+FACT_EXTRACTOR|Фактолов|факты|отличает факт от мнения, достаёт определения и «если—то»|факты, правила-гипотезы|факты и гипотезы|фразы|Связной|помечает слова-мнения
+KNOWLEDGE_SYNTHESIZER|Связной|правила|проверяет новые правила на имеющихся примерах, противоречивые выбрасывает|граф правил|правила с примерами|факты, фрагменты|Тренер|отбрасывает правила без подтверждений
+MEMORY_MANAGER|Кладовщик|память|ищет нужные правила, убирает дубли|индекс правил|«что мы знаем о…»|запрос|Писака, Придира|поднимает вес часто нужных правил
+CURATOR|Ревизор|достоверность|ищет противоречия, принимает «требует проверки»|журнал спорного|список спорных знаний|правила, эскалации|Забывальщик|учится на ошибках доверия (👎)
+SKILL_TRAINER|Тренер|навыки|гонит правила на данных, делает из них навыки|матрица правило—результат|навыки и ограничения|правила|Ревизор|перепроверяет навыки, провал понижает доверие
+PATTERN_MINER|Золотоискатель|паттерны|ищет идиомы языков на одной выборке и проверяет на другой|идиомы, частоты ошибок|паттерны и антипаттерны|код, замечания|Тренер|проверка на отложенной выборке
+FORGETTER|Забывальщик|устаревшее|отправляет в архив провалившиеся и забытые правила|журнал устаревания|что убрано и почему|правила|Ревизор|отличает «устарело» от «редко нужно»
+CODE_READER|Кодогрыз|разбор кода|язык, функции, циклы, зависимости|индекс разборов|карта кода|код|Придира, Баголов|запоминает типовые структуры
+CODE_EXPLAINER|Толкователь|объяснения|построчные пояснения простым русским|словарь пояснений|пояснения|код|Сборщик|использует правила для пояснений
+CODE_REVIEWER|Придира|качество кода|стиль, читаемость, применяет выученные правила|чек-листы|замечания с приоритетом|код|Судья|правила из выученных меняют чек-лист
+BUG_HUNTER|Баголов|ошибки|скобки, рекурсия без выхода, вечные циклы, off-by-one|база типовых ошибок|баги с причиной|код|Судья|частота ошибок растёт в статистике антипаттернов
+REFACTORER|Перестройщик|структура|повторы, длинные цепочки условий|паттерны рефакторинга|план улучшений|код, замечания|Судья|считает, какие советы повторяются
+SECURITY_CHECKER|Цербер|безопасность|eval, XSS, инъекции, секреты в коде|база уязвимостей|отчёт с уровнями риска|код|Судья|считает частоту уязвимостей
+CODE_WRITER|Писака|код|получает черновик из конвейера Лексы с учётом выученных правил|шаблоны решений|код и пояснения|требования, план|все проверяющие|удачные решения идут в базу фрагментов
+TEST_WRITER|Тестомол|тесты|строит тесты: запуск, повторяемость, неизменность входа, крайние случаи|шаблоны тестов|набор тестов|код|Прогонщик|учится на багах, которые тесты не поймали
+TEST_RUNNER|Прогонщик|запуск|реально запускает JS-код и тесты в песочнице|история прогонов|прошло/упало|тесты, код|Судья|отмечает нестабильные тесты
+PERFORMANCE_ANALYST|Тормозолов|скорость|глубина циклов и реальный замер роста времени|метрики|оценка сложности|код, прогоны|Судья|связывает глубину циклов с замерами
+LOGIC_CHECKER|Логиколов|логика|пустой ввод, 0, отрицательные, пустая строка|база логических ловушек|список несоответствий|код|Судья|пополняет ловушки найденными падениями
+RU_LINGUIST|Грамотей|грамотность|двойные пробелы, повторы слов, регистр|словарь|замечания|тексты|Стилист|копит сложные случаи
+RU_STYLE_GUIDE|Стилист|стиль|длина, тон, язык ответа|стайлгайд|замечания по стилю|тексты|Контролёр|уточняется по отзывам
+DOC_WRITER|Летописец|документация|делает заготовку README и комментариев из карты кода|шаблоны|тексты документации|код|Сборщик|запоминает, какие разделы просят
+GLOSSARY_KEEPER|Толмач|глоссарий|подтягивает определения терминов из выученных правил|глоссарий|определения|термины|Сборщик|определения берутся из подтверждённых правил
+CRITIC|Скептик|возражения|ищет слабые места и сверяет ответ с независимым источником|типовые ошибки планирования|возражения|черновик|Судья|считает, какие возражения подтвердились
+ARBITER|Судья|конфликты|сливает замечания, решает споры по приоритету, ловит повторяющиеся споры|журнал конфликтов|итоговый список|отчёты|Сборщик|предлагает правило против повторных споров
+SYNTHESIZER|Сборщик|сборка|собирает отчёты в единый ответ|шаблоны сборки|черновик ответа|отчёты|Контролёр|улучшает порядок по отзывам
+QA_INSPECTOR|Контролёр|приёмка|полнота, требования, тесты, противоречия|чек-листы|годно / доработать|черновик|Шеф|пороги уточняются по провалам
+LOGGER|Протоколист|журнал|пишет хронологию всех шагов|лог сессий|сводка|все сообщения|Шеф|выделяет ключевые события
+RU_TRANSLATOR|Толмач-переводчик|перевод (по запросу)|переводит английские термины словарём|словарь соответствий|перевод терминов|английский текст|Сборщик|пополняет словарь из пар EN-RU`.split('\n').map(s=>{const a=s.split('|');return{i:a[0],n:a[1],z:a[2],d:a[3],m:a[4],o:a[5],in:a[6],to:a[7],l:a[8]}});
+const AGI={};AGS.forEach(a=>AGI[a.i]=a);
+const REP={},ST={};let obusy=0;
+const H=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return'web'}};
+const iss=(sev,m,k)=>({sev,m,k:k||m.slice(0,24)});
+const strip=c=>c.replace(/\/\*[\s\S]*?\*\//g,'').replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`/g,'""').replace(/(^|\s)(\/\/|#|--).*$/gm,'$1');
+
+/* ---------- ПРАВИЛА: добавить, проверить, использовать ---------- */
+const rid=s=>s.toLowerCase().replace(/\s+/g,' ').slice(0,90);
+function addRule(k,t,sc,d,src,tag){const id=k+'|'+rid(t+'|'+sc);let r=S.rules.find(x=>x.id==id);if(r)return r;r={id,k,t,sc,d:d||'',ok:0,n:0,ts:Date.now(),vt:0,st:'гипотеза',ex:[],u:0,src:src||'',tag:tag||''};S.rules.push(r);if(S.rules.length>600){S.rules=S.rules.filter(x=>!x.arch);if(S.rules.length>500)S.rules.splice(0,S.rules.length-450)}return r}
+const cf=r=>r.n?(r.ok+1)/(r.n+2):0;
+function stt(r){const c=cf(r);r.st=r.arch?'архив':r.bad?'спорное':(r.n>=5&&c>=.75)?'навык':r.n>=2?'проверяется':'гипотеза'}
+const rtxt=r=>r.k=='idiom'?r.d:r.k=='def'?r.t+' — '+r.d:r.k=='if'?'Если '+r.t+', то '+r.d:r.t;
+const IDT=/[A-Za-z_]\w*|:=|=>|->|::|\+\+|&&|\|\||\$\w+/g,snTok=c=>new Set(c.match(IDT)||[]);
+function vFact(r){const kt=kw(r.t),dk=new Set(kw(r.d));if(!kt.length||!dk.size)return stt(r);let ag=0,ct=0,mn=0;const ex=[],tk=tkey(r.t);
+ for(const f of S.s){if(f.op||!kt.every(k=>f.k.includes(k))||f.t.includes(r.d.slice(0,28)))continue;mn++;const ov=f.k.filter(x=>dk.has(x)).length/Math.min(dk.size,f.k.length||1);
+  if(ov>=.2){ag++;if(ex.length<2)ex.push(f.t.slice(0,110))}else if(r.k=='def'){const m=f.t.match(TR)||f.t.match(TE);if(m&&tkey(m[1])==tk&&ov<.12)ct++}}
+ r.ok=ag;r.n=r.k=='def'?ag+ct:mn;r.ex=ex;r.vt=Date.now();r.bad=r.k=='def'&&ct>=2&&ct>ag?1:0;stt(r)}
+function vIdiom(r){const Hs=S.sn.filter((x,i)=>i%2==1&&x.c);let hit=0,ok=0,inL=0,tot=0;for(const x of Hs){const has=snTok(x.c).has(r.t);if(x.l==r.sc){tot++;if(has)inL++}if(has){hit++;if(x.l==r.sc)ok++}}r.n=tot;r.ok=inL;r.pr=hit?Math.round(100*ok/hit):0;r.d='в '+(LN[r.sc]||r.sc)+' встречается «'+r.t+'» в '+(tot?Math.round(100*inL/tot):0)+'% проверочных фрагментов; отличает язык от других с точностью '+r.pr+'%';r.vt=Date.now();stt(r)}
+function mineIdioms(){const T=S.sn.filter((x,i)=>i%2==0&&x.c),by={};T.forEach(x=>(by[x.l]=by[x.l]||[]).push(snTok(x.c)));let add=0;const Ls=Object.keys(by).filter(l=>by[l].length>=4);
+ for(const l of Ls){const df={};by[l].forEach(s=>s.forEach(t=>df[t]=(df[t]||0)+1));const cand=[];
+  for(const t in df){if(df[t]<3||t.length<2)continue;const cov=df[t]/by[l].length;if(cov<.3)continue;let oc=0,on=0;for(const m of Ls)if(m!=l){on+=by[m].length;by[m].forEach(s=>{if(s.has(t))oc++})}const lift=cov/((on?oc/on:0)+.05);if(lift>=3)cand.push([t,cov*lift,cov])}
+  cand.sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([t,,cov])=>{const r=addRule('idiom',t,l,'в '+(LN[l]||l)+' часто встречается «'+t+'» (≈'+Math.round(cov*100)+'% фрагментов)','корпус кода');if(!r.vt)add++})}
+ S.mi=S.sn.length;return add}
+function induceJs(){const V=['"5"','"abc"','""','5','0','-1','true','null','undefined','[]','[1]','{}'],ev=s=>new Function('return ('+s+')')(),ty=v=>v===null?'null':Array.isArray(v)?'array':typeof v,cls=v=>typeof v=='number'&&isNaN(v)?'NaN':ty(v);
+ const T=[['+','если хотя бы один операнд — строка, «+» склеивает и даёт строку',(a,b)=>ty(a)=='string'||ty(b)=='string','string','plus'],['-','«-» приводит операнды к числу: результат всегда number (возможно NaN)',()=>1,'number','minus'],['*','нечисловая непустая строка в умножении даёт NaN',(a,b)=>[a,b].some(x=>typeof x=='string'&&x!==''&&isNaN(+x)),'NaN','mul'],['===','«===» ложно, если типы значений разные',(a,b)=>ty(a)!=ty(b),'false','seq']];
+ let n=0;for(const[op,txt,cond,want,tag]of T){let N=0,K=0;const ex=[];for(const a of V)for(const b of V){let A,B,v;try{A=ev(a);B=ev(b)}catch(e){continue}if(!cond(A,B))continue;try{v=ev(a+op+b)}catch(e){continue}N++;const got=want=='false'?String(v):want=='number'?typeof v:cls(v);if(got==want)K++;else if(ex.length<2)ex.push(a+op+b+' → '+String(v))}
+  const r=addRule('js',txt,'JavaScript',ex.length?'исключения: '+ex.join('; '):'исключений не найдено','эксперимент',tag);r.ok=K;r.n=N;r.vt=Date.now();stt(r);n++}
+ const G=[['eq','«==» приводит типы, а «===» — нет',[['"5"==5','true'],['"5"===5','false'],['null==undefined','true'],['null===undefined','false'],['0==""','true']]],['typ','typeof null — «object», typeof [] — «object», typeof NaN — «number»',[['typeof null','"object"'],['typeof []','"object"'],['typeof NaN','"number"']]],['flt','числа JS — двоичные дроби: 0.1+0.2 не равно 0.3',[['0.1+0.2===0.3','false'],['0.1+0.2>0.3','true']]]];
+ for(const[tag,txt,cs]of G){let K=0;const ex=[];cs.forEach(([e,w])=>{try{if(ev(e)===ev(w))K++;else ex.push(e)}catch(x){ex.push(e)}});const r=addRule('js',txt,'JavaScript',cs.slice(0,2).map(c=>c[0]+' → '+c[1]).join('; '),'эксперимент',tag);r.ok=K;r.n=cs.length;r.vt=Date.now();stt(r);n++}
+ return n}
+const jr=t=>S.rules.find(r=>r.k=='js'&&r.tag==t&&!r.arch);
+const jrn=t=>{const r=jr(t);if(!r)return'';r.u++;return' [правило выучено на '+r.n+' проверках, доверие '+Math.round(cf(r)*100)+'%]'};
+function extractRules(nf,src){let n=0;for(const f of nf){if(f.op)continue;const m=f.t.match(TR)||f.t.match(TE);if(m&&m[2].length>12&&!/^(он|она|они|его|это)\b/i.test(m[1])){addRule('def',m[1].trim(),'термин',m[2].trim(),src||f.p);n++}
+  const c=f.t.match(/^(?:Если|If|When|Когда)\s+(.{5,90}?),?\s+(?:то|then)\s+(.{5,110})$/i);if(c){addRule('if',c[1].trim(),'условие',c[2].trim().replace(/\.$/,''),src||f.p);n++}
+  const sy=f.t.match(/^(.{3,30}?)\s+\((?:также|он же|aka)\s+([^)]{2,30})\)/i);if(sy)S.syn[sy[2].toLowerCase()]=sy[1].toLowerCase()}return n}
+const NOISE0=/https?:\/\/\S+.*https?:\/\/\S+|cookie|подпишись|реклама|©|все права защищены/i,NOISE={test:t=>NOISE0.test(t)||(t.length>=25&&!/[a-zа-яё]/.test(t)&&/[A-ZА-ЯЁ]{5}/.test(t))};
+function flt(nf){let d=0,op=0;const bad=new Set();nf.forEach(f=>{const t=f.t,lt=(t.match(/[A-Za-zА-Яа-яЁё]/g)||[]).length;if(t.length<25||lt/t.length<.55||NOISE.test(t)){bad.add(f);d++}else if(/(лучший|лучше всех|наверное|мне кажется|я считаю|best |i think|imo)/i.test(t)){f.op=1;op++}});if(bad.size)S.s=S.s.filter(x=>!bad.has(x));return{n:nf.length,d,op}}
+const BR=['js','java','cpp','cs','go','rust','php','kt','swift','ts','c','dart','scala','css'];
+function frag(ns){let d=0,k=0;const bad=new Set();ns.forEach(x=>{if(BR.includes(x.l)&&x.c.length>30&&!balanced(x.c.replace(/\/\/.*/g,''))){bad.add(x);d++}else k++});if(bad.size)S.sn=S.sn.filter(x=>!bad.has(x));return{n:ns.length,ok:k,d}}
+function ks(){const nw=S.rules.filter(r=>!r.vt&&(r.k=='def'||r.k=='if'));nw.forEach(vFact);const dr=nw.filter(r=>r.bad);S.rules=S.rules.filter(r=>!dr.includes(r));dr.forEach(r=>S.cur.push({id:r.id,why:'противоречит найденным определениям'}));if(S.cur.length>30)S.cur.splice(0,S.cur.length-30);return{n:nw.length,drop:dr.length}}
+function verifyAll(k){const rs=S.rules.filter(r=>!r.arch&&r.k!='js').sort((a,b)=>a.vt-b.vt).slice(0,k);let ch=0;rs.forEach(r=>{const b=r.st;r.k=='idiom'?vIdiom(r):vFact(r);if(r.st!=b){ch++;lg('📘 правило «'+rtxt(r).slice(0,48)+'»: '+b+' → '+r.st)}});
+ const old=S.rules.some(r=>r.k=='js'&&Date.now()-r.vt>36e5)||!S.rules.some(r=>r.k=='js');if(old)induceJs();return{n:rs.length,ch,js:old}}
+function forget(){const now=Date.now(),a=[];S.rules.forEach(r=>{if(r.arch)return;let w='';if(r.n>=6&&cf(r)<.3)w='проваливает проверки';else if(r.vt&&now-r.vt>14*864e5&&!r.u&&cf(r)<.5)w='14 дней без подтверждений и не нужно';else if(!r.n&&r.vt&&now-r.ts>3*864e5)w='подтверждений так и не нашлось';if(w){r.arch=1;stt(r);a.push(rtxt(r).slice(0,50)+' ('+w+')')}});return a}
+function curate(){const g={};S.rules.filter(r=>r.k=='def'&&!r.arch).forEach(r=>{(g[tkey(r.t)]=g[tkey(r.t)]||[]).push(r)});let c=0;for(const k in g){const L=g[k];for(let i=1;i<L.length;i++){const A=new Set(kw(L[0].d)),B=kw(L[i].d);if(A.size&&B.length&&B.filter(x=>A.has(x)).length/Math.min(A.size,B.length)<.12){L[i].bad=1;stt(L[i]);if(!S.cur.some(x=>x.id==L[i].id)){S.cur.push({id:L[i].id,why:'два разных определения «'+L[0].t+'»'});c++}}}}if(S.cur.length>30)S.cur.splice(0,S.cur.length-30);return c}
+function recall(q,k){const qk=new Set(kw(q));return S.rules.filter(r=>!r.arch&&!r.bad).map(r=>{const rk=kw(r.t+' '+(r.k=='idiom'?(LN[r.sc]||''):r.sc)+' '+r.d);return[r,rk.filter(x=>qk.has(x)).length/(Math.sqrt(rk.length)||1)*(.5+cf(r))]}).filter(x=>x[1]>.3).sort((a,b)=>b[1]-a[1]).slice(0,k||3).map(x=>x[0])}
+
+/* ---------- анализаторы кода ---------- */
+const TRU=h=>S.tru[h]!=null?S.tru[h]:/wikipedia|mozilla|python\.org|docs\.|developer\.|w3\.org|rust-lang|golang|oracle|microsoft/.test(h)?.85:/stackoverflow|stackexchange|github|rosettacode/.test(h)?.7:.4;
+const SECR=[[/\beval\s*\(|\bexec\s*\(/,3,'eval/exec выполняет произвольный код — не передавай туда ввод пользователя','eval'],[/innerHTML\s*=|document\.write\(/,2,'innerHTML/document.write — риск XSS, лучше textContent','xss'],[/os\.system\(|shell\s*=\s*True/,3,'вызов оболочки — риск инъекции команд','shell'],[/pickle\.loads?\(|yaml\.load\(/,3,'небезопасная десериализация','deser'],[/["'](?:SELECT|INSERT|UPDATE|DELETE)[^"']*["']\s*\+|f["'](?:SELECT|INSERT|UPDATE|DELETE)[^"']*\{/i,3,'SQL склеивается из строк — используй параметры','sqli'],[/(?:password|passwd|secret|api[_-]?key|token)\s*[=:]\s*["'][^"']{6,}["']/i,3,'похоже на секрет прямо в коде','secret'],[/http:\/\/(?!localhost|127\.)/,1,'адрес по http без шифрования','http'],[/\bgets\s*\(|strcpy\s*\(/,3,'небезопасная функция C — переполнение буфера','cbuf']];
+function loopDepth(c){const st=[];let mx=0;for(const ln of c.split('\n')){if(!ln.trim())continue;const i=ln.match(/^\s*/)[0].replace(/\t/g,'    ').length;while(st.length&&st[st.length-1]>=i)st.pop();if(/^\s*(?:\}\s*)?(for|while|foreach|loop)\b/.test(ln)||/\.(forEach|map)\(/.test(ln))st.push(i);mx=Math.max(mx,st.length)}return mx}
+const DNG=/while\s*\(\s*(true|1)\s*\)|for\s*\(\s*;\s*;\s*\)|document\.|window\.|alert\(|fetch\(|setInterval|setTimeout|XMLHttp/;
+function runSB(code,fn,args){try{const f=new Function('console','prompt','"use strict";'+code+'\nreturn typeof '+fn+'=="function"?'+fn+':null;');const g=f({log(){}},()=>null);if(!g)return{e:'функция не найдена'};const t=performance.now(),r=g(...args);return{r,ms:performance.now()-t}}catch(e){return{e:String(e.message||e)}}}
+const ptype=p=>/list|arr|nums|items|xs|values|numbers|data|^a$/i.test(p)?'L':/str|text|word|name|^s$|line/i.test(p)?'S':'N';
+const MK={L:()=>[5,2,9,1,7],S:()=>'level',N:()=>6},EDG={L:()=>[],S:()=>'',N:()=>0};
+const J=x=>{try{return JSON.stringify(x)}catch(e){return'?'}};
+const best=(f)=>{let m=1e9;for(let i=0;i<4;i++){const t=f();if(t<m)m=t}return m};
+
+const ORC=[[/сортир|sort/i,1,f=>{const a=[5,2,9,1,7,2],r=f([a.slice()]);return r.e||!Array.isArray(r.r)?null:[J(r.r)==J(a.slice().sort((x,y)=>x-y)),'сортировка [5,2,9,1,7,2] → '+J(r.r)]}],[/факториал|factorial/i,1,f=>{const r=f([5]);return r.e?null:[r.r===120,'5! → '+J(r.r)+' (ждали 120)']}],[/фибоначч|fibonacci|\bfib/i,1,f=>{const r=f([10]);return r.e?null:[r.r===55,'fib(10) → '+J(r.r)+' (ждали 55)']}],[/палиндром|palindrome/i,1,f=>{const a=f(['level']),b=f(['abc']);return a.e||b.e?null:[a.r===true&&b.r===false,'level → '+J(a.r)+', abc → '+J(b.r)]}],[/максим|наибольш|max/i,1,f=>{const r=f([[5,2,9,1,7]]);return r.e?null:[r.r===9,'max [5,2,9,1,7] → '+J(r.r)]}]];
+/* ---------- каркас: запуск одного агента ---------- */
+const mkC=(q,box)=>({q,box,t0:performance.now(),rep:{},iss:[],esc:[],ev:[],rows:{},codes:[],map:[],tests:{n:0,ok:0,fail:0,sk:0},links:[],reqs:[],rec:[],lim:[15e3,3e4,6e4][(OF.depth||2)-1]});
+const ICON={run:'⏳',ok:'✅',warn:'⚠️',err:'❌'};
+function live(C,id){if(!C.box||!C.board)return;let row=C.rows[id];if(!row){row=C.rows[id]=el('div','m');C.board.appendChild(row)}const s=ST[id]||{},r=C.rep[id];row.textContent=(ICON[s.s]||'•')+' '+id+' «'+AGI[id].n+'»'+(s.ms!=null?' · '+s.ms+' мс':'')+(r?' — '+r.t.slice(0,150):'');$('log').scrollTop=1e9}
+async function ag(id,C,fn){const st=ST[id]={s:'run'},t0=performance.now();live(C,id);await sleep(0);let r;try{r=await tmo(Promise.resolve().then(()=>fn(C)),C.lim)}catch(e){r={t:'ошибка: '+(e&&e.message||e),err:1}}
+ if(r==null)r={t:'не уложился в '+C.lim/1000+' с — эскалация Заму',err:1,slow:1};r.ms=Math.round(performance.now()-t0);
+ const a=S.aw[id]=S.aw[id]||{n:0,ms:0,is:0};a.n++;a.ms+=r.ms;a.is+=(r.iss||[]).length;(r.iss||[]).forEach(x=>{x.from=id;C.iss.push(x)});
+ if(r.unsure||r.err)C.esc.push({id,why:String(r.t).slice(0,90)});st.s=r.err?'err':r.unsure?'warn':'ok';st.ms=r.ms;C.rep[id]=r;REP[id]=Object.assign({at:Date.now()},r);C.ev.push(Math.round(performance.now()-C.t0)+' мс · '+id+' · '+String(r.t).slice(0,100));live(C,id);return r}
+
+const RUN={
+INTENT_PARSER:C=>{const U=C.U,p=tok(C.q).slice(0,3).join(' ');if(p){const m=S.ph[U.it]=S.ph[U.it]||{};m[p]=(m[p]||0)+1;const ks=Object.keys(m);if(ks.length>40)delete m[ks[0]]}return{t:'намерение: '+U.it+(U.langs.length?'; языки: '+U.langs.map(l=>LN[l]).join(', '):'')+'; фраз этого типа знаю: '+Object.keys(S.ph[U.it]||{}).length}},
+ENTITY_EXTRACTOR:C=>{const q=C.q,nums=q.match(/-?\d+(?:[.,]\d+)?/g)||[],str=q.match(/[«"“][^»"”]+[»"”]/g)||[],ids=(q.match(/\b[a-z_][a-z0-9_]{2,}\b/gi)||[]).filter(x=>!LN[x.toLowerCase()]);C.ent={nums,str,ids};S.ent=S.ent||{};ids.forEach(x=>S.ent[x]=(S.ent[x]||0)+1);return{t:'числа: '+(nums.join(', ')||'—')+'; в кавычках: '+(str.length||'—')+'; идентификаторы: '+(ids.join(', ')||'—')}},
+AMBIGUITY_RESOLVER:C=>{const a=[];if(C.U.it=='code'&&!C.U.langs.length)a.push('язык не указан — беру по контексту/по умолчанию');if(tok(C.q).length<3)a.push('запрос очень короткий');a.forEach(x=>S.rq['доп:'+x.slice(0,14)]=(S.rq['доп:'+x.slice(0,14)]||0)+1);C.ass=a;return{t:a.length?'допущения: '+a.join('; '):'двусмысленностей нет',unsure:tok(C.q).length<3}},
+REQUIREMENTS_KEEPER:C=>{const ql=C.q.toLowerCase(),R=[],add=(k,txt,f)=>R.push({k,txt,f,ok:0});
+ if(C.U.it=='code'||(/(напиши|создай|реализуй)/.test(ql)&&C.U.langs.length))add('code','в ответе есть код',C=>C.codes.length>0);
+ C.U.langs.forEach(L=>add('lang','язык: '+LN[L],C=>C.codes.some(k=>k.L==L)||new RegExp(LN[L].replace(/\+/g,'\\+'),'i').test(C.txt)));
+ if(C.U.it=='code')(C.ent.nums||[]).slice(0,2).forEach(n=>add('num','число '+n+' учтено',C=>C.codes.some(k=>k.c.includes(n))||C.txt.includes(n)));
+ if(/(проверь|протестируй|тест)/.test(ql))add('test','код проверен запуском',C=>C.tests.n>0||/✓|проверк/i.test(C.txt));
+ if(/(объясни|поясни|построчно|как работает)/.test(ql))add('expl','есть пояснение',C=>C.txt.length>200||!!C.explain);
+ if(/рекурс/.test(ql))add('rec','использована рекурсия',C=>C.map.some(m=>m.fns.some(f=>(m.c.match(new RegExp('\\b'+f.n+'\\s*\\(','g'))||[]).length>=2)));
+ if(/без цикл/.test(ql))add('noloop','без циклов',C=>C.map.every(m=>!m.loops));
+ if(/комментар/.test(ql))add('cmt','с комментариями',C=>C.codes.some(k=>/(^|\s)(\/\/|#|--|\/\*)/.test(k.c)));
+ add('ans','ответ найден',C=>(C.txt.length>20||C.codes.length>0)&&!/не нашла надёжного/i.test(C.txt));C.reqs=R;const top=Object.entries(S.rq).sort((a,b)=>b[1]-a[1])[0];return{t:'чек-лист: '+R.map(r=>r.txt).join(' · ')+(top?' (чаще всего проваливалось: «'+top[0]+'»)':'')}},
+TASK_PLANNER:C=>{const it=C.U.it,base=['CODE_READER','CODE_REVIEWER','BUG_HUNTER','SECURITY_CHECKER','TEST_WRITER','TEST_RUNNER'],full=base.concat(['LOGIC_CHECKER','PERFORMANCE_ANALYST','REFACTORER','CODE_EXPLAINER','DOC_WRITER','PATTERN_MINER']),d=OF.depth||2;let v;
+ const sc=x=>{const s=S.pl[it+':'+x]||{ok:0,n:0};return(s.ok+1)/(s.n+2)+1/(s.n+2)};v=d>=3?'full':d<=1?'base':(sc('full')>=sc('base')?'full':'base');C.plan={v,ag:v=='full'?full:base};
+ return{t:'состав «'+(v=='full'?'полный':'базовый')+'» ('+C.plan.ag.length+' аналитиков); успешность: базовый '+Math.round(100*sc('base'))+'/полный '+Math.round(100*sc('full'))+' (с учётом исследования)'}},
+MEMORY_MANAGER:C=>{C.rec=recall(C.q,3);return{t:C.rec.length?'нашёл правил по теме: '+C.rec.length+' — '+C.rec.map(r=>Math.round(cf(r)*100)+'%').join(', '):'выученных правил по теме пока нет (всего правил: '+S.rules.filter(r=>!r.arch).length+')'}},
+TERM_NORMALIZER:C=>{const D=Object.assign({баг:'ошибка',баги:'ошибки',багов:'ошибок',переменка:'переменная',функа:'функция',юзер:'пользователь',юзера:'пользователя'},S.syn);let n=0;const w=document.createTreeWalker(C.hold,NodeFilter.SHOW_TEXT);const tn=[];while(w.nextNode())tn.push(w.currentNode);
+ tn.forEach(t=>{if(t.parentNode.closest('pre,code,a,button,iframe,textarea,.m'))return;let s=t.nodeValue,o=s;for(const k in D){if(!/[а-яё]/i.test(k))continue;s=s.replace(new RegExp('(^|[^а-яёa-z])'+k+'(?![а-яёa-z])','gi'),(m,p)=>{n++;return p+D[k]})}if(s!==o)t.nodeValue=s});return{t:'замен терминов: '+n+' (словарь: '+Object.keys(D).length+')'}},
+RU_LINGUIST:C=>{const t=C.txt,o=[];if(/  +/.test(t))o.push(iss(1,'двойные пробелы','sp'));const m=t.match(/\b([а-яё]{2,})\s+\1\b/i);if(m)o.push(iss(1,'повтор слова «'+m[1]+'»','dup'));if(/[а-яё][,.!?][а-яё]/i.test(t))o.push(iss(1,'нет пробела после знака препинания','punc'));return{t:o.length?o.map(x=>x.m).join('; '):'грамотность в порядке',iss:o}},
+RU_STYLE_GUIDE:C=>{const o=[];if(C.txt.length>2200)o.push(iss(1,'ответ слишком длинный — стоит сократить','long'));if(/[a-z]{3}/i.test(C.q)===false&&!/[а-яё]/i.test(C.txt)&&C.txt.length>40)o.push(iss(1,'вопрос по-русски, а ответ не на русском','lang'));if((C.txt.match(/!/g)||[]).length>4)o.push(iss(1,'слишком много восклицаний','excl'));return{t:o.length?o.map(x=>x.m).join('; '):'тон и длина в норме',iss:o}},
+SOURCE_COLLECTOR:C=>{const s={};C.hold.querySelectorAll('a[href^=http]').forEach(a=>{s[H(a.href)]=a.href});C.links=Object.keys(s).map(h=>({h,u:s[h]}));return{t:C.links.length?'опирается на: '+C.links.map(x=>x.h).join(', '):'внешних ссылок в ответе нет'}},
+SOURCE_GRADER:C=>{if(!C.links.length)return{t:'оценивать нечего: ответ из собственной памяти',unsure:/^(def|fact|cmp|why)$/.test(C.U.it)};const g=C.links.map(x=>[x.h,TRU(x.h)]);C.gr=g;const good=g.filter(x=>x[1]>=.7).length,v=good>=1||g.filter(x=>x[1]>=.5).length>=2?'достаточно':'частично';return{t:'вердикт: '+v+' · '+g.map(x=>x[0]+' '+Math.round(x[1]*100)+'%').join(', '),unsure:v!='достаточно'}},
+CODE_READER:C=>{C.map=C.codes.map(k=>{const c=k.c,fns=[...c.matchAll(/(?:function|def|func|fn)\s+([A-Za-z_]\w*)\s*\(([^)]*)\)|(?:const|let|var)\s+([A-Za-z_]\w*)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>|(?:(?:public|private|static)\s+)*[\w<>\[\]]+\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*\{/g)].map(m=>({n:m[1]||m[3]||m[5],p:(m[2]||m[4]||m[6]||'').trim()})).filter(f=>f.n&&!/^(if|for|while|switch|catch|main|else|return)$/.test(f.n));return{L:k.L,c,lines:c.split('\n').length,fns,loops:(c.match(/\b(for|while|foreach)\b/g)||[]).length,ifs:(c.match(/\b(if|elif)\b/g)||[]).length}});
+ return{t:C.map.length?C.map.map(m=>(LN[m.L]||m.L)+': '+m.lines+' стр., функций '+m.fns.length+(m.fns.length?' ('+m.fns.map(f=>f.n).join(', ')+')':'')+', циклов '+m.loops+', условий '+m.ifs).join(' | '):'кода в ответе нет'}},
+CODE_REVIEWER:C=>{const o=[];C.codes.forEach(k=>{const c=k.c,s=strip(c),ls=c.split('\n');
+ if(k.L=='html'&&typeof audit=='function'){try{const a=audit(c);a.P.slice(0,4).forEach(p=>o.push(iss(1,'страница: '+p,'html'+p.slice(0,8))));return}catch(e){}}
+ if(ls.some(l=>l.length>120))o.push(iss(1,'есть строки длиннее 120 символов','longln'));
+ if(k.L=='js'&&/\bvar\s/.test(s))o.push(iss(1,'var → лучше let/const','var'));
+ if(k.L=='js'&&/[^=!<>]==[^=]|!=[^=]/.test(s))o.push(iss(1,'нестрогое сравнение «==»: используй «===»'+jrn('eq'),'eq'));
+ if(k.L=='py'&&(/^\t+ /m.test(c)||/^ +\t/m.test(c)))o.push(iss(2,'смесь табов и пробелов в отступах — в Python отступы часть синтаксиса','indent'));
+ if(k.L=='py'&&/except\s*:/.test(c))o.push(iss(2,'голый except скрывает ошибки','bare'));
+ if(ls.length>14&&!/(^|\s)(\/\/|#|--|\/\*)/.test(c))o.push(iss(1,'в коде нет комментариев','nocmt'));
+ const nm=new Set((s.match(/\b\d{2,}\b/g)||[]));if(nm.size>=4)o.push(iss(1,'много «магических» чисел — вынеси в константы','magic'))});
+ return{t:o.length?o.length+' замечан.: '+o.map(x=>x.m).join('; ').slice(0,160):'замечаний к стилю нет',iss:o}},
+BUG_HUNTER:C=>{const o=[];C.map.forEach(m=>{const s=strip(m.c);if(m.L!='html'&&!balanced(s))o.push(iss(3,'скобки не сбалансированы','brk'));
+ if(/for\s*\([^;]*;\s*\w+\s*<=\s*\w+(\.length|\.size\(\)|\.Count)/.test(s))o.push(iss(2,'цикл «<= длина» выходит за границу массива (off-by-one)','off1'));
+ if(/def\s+\w+\([^)]*=\s*(\[\]|\{\}|set\(\))/.test(s))o.push(iss(2,'изменяемое значение по умолчанию в аргументе Python','mutdef'));
+ if((/while\s*\(\s*(true|1)\s*\)|while\s+True\s*:/.test(s))&&!/\b(break|return|exit|sys\.exit)\b/.test(s))o.push(iss(3,'бесконечный цикл без выхода','inf'));
+ m.fns.forEach(f=>{const i=m.c.indexOf(f.n);const body=m.c.slice(i+f.n.length);if(new RegExp('\\b'+f.n+'\\s*\\(').test(body)&&!/\b(if|elif|else|\?|case|when|match|switch|unless)\b|\?/.test(s))o.push(iss(3,'«'+f.n+'» вызывает сама себя без условия выхода','rec'))});
+ if(/int\(\s*input\(/.test(s)&&!/try|except/.test(s))o.push(iss(1,'ввод пользователя без проверки (int(input()) упадёт на тексте)','inp'))});
+ return{t:o.length?o.map(x=>x.m).join('; ').slice(0,170):'явных ошибок не вижу (статика)',iss:o}},
+SECURITY_CHECKER:C=>{const o=[];C.codes.forEach(k=>SECR.forEach(([re,sv,m,key])=>{if(re.test(k.c)&&!o.some(x=>x.k==key))o.push(iss(sv,m,key))}));return{t:o.length?o.map(x=>x.m).join('; ').slice(0,170):'уязвимых конструкций не найдено',iss:o}},
+REFACTORER:C=>{const o=[];C.map.forEach(m=>{const cnt={};m.c.split('\n').map(l=>l.trim()).filter(l=>l.length>15&&!/^[{}()\];,]*$/.test(l)).forEach(l=>cnt[l]=(cnt[l]||0)+1);const rp=Object.values(cnt).filter(v=>v>=3).length;if(rp)o.push(iss(1,'повторяющиеся строки ('+rp+') — вынеси в функцию','dupl'));if((m.c.match(/\belif\b|else if/g)||[]).length>=4)o.push(iss(1,'длинная цепочка условий — подойдёт словарь/switch','chain'));if(m.fns.length==0&&m.lines>20)o.push(iss(1,'весь код в одном месте — раздели на функции','nofn'))});return{t:o.length?o.map(x=>x.m).join('; '):'структура нормальная',iss:o}},
+CODE_EXPLAINER:C=>{const ask=/(объясни|поясни|построчно|как работает)/i.test(C.q);if(!C.codes.length)return{t:'нечего объяснять'};const e=explainCode(C.codes[0].c).lines.filter(x=>x.n).slice(0,8);if(ask)C.explain=e.map(x=>x.c.trim().slice(0,50)+'  ← '+x.n).join('\n');return{t:ask?'пояснил '+e.length+' строк (выведу в карточке)':'пояснения готовы, выведу по запросу «объясни»'}},
+DOC_WRITER:C=>{const ask=/(readme|документац|комментар|docstring)/i.test(C.q);if(!C.map.length)return{t:'нет кода для документации'};const d=C.map.flatMap(m=>m.fns.map(f=>(m.L=='py'?'"""':'/** ')+f.n+'('+f.p+') — '+(C.U.core||'описание')+(m.L=='py'?'"""':' */'))).join('\n');if(ask)C.doc=d;return{t:d?(ask?'заготовка документации готова':'заготовка есть, выведу по запросу'):'функций для документирования нет'}},
+GLOSSARY_KEEPER:C=>{const L=C.txt.toLowerCase(),g=S.rules.filter(r=>r.k=='def'&&!r.arch&&!r.bad&&r.t.length>3&&new RegExp('(^|[^a-zа-яё+#])'+r.t.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-zа-яё+#])').test(L)).sort((a,b)=>cf(b)-cf(a)).slice(0,3);C.gl=g;return{t:g.length?'терминов из глоссария: '+g.map(r=>r.t).join(', '):'знакомых терминов нет'}},
+PATTERN_MINER:C=>{const n=S.sn.length-S.mi>=8||!S.rules.some(r=>r.k=='idiom')?mineIdioms():0;const top=Object.entries(S.ap).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]+'×'+x[1]).join(', ');return{t:'новых идиом найдено: '+n+'; частые ошибки: '+(top||'пока нет статистики')}},
+TEST_WRITER:C=>{C.T=[];C.map.forEach(m=>{if(m.L!='js')return;if(DNG.test(m.c)){C.tests.sk++;return}m.fns.forEach(f=>{const ps=f.p.split(',').map(s=>s.trim().replace(/=.*/,'')).filter(Boolean);C.T.push({m,f,ty:ps.map(ptype)})})});const other=C.map.filter(m=>m.L!='js').length;return{t:'тестов для JS-функций: '+C.T.length*3+' (запуск, повторяемость, неизменность входа)'+(other?'; код на других языках запустить нельзя — для Python есть кнопка запуска в блоке':'')+(C.tests.sk?'; пропущено небезопасных для запуска: '+C.tests.sk:'')}},
+TEST_RUNNER:C=>{const o=[],o_=o;(C.T||[]).forEach(({m,f,ty})=>{const mk=()=>ty.map(t=>MK[t]()),a1=runSB(m.c,f.n,mk());if(a1.e&&/Unexpected|import|export|await|require|is not defined/.test(a1.e)){C.tests.sk++;return}C.tests.n++;if(a1.e){C.tests.fail++;o.push(iss(2,'«'+f.n+'» падает на обычных данных: '+a1.e,'crash'+f.n));return}C.tests.ok++;
+ const o=ORC.find(x=>x[0].test(C.q));if(o&&ty.length==1){const w=o[2](a=>runSB(m.c,f.n,a));if(w){C.tests.n++;if(w[0])C.tests.ok++;else{C.tests.fail++;o_.push(iss(3,'«'+f.n+'» не проходит проверку по смыслу задачи: '+w[1],'oracle'+f.n))}}}
+ const a2=runSB(m.c,f.n,mk());C.tests.n++;if(J(a1.r)===J(a2.r))C.tests.ok++;else{C.tests.fail++;o.push(iss(1,'«'+f.n+'» даёт разные результаты на одинаковых данных','nondet'+f.n))}
+ const arg=mk(),bf=J(arg);runSB(m.c,f.n,arg);C.tests.n++;if(J(arg)===bf)C.tests.ok++;else{C.tests.fail++;o.push(iss(1,'«'+f.n+'» меняет входные данные','mut'+f.n))}});
+ return{t:C.tests.n?'прогнано '+C.tests.n+': прошло '+C.tests.ok+', упало '+C.tests.fail:'запускать нечего',iss:o}},
+PERFORMANCE_ANALYST:C=>{const o=[],r=[];C.map.forEach(m=>{const d=loopDepth(m.c);if(d>=3)o.push(iss(1,'цикл глубиной '+d+' — вероятно кубическое время','depth'));else if(d==2)r.push('вложенные циклы (~n²)')});
+ (C.T||[]).forEach(({m,f,ty})=>{if(ty.length!=1)return;if(ty[0]=='L'){const mkA=n=>Array.from({length:n},(_,i)=>(i*7919)%1000),t=n=>best(()=>runSB(m.c,f.n,[mkA(n)]).ms||0),t1=t(150);if(runSB(m.c,f.n,[mkA(150)]).e)return;if(t1<.02){r.push(f.n+': слишком быстро для замера');return}const t2=t(600);if(t2>400){o.push(iss(1,'«'+f.n+'» очень медленна уже на 600 элементах','slow'));return}const p=Math.log(t2/t1)/Math.log(4);r.push(f.n+': рост ≈ n^'+p.toFixed(1)+' (замер 150→600)');if(p>1.8)o.push(iss(1,'«'+f.n+'»: время растёт ≈ как n^'+p.toFixed(1)+' — для больших списков будет медленно','grow'))}
+  else if(ty[0]=='N'&&/(fib|fact|n)/i.test(f.n+f.p)){const a=best(()=>runSB(m.c,f.n,[16]).ms||0),b=best(()=>runSB(m.c,f.n,[22]).ms||0);if(a>.01&&b/a>30){o.push(iss(2,'«'+f.n+'»: время взрывается с ростом n (×'+Math.round(b/a)+' за 16→22) — добавь кэш/цикл','exp'));r.push(f.n+': экспоненциальный рост')}else if(a>.01)r.push(f.n+': рост 16→22 ×'+(b/a).toFixed(1))}});
+ return{t:r.concat(o.map(x=>x.m)).join('; ')||'узких мест не видно',iss:o}},
+LOGIC_CHECKER:C=>{const o=[],ch=[];(C.T||[]).forEach(({m,f,ty})=>{ty.forEach((t,i)=>{const a=ty.map(x=>MK[x]());a[i]=EDG[t]();const r=runSB(m.c,f.n,a);ch.push(f.n);if(r.e)o.push(iss(2,'«'+f.n+'» падает на '+(t=='L'?'пустом списке':t=='S'?'пустой строке':'нуле')+': '+r.e.slice(0,50),'edge'+f.n));else if(typeof r.r=='number'&&isNaN(r.r))o.push(iss(1,'«'+f.n+'» возвращает NaN на крайнем случае','nan'+f.n))});if(ty.includes('N')){const r=runSB(m.c,f.n,ty.map(x=>x=='N'?-1:MK[x]()));if(r.e)o.push(iss(1,'«'+f.n+'» падает на отрицательном числе','neg'+f.n))}});
+ return{t:ch.length?'крайних случаев проверено: '+ch.length+(o.length?'; найдено: '+o.map(x=>x.m).join('; ').slice(0,120):'; проблем нет'):'для не-JS крайние случаи проверяются только по чтению кода',iss:o}},
+CRITIC:async C=>{const o=[],L=C.txt;if(C.U.it=='code'&&!C.codes.length)o.push(iss(2,'код просили, а в ответе его нет','nocode'));if(C.codes.some(k=>k.L=='js')&&!C.tests.n)o.push(iss(1,'JS-код не удалось проверить запуском','untested'));if(!C.links.length&&/^(def|fact|cmp|why)$/.test(C.U.it))o.push(iss(1,'ответ без внешних источников — опирается только на память','nosrc'));if(/не нашла надёжного|не знаю/i.test(L))o.push(iss(2,'надёжного ответа нет','noans'));
+ if(OF.depth>=2&&/^(def|fact)$/.test(C.U.it)&&C.U.core){const w=await tmo(sWiki('ru.wikipedia.org',C.U.core).catch(()=>[]),9000);if(w&&w[0]&&w[0].text){const A=new Set(kw(L)),B=kw(w[0].text.slice(0,600)),ov=B.length?B.filter(x=>A.has(x)).length/B.length:0;C.xw={t:w[0].title,ov:Math.round(ov*100)};if(ov<.08)o.push(iss(2,'ответ почти не пересекается со статьёй Википедии «'+w[0].title+'» — проверь тему','xcheck'))}}
+ return{t:(o.length?o.map(x=>x.m).join('; '):'возражений нет')+(C.xw?' · сверка с Википедией «'+C.xw.t+'»: пересечение '+C.xw.ov+'%':''),iss:o}},
+ARBITER:C=>{const by={};C.iss.forEach(x=>{(by[x.k]=by[x.k]||[]).push(x)});let cn=0;const out=[];for(const k in by){const g=by[k],fr=[...new Set(g.map(x=>x.from))];if(fr.length>1){cn++;const p=fr.sort().join('~');S.arb[p]=(S.arb[p]||0)+1}g.sort((a,b)=>b.sev-a.sev);out.push(g[0])}C.iss=out.sort((a,b)=>b.sev-a.sev);const rep=Object.entries(S.arb).find(([,n])=>n>=3);return{t:'споров '+cn+'; после слияния замечаний '+out.length+' (приоритет: безопасность и ошибки выше стиля)'+(rep?'; спор '+rep[0]+' повторялся ×'+rep[1]+' → правило: решает уровень риска, не автор':'')}},
+SYNTHESIZER:C=>({t:'собрано отчётов: '+Object.keys(C.rep).length+', замечаний: '+C.iss.length}),
+QA_INSPECTOR:C=>{C.reqs.forEach(r=>{try{r.ok=!!r.f(C)}catch(e){r.ok=false}if(!r.ok)S.rq[r.txt.slice(0,22)]=(S.rq[r.txt.slice(0,22)]||0)+1});const th=(S.qs||0)>=2?2:3,hi=C.iss.filter(x=>x.sev>=th),rb=C.reqs.filter(r=>!r.ok);C.v={ok:!hi.length&&!rb.length&&!C.tests.fail,hi,rb};C.iss.forEach(x=>{const k=x.k.replace(/(crash|nondet|mut|edge|nan|neg).*/,'$1');S.ap[k]=(S.ap[k]||0)+1});return{t:(C.v.ok?'годно':'доработать')+': тяжёлых '+hi.length+', невыполненных требований '+rb.length+', тестов упало '+C.tests.fail}},
+RU_TRANSLATOR:C=>{const inv={};for(const k in EN)inv[EN[k]]=k;const w=(C.txt.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(x=>inv[x]);return{t:w.length?'словарный перевод терминов: '+[...new Set(w)].slice(0,8).map(x=>x+' → '+inv[x]+'…').join(', ')+' (неполный, словарный)':'английских терминов из словаря нет'}},
+LOGGER:C=>{S.ol.push({t:new Date().toLocaleTimeString().slice(0,5),q:C.q.slice(0,50),v:C.v?C.v.ok?'годно':'доработать':'—',ms:Math.round(performance.now()-C.t0),n:Object.keys(C.rep).length,is:C.iss.length});if(S.ol.length>30)S.ol.shift();return{t:'записано событий: '+C.ev.length}},
+DEPUTY:C=>{const sl=Object.entries(C.rep).filter(([,r])=>r.ms>8e3).map(([i,r])=>i+' '+Math.round(r.ms/1000)+' с'),er=Object.entries(C.rep).filter(([,r])=>r.err).map(x=>x[0]);const tot=Object.keys(C.rep).length;return{t:'агентов отработало '+tot+(sl.length?'; медленные: '+sl.join(', '):'; все в сроке')+(er.length?'; сбои: '+er.join(', '):''),unsure:er.length>0}},
+SKILL_TRAINER:C=>{const v=verifyAll((OF.depth||2)*4),ns=S.rules.filter(r=>r.st=='навык').length;return{t:'перепроверено правил: '+v.n+', изменили статус: '+v.ch+(v.js?', заново проверены JS-правила экспериментами':'')+'; навыков всего: '+ns}},
+CURATOR:C=>{const c=curate(),n=C.esc.length;return{t:'новых спорных знаний: '+c+', в журнале спорного: '+S.cur.length+(n?'; принято «требует проверки» от: '+C.esc.map(e=>e.id).join(', '):'')}},
+FORGETTER:C=>{const a=forget();return{t:a.length?'в архив: '+a.join('; ').slice(0,150):'устаревших правил нет'}},
+IMPORT_FILTER:C=>{const f=flt(C.nf||[]);return{t:'просмотрено фраз: '+f.n+', выброшено шума: '+f.d+', помечено мнений: '+f.op}},
+CODE_FRAGMENT_INGESTOR:C=>{const f=frag(C.ns||[]);return{t:'новых фрагментов: '+f.n+', принято '+f.ok+', отбраковано битых: '+f.d}},
+FACT_EXTRACTOR:C=>{const n=extractRules((C.nf||[]).filter(x=>S.s.includes(x)),'офис');return{t:'найдено кандидатов в правила: '+n}},
+KNOWLEDGE_SYNTHESIZER:C=>{const k=ks();return{t:'новых правил проверено на фактах: '+k.n+', отброшено противоречивых: '+k.drop}}
+};
+AGS.forEach(a=>{if(!RUN[a.i])RUN[a.i]=C=>({t:'выполнено в рамках общего конвейера'})});
+
+/* ---------- оркестровка запроса ---------- */
+const plain=n=>{const c=n.cloneNode(true);c.querySelectorAll('pre,details,button,iframe,.tag,.fb,.cap').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()};
+function getCodes(ns){const o=[];ns.forEach(n=>{n.querySelectorAll('pre').forEach(p=>{if(p.style.display=='none')return;const c=p.textContent.replace(/\s+$/,'');if(c.length<6||o.some(x=>x.c==c))return;const cap=(p.previousElementSibling&&p.previousElementSibling.textContent)||'';o.push({L:Object.keys(LN).find(k=>cap.includes(LN[k]))||guessL(c),c})});n.querySelectorAll('iframe').forEach(f=>{const h=f.srcdoc;if(h&&h.length>50)o.push({L:'html',c:h.slice(0,40000)})})});return o}
+async function getDraft(q){const real=add,ns=[];add=function(c,t){const x=el('div','msg '+c,t);if(c=='ai')ns.push(x);return x};try{await _say(q)}catch(e){ns.push(el('div','msg ai','⚠ '+(e&&e.message||e)))}finally{add=real}return ns}
+function boardInit(C){const det=el('details'),sm=el('summary',null,'🏢 Офис работает…');det.open=true;det.appendChild(sm);C.board=el('div');det.appendChild(C.board);C.det=det;C.sm=sm;C.box.appendChild(det)}
+function revise(C){const bad=C.reqs.filter(r=>!r.ok);if(bad.find(r=>r.k=='lang')&&C.U.langs[0])return C.q+' на '+LN[C.U.langs[0]];if(bad.find(r=>r.k=='code'))return C.q+' пример кода';return null}
+const repTxt=(id,r)=>id+' «'+AGI[id].n+'» | '+(r.err?'сбой':r.unsure?'требует проверки':'ок')+' | '+r.ms+' мс\n  вывод: '+r.t+(r.iss&&r.iss.length?'\n  замечаний: '+r.iss.length:'');
+function reportAll(C){const d=add('ai','');const det=el('details');det.open=true;det.appendChild(el('summary',null,'📣 Отчёты агентов Шефу ('+Object.keys(C.rep).length+')'));Object.entries(C.rep).forEach(([id,r])=>det.appendChild(el('div','m',repTxt(id,r))));d.appendChild(det)}
+function feed(C,good,b){if(C.fed)return;C.fed=1;C.rec.concat(C.gl||[]).forEach(r=>{r.n++;if(good)r.ok++;stt(r)});(C.gr||[]).forEach(([h])=>{S.tru[h]=Math.max(.05,Math.min(.99,TRU(h)+(good?.06:-.12)))});
+ const p=S.pl[C.pk]=S.pl[C.pk]||{ok:0,n:0};if(good&&!C.v.ok)p.ok++;if(!good&&C.v.ok)p.ok=Math.max(0,p.ok-1);
+ if(!good&&C.v.ok)S.qs=(S.qs||0)+1;if(good&&!C.v.ok)S.qs=Math.max(0,(S.qs||0)-1);S.cfg.of=OF;save();b.textContent=good?'✓ учла: правила и источники получили +':'✓ учла: понижаю доверие, Контролёр станет строже';drawOffice()}
+function card(C){const w=el('div');w.style.cssText='margin-top:8px;border-top:1px solid var(--bd);padding-top:6px;font-size:13px';const v=C.v,SV=['','🟡','🟠','🔴'];
+ w.appendChild(el('div',null,(v.ok?'✅ Контролёр: годно':'🛠 Контролёр: доработать')+' · '+((performance.now()-C.t0)/1000).toFixed(1)+' с · агентов: '+Object.keys(C.rep).length));
+ if(C.rev)w.appendChild(el('div','m','↻ Контролёр вернул работу — вторая попытка: «'+C.rev+'»'));
+ const ln=(h,arr,open)=>{if(!arr.length)return;const d=el('details');d.open=!!open;d.appendChild(el('summary',null,h));arr.forEach(x=>d.appendChild(el('div','m',x)));w.appendChild(d)};
+ ln('Замечания ('+C.iss.length+')',C.iss.slice(0,8).map(x=>SV[x.sev]+' '+x.m+' — '+AGI[x.from].n),C.iss.some(x=>x.sev>=2));
+ ln('Требования ('+C.reqs.filter(r=>r.ok).length+'/'+C.reqs.length+')',C.reqs.map(r=>(r.ok?'✓ ':'✗ ')+r.txt),C.reqs.some(r=>!r.ok));
+ const ex=['TEST_RUNNER','PERFORMANCE_ANALYST','LOGIC_CHECKER'].filter(i=>C.rep[i]).map(i=>AGI[i].n+': '+C.rep[i].t);ln('Проверки запуском',ex);
+ const ru=C.rec.concat(C.gl||[]).filter((r,i,a)=>a.indexOf(r)==i).slice(0,3);ru.forEach(r=>r.u++);ln('Выученные правила, которыми воспользовалась ('+ru.length+')',ru.map(r=>'['+r.st+' '+Math.round(cf(r)*100)+'%, проверок '+r.n+'] '+rtxt(r)));
+ if(C.gr)ln('Источники',C.gr.map(x=>x[0]+' — доверие '+Math.round(x[1]*100)+'%'));
+ if(C.esc.length)ln('↗ Эскалации ('+C.esc.length+')',C.esc.map(e=>AGI[e.id].n+': '+e.why+' → '+(C.rep[e.id]&&C.rep[e.id].err?'Зам и Шеф':'Ревизор')),true);
+ if(C.explain){const p=el('pre',null,C.explain);w.appendChild(el('div','m','Толкователь:'));w.appendChild(p)}
+ if(C.doc){w.appendChild(el('div','m','Летописец:'));w.appendChild(el('pre',null,C.doc))}
+ const fb=el('div','fb');fb.append(btn('👍 Верно',b=>feed(C,1,b)),btn('👎 Не то',b=>feed(C,0,b)),btn('📣 Отчёты Шефу',()=>reportAll(C)),btn('⬇ Протокол',()=>dl('office-log.txt',C.ev.join('\n'))));w.appendChild(fb);return w}
+async function office(q){add('me',q);const box=add('ai',''),C=mkC(q,box);let ns=[];boardInit(C);
+ try{try{C.U=understand(q)}catch(e){C.U={it:'fact',langs:[],kws:[],ent:[],core:q}}
+ await ag('ORCHESTRATOR',C,()=>({t:'принял «'+q.slice(0,60)+'», режу на подзадачи; обдумывание: '+['быстро','обычно','глубоко'][(OF.depth||2)-1]}));
+ await Promise.all([ag('INTENT_PARSER',C,RUN.INTENT_PARSER),ag('ENTITY_EXTRACTOR',C,RUN.ENTITY_EXTRACTOR),ag('MEMORY_MANAGER',C,RUN.MEMORY_MANAGER)]);
+ await Promise.all([ag('AMBIGUITY_RESOLVER',C,RUN.AMBIGUITY_RESOLVER),ag('REQUIREMENTS_KEEPER',C,RUN.REQUIREMENTS_KEEPER)]);
+ await ag('TASK_PLANNER',C,RUN.TASK_PLANNER);C.pk=C.U.it+':'+C.plan.v;
+ let q1=q;const seq=a=>ag(a,C,RUN[a]);
+ for(let pass=0;pass<2;pass++){const sl=S.s.length,sn=S.sn.length;C.iss=[];C.tests={n:0,ok:0,fail:0,sk:0};C.T=[];C.explain=C.doc=null;
+  await ag('CODE_WRITER',C,async()=>{ns=await getDraft(q1);C.hold=el('div');ns.forEach(n=>C.hold.appendChild(n));C.nf=S.s.length>=sl?S.s.slice(sl):S.s.slice(-30);C.ns=S.sn.length>=sn?S.sn.slice(sn):S.sn.slice(-10);return{t:'черновик готов ('+ns.length+' сообщ.), выученных правил учтено: '+C.rec.length+(pass?' · вторая попытка':'')}});
+  await seq('TERM_NORMALIZER');
+  C.codes=getCodes(ns);C.txt=ns.map(plain).join(' ')+' '+[...C.hold.querySelectorAll('.cap')].map(x=>x.textContent).join(' ');
+  await seq('CODE_READER');if(C.codes.length)await seq('TEST_WRITER');
+  const par=[];if(C.codes.length)C.plan.ag.filter(a=>a!='CODE_READER'&&a!='TEST_WRITER').forEach(a=>par.push(seq(a)));
+  par.push((async()=>{await seq('SOURCE_COLLECTOR');await seq('SOURCE_GRADER')})(),(async()=>{await seq('IMPORT_FILTER');await seq('FACT_EXTRACTOR');await seq('KNOWLEDGE_SYNTHESIZER')})(),seq('CODE_FRAGMENT_INGESTOR'),seq('GLOSSARY_KEEPER'));
+  if(/(переведи|перевод)/i.test(q))par.push(seq('RU_TRANSLATOR'));await Promise.all(par);
+  await seq('CRITIC');await Promise.all([seq('RU_LINGUIST'),seq('RU_STYLE_GUIDE')]);await seq('ARBITER');await seq('SYNTHESIZER');await seq('QA_INSPECTOR');
+  if(!pass){const p=S.pl[C.pk]=S.pl[C.pk]||{ok:0,n:0};p.n++}
+  if(C.v.ok||pass||(OF.depth||2)<2)break;const q2=revise(C);if(!q2)break;q1=q2;C.rev=q2;await ag('ORCHESTRATOR',C,()=>({t:'Контролёр: доработать → вторая попытка с уточнением «'+q2+'»'}))}
+ if(C.v.ok){const p=S.pl[C.pk];p.ok++}
+ }catch(e){box.appendChild(el('div',null,'⚠ Офис: '+(e&&e.message||e)))}
+ try{ns.forEach(n=>[...n.childNodes].forEach(c=>box.appendChild(c)));if(C.v)box.appendChild(card(C))}catch(e){}
+ C.sm.textContent='🏢 Ход работы офиса — '+Object.keys(C.rep).length+' агентов, '+((performance.now()-C.t0)/1000).toFixed(1)+' с (нажми, чтобы раскрыть)';C.det.open=false;$('log').scrollTop=1e9;S.topic=S.topic||'';pushH();save();draw();drawOffice();
+ try{if(S.cfg.tts&&window.speechSynthesis){const u=new SpeechSynthesisUtterance((C.txt||'').slice(0,300));u.lang='ru-RU';speechSynthesis.speak(u)}}catch(e){}
+ obusy=1;try{for(const a of['SKILL_TRAINER','CURATOR','FORGETTER','LOGGER','DEPUTY'])await seq(a)}catch(e){}finally{obusy=0}
+ const sk=C.rep.SKILL_TRAINER;if(sk&&C.v)C.sm.textContent+=' · фоновое обучение: '+sk.t.slice(0,60);save();drawOffice()}
+
+/* ---------- маршрут импорта источника ---------- */
+async function importRoute(q,url){add('me',q);const box=add('ai',''),C=mkC(q,box);C.U={it:'doc',langs:[],core:url};boardInit(C);let txt='',title=H(url),imp='';obusy=1;
+ try{await ag('ORCHESTRATOR',C,()=>({t:'цель: разобраться и научиться. Маршрут: Ссылколов → Оценщик → Таможня → Фрагментолов → Фактолов → Связной → Тренер'}));
+ await ag('SOURCE_COLLECTOR',C,async()=>{try{const c=new AbortController();setTimeout(()=>c.abort(),15000);const r=await fetch('https://r.jina.ai/'+url,{signal:c.signal});if(!r.ok)throw 0;txt=await r.text();return{t:'скачано '+Math.round(txt.length/1024)+' КБ с '+H(url)}}catch(e){return{t:'не удалось скачать страницу (нужна сеть и открытая страница)',err:1}}});
+ if(!txt)throw new Error('источник недоступен');
+ const bl=[...txt.matchAll(/```(\w*)\n([\s\S]*?)```/g)];
+ await ag('SOURCE_GRADER',C,()=>{const tr=TRU(H(url)),big=txt.length>1500;imp=big&&(tr>=.6||bl.length)?'достаточно':big?'частично':'недостаточно';return{t:'вердикт: '+imp+' · объём '+Math.round(txt.length/1024)+' КБ · блоков кода '+bl.length+' · доверие к сайту '+Math.round(tr*100)+'%',unsure:imp!='достаточно'}});
+ if(imp=='недостаточно')throw new Error('источник слишком мал — учиться не на чем');
+ title=(txt.match(/^Title:\s*(.+)$/m)||[0,H(url)])[1].slice(0,60);
+ const sl=S.s.length,sn=S.sn.length,rl=S.rules.length;let kept=[];
+ await ag('IMPORT_FILTER',C,()=>{const body=txt.replace(/```[\s\S]*?```/g,'\n').replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1'),all=body.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>=40),seen=new Set();all.forEach(l=>{if(!seen.has(l)&&!NOISE.test(l)&&!/^(Title|URL Source|Markdown Content|Published Time)/.test(l)){seen.add(l);kept.push(l)}});return{t:'строк в источнике: '+all.length+', оставлено: '+kept.length+' (шум и дубли выброшены)'}});
+ await ag('CODE_FRAGMENT_INGESTOR',C,()=>{let a=0;bl.forEach(b=>{const L=RCL[(b[1]||'').toLowerCase()]||(b[1]?null:guessL(b[2]));if(L&&LN[L])a+=addSn(title,L,b[2].trim(),'url','')});const f=frag(S.sn.slice(sn));return{t:'добавлено фрагментов: '+a+', отбраковано битых: '+f.d}});
+ await ag('FACT_EXTRACTOR',C,()=>{learn(kept.join('\n'),title);const nf=S.s.slice(sl),f=flt(nf),n=extractRules(nf.filter(x=>S.s.includes(x)),title);return{t:'фраз запомнила: '+nf.length+' (шум '+f.d+', мнений '+f.op+'); кандидатов в правила: '+n}});
+ await ag('KNOWLEDGE_SYNTHESIZER',C,()=>{const k=ks();mineIdioms();return{t:'правил проверено на уже известных фактах: '+k.n+', противоречивых отброшено: '+k.drop+'; идиомы языков пересчитаны'}});
+ await ag('SKILL_TRAINER',C,RUN.SKILL_TRAINER);
+ const nr=S.rules.slice(rl).filter(r=>!r.arch);await ag('ORCHESTRATOR',C,()=>({t:'итог: новых правил '+nr.length+', из них с подтверждением (проверяется/навык): '+nr.filter(r=>r.n>=2).length}));
+ if(nr.length){const d=el('details');d.open=true;d.appendChild(el('summary',null,'Новые правила из «'+title+'»'));nr.slice(0,8).forEach(r=>d.appendChild(el('div','m','['+r.st+' '+Math.round(cf(r)*100)+'%, проверок '+r.n+'] '+rtxt(r))));box.appendChild(d)}
+ }catch(e){box.appendChild(el('div',null,'⚠ '+(e&&e.message||e)))}finally{obusy=0}
+ C.sm.textContent='🏢 Маршрут импорта — '+Object.keys(C.rep).length+' агентов (нажми, чтобы раскрыть)';C.det.open=false;save();draw();drawOffice()}
+
+/* ---------- фоновое обучение ---------- */
+async function learnCycle(){if(obusy)return;obusy=1;const C=mkC('фоновое обучение');try{S.sp=S.sp||0;C.nf=S.s.length<S.ptr?S.s.slice(-40):S.s.slice(S.ptr);S.ptr=S.s.length;C.ns=S.sn.length<S.sp?S.sn.slice(-12):S.sn.slice(S.sp);S.sp=S.sn.length;
+ for(const a of['IMPORT_FILTER','CODE_FRAGMENT_INGESTOR','FACT_EXTRACTOR','KNOWLEDGE_SYNTHESIZER','PATTERN_MINER','SKILL_TRAINER','CURATOR','FORGETTER'])await ag(a,C,RUN[a]);lg('🏢 офис: '+C.rep.SKILL_TRAINER.t.slice(0,70))}catch(e){}finally{obusy=0;save();drawOffice()}}
+setInterval(()=>{if(OF.bg&&!obusy&&!document.hidden)learnCycle()},45000);
+
+/* ---------- вкладка «Офис» ---------- */
+const RK={навык:0,проверяется:1,гипотеза:2,спорное:3,архив:4},RI={навык:'🟢',проверяется:'🔵',гипотеза:'⚪',спорное:'🟠',архив:'⚫'};
+const REG='Формат отчёта агента: АГЕНТ «имя» | статус (ок / требует проверки / сбой) | время, мс | вывод | число замечаний.\n\nЭскалации:\n1. «Требует проверки» → Ревизор, пометка в карточке ответа.\n2. Сбой или лимит времени → Зам, затем Шеф; ответ выдаётся без этого агента, с пометкой.\n3. Замечание 🔴 → сразу в вердикт Шефу: ответ не может быть «годно».\n4. Спор двух агентов → Судья: решает уровень риска (безопасность → ошибки → логика → скорость → стиль).\n5. Одинаковый спор ≥3 раз → Судья предлагает правило против повторов.\n6. «Доработать» → Шеф запускает вторую попытку (глубина «обычно» и выше).\n7. По требованию: «отчёт <имя агента>» или «отчёты всех» — отчёт Шефу в чат.\n\nМаршрут «Напиши функцию на Python для сортировки списка и проверь её»:\nШеф → Чегоизволите (код, Python) ∥ Сканер ∥ Кладовщик (ищет выученные правила) → Уточнялкин ∥ Требовалкин (чек-лист: код, Python, «проверь») → Дирижёр (состав) → Писака (черновик: поиск, код) → Словарь-надзиратель → Кодогрыз (карта) → Тестомол → параллельно: Прогонщик, Придира, Баголов, Цербер, Логиколов, Тормозолов, Перестройщик + Ссылколов→Оценщик, Таможня→Фактолов→Связной → Скептик (в т.ч. сверка с Википедией) → Грамотей ∥ Стилист → Судья → Сборщик → Контролёр → Шеф. Фоном: Тренер, Ревизор, Забывальщик, Протоколист, Зам.\n\nМаршрут «разберись и научись <ссылка>»:\nСсылколов (скачивает) → Оценщик (достаточно / частично / недостаточно) → Таможня (шум, дубли) → Фрагментолов (код, проверка скобок) → Фактолов (факты, определения, «если—то») → Связной (правила сверяются с уже известными фактами) → Тренер (перепроверка, JS-правила — экспериментом) → Шеф (сколько правил подтверждено).';
+function drawOffice(){const root=$('office');if(!root||!root.classList.contains('on'))return;const R=S.rules.filter(r=>!r.arch),cnt=s=>S.rules.filter(r=>r.st==s).length;
+ $('of_st').textContent='Правил: '+R.length+' · навыков: '+cnt('навык')+' · проверяется: '+cnt('проверяется')+' · гипотез: '+cnt('гипотеза')+' · спорных: '+cnt('спорное')+' · в архиве: '+cnt('архив')+' · фраз в памяти: '+S.s.length+' · фрагментов кода: '+S.sn.length;
+ const rl=$('of_rules');rl.textContent='';const L=S.rules.filter(r=>!r.arch).sort((a,b)=>RK[a.st]-RK[b.st]||cf(b)-cf(a)).slice(0,60);if(!L.length)rl.textContent='Пока нет правил. Нажми «Обучить сейчас» или спроси что-нибудь — правила появятся из найденных определений, кода и экспериментов.';
+ L.forEach(r=>{const d=el('div','m',RI[r.st]+' '+r.st+' · '+Math.round(cf(r)*100)+'% ('+r.ok+'/'+r.n+(r.u?', применено '+r.u:'')+') · '+rtxt(r).slice(0,150)+' · область: '+(r.k=='idiom'?LN[r.sc]||r.sc:r.sc));d.title=(r.ex||[]).join('\n')||r.src;d.style.margin='4px 0';rl.appendChild(d)});
+ const ag_=$('of_ag');ag_.textContent='';AGS.forEach((a,i)=>{const s=ST[a.i]||{},r=REP[a.i],d=el('details'),sm=el('summary',null,(ICON[s.s]||'•')+' '+i+'. '+a.i+' «'+a.n+'»'+(s.ms!=null?' · '+s.ms+' мс':''));d.appendChild(sm);
+  [['За что отвечает',a.z],['Что делает',a.d],['Что хранит',a.m],['Что даёт',a.o],['Что обрабатывает',a.in],['С кем взаимодействует',a.to],['Как обучается',a.l]].forEach(([k,v])=>d.appendChild(el('div','m',k+': '+v)));
+  const st=S.aw[a.i];if(st)d.appendChild(el('div','m','Статистика: запусков '+st.n+', среднее время '+Math.round(st.ms/st.n)+' мс, замечаний выдано '+st.is));
+  d.appendChild(el('div','m',r?'Последний отчёт: '+r.t:'Последний отчёт: агент ещё не работал в этой сессии'));if(r){const b=btn('📣 Отчёт Шефу',()=>{const m=add('ai','📣 '+repTxt(a.i,r));document.querySelector('[data-t=chat]').click()});d.appendChild(b)}ag_.appendChild(d)});
+ const lg_=$('of_log');lg_.textContent='';S.ol.slice(-10).reverse().forEach(x=>lg_.appendChild(el('div',null,x.t+' · «'+x.q+'» · '+x.v+' · '+(x.ms/1000).toFixed(1)+' с · агентов '+x.n+' · замечаний '+x.is)));
+ if(S.cur.length)lg_.appendChild(el('div',null,'⚠️ Спорное (у Ревизора): '+S.cur.slice(-4).map(x=>x.why).join('; ')));const rp=Object.entries(S.arb).filter(([,n])=>n>=2);if(rp.length)lg_.appendChild(el('div',null,'⚖️ Повторяющиеся споры: '+rp.map(x=>x[0]+' ×'+x[1]).join(', ')));if(!S.ol.length)lg_.textContent='Пока пусто — задай вопрос в чате.'}
+function syncOf(){$('of_on').checked=!!OF.on;$('of_bg').checked=!!OF.bg;$('of_dp').value=String(OF.depth||2);ofb.textContent=OF.on?'🏢':'💤';ofb.title=OF.on?'Офис включён':'Офис выключен'}
+const ofb=el('button','go','🏢');ofb.onclick=()=>{OF.on=OF.on?0:1;save();syncOf()};bar.insertBefore(ofb,$('send'));
+$('of_on').onchange=()=>{OF.on=$('of_on').checked?1:0;save();syncOf()};$('of_bg').onchange=()=>{OF.bg=$('of_bg').checked?1:0;save()};$('of_dp').onchange=()=>{OF.depth=+$('of_dp').value;save()};
+$('of_now').onclick=async()=>{$('of_now').textContent='⏳ Учусь…';await learnCycle();induceJs();$('of_now').textContent='🎓 Обучить сейчас';save();drawOffice()};
+$('of_reg').textContent=REG;$('of_reg').style.whiteSpace='pre-wrap';
+{const ob=document.querySelector('[data-t=office]'),oc=ob.onclick;ob.onclick=()=>{oc();drawOffice()}}
+syncOf();if(!S.rules.some(r=>r.k=='js'))try{induceJs()}catch(e){}
+
+/* ---------- маршрутизация сообщений ---------- */
+let chain=Promise.resolve();
+async function route(q){const ql=q.toLowerCase().trim();let m;
+ if(m=ql.match(/^офис\s+(вкл|выкл)/)){OF.on=m[1]=='вкл'?1:0;save();syncOf();add('me',q);add('ai','🏢 Офис '+(OF.on?'включён: запросы идут через 40 агентов.':'выключен: отвечаю как раньше.'));return}
+ if(/^(обучи офис|офис учись)/.test(ql)){add('me',q);const d=add('ai','⏳ Офис учится: фильтрует, извлекает правила, перепроверяет…');await learnCycle();induceJs();d.textContent='🎓 Готово. Правил: '+S.rules.filter(r=>!r.arch).length+', навыков: '+S.rules.filter(r=>r.st=='навык').length+'. Смотри вкладку «Офис».';return}
+ if(/^(мои )?правила$|^что ты выучила/.test(ql)){add('me',q);const L=S.rules.filter(r=>!r.arch&&!r.bad).sort((a,b)=>RK[a.st]-RK[b.st]||cf(b)-cf(a)).slice(0,8);add('ai',L.length?'Что я выучила как правила:\n'+L.map(r=>RI[r.st]+' '+Math.round(cf(r)*100)+'% ('+r.ok+'/'+r.n+') '+rtxt(r).slice(0,140)).join('\n'):'Правил пока нет — спроси что-нибудь или нажми «Обучить сейчас».');return}
+ if(m=ql.match(/^отч[её]т(ы)?\s*(.*)$/)){add('me',q);const w=m[2].trim(),id=w&&w!='всех'&&w!='все'?AGS.find(a=>ql.includes(a.n.toLowerCase())||q.toUpperCase().includes(a.i)):null;
+  if(id){const r=REP[id.i];add('ai',r?'📣 '+repTxt(id.i,r):'Агент «'+id.n+'» ещё не работал в этой сессии.')}else{const L=Object.entries(REP);add('ai',L.length?'📣 Отчёты Шефу ('+L.length+'):\n\n'+L.map(([i,r])=>repTxt(i,r)).join('\n'):'Отчётов пока нет — задай вопрос.')}return}
+ const u=q.match(/https?:\/\/\S+/);if(u&&(/(разберись|научись)/i.test(q)||(OF.on&&/(изучи|выучи)/i.test(q))))return importRoute(q,u[0]);
+ if(OF.on)return office(q);return _sayB(q)}
+const _sayB=say;say=function(q){const p=chain.then(()=>route(q));chain=p.catch(()=>0);return p};
+if(!S.cfg.v9s){S.cfg.v9s=1;add('ai','🆕 v9: «Офис» из 40 агентов (кнопка 🏢 включает/выключает). Запрос проходит конвейер: понимание → план → черновик → проверка запуском, безопасность, логика, скорость → Скептик → Судья → Контролёр, а ответ показывается только после проверки. Обучение — это правила: из определений и «если—то» в источниках, из идиом кода (проверка на отложенной выборке) и из экспериментов с JS в песочнице; у каждого правила своё доверие и счётчик проверок, слабые уходят в архив. Команды: «правила», «отчёты всех», «отчёт Баголова», «обучи офис», «разберись и научись https://…». Подробности — вкладка «Офис».')}
+window.__OF={AGS,REP,ST,office,learnCycle,mineIdioms,extractRules,ks,vIdiom,vFact,rtxt,induceJs,drawOffice,addRule,cf,flt,frag,forget,curate,recall,loopDepth,runSB,RUN,mkC};
+}catch(e){console.error('office init',e);try{add('ai','⚠️ Офис не запустился: '+e.message)}catch(_){}}
+
 </script></body></html>
