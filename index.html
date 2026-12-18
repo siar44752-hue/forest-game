@@ -137,6 +137,7 @@ const ICE=()=>{const a=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.
 const rnd4=()=>Math.random().toString(36).slice(2,10);
 // Четырёхсимвольный код комнаты: только латинские буквы и цифры.
 const mk=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+const RID=c=>'isl-'+c; // ЕДИНЫЙ id комнаты в PeerJS: хост, повторная регистрация и клиент используют только его
 const net={peer:null,conn:null,fast:null,code:'',tries:0,host:false,want:false,ready:false,joining:false,busy:0,sid:0,fseq:0,fq:0,aid:0,lastAid:0,lastAct:0,hadFriend:false,state:'idle',rT:0,rcT:0,openT:0,
  tok:(()=>{try{return sessionStorage.islTok||(sessionStorage.islTok=rnd4())}catch(e){return rnd4()}})(),
  rtt:-1,rttA:-1,rttMin:1e9,rttMax:0,jit:0,lastRx:0,lastP:0,lastPong:0,delay:100,off:null,qEnv:0,pk:null,maxAid:0,seen:new Set(),atMenu:0,pair:'?',pairInfo:'',pRtt:-1,outBr:0};
@@ -174,8 +175,8 @@ function sigRecover(){
 /* Хост: заново занять код комнаты на сервере. Никогда не вызывается при живом P2P (destroy() закрыл бы DataChannel). */
 function hostRebind(why){if(!net.host||!net.code||net.rebinding||typeof Peer!=='function')return;if(p2pOk())return;
  net.rebinding=1;const old=net.peer;net.peer=null;if(old){try{old.destroy()}catch(e){}}
- sigSet('connecting','пересоздание: '+why);nlog('сигнализация: заново регистрирую isl-'+net.code+' ('+why+')');
- const pr=net.peer=new Peer('isl-'+net.code,{config:{iceServers:ICE(),iceCandidatePoolSize:6,bundlePolicy:'max-bundle'},debug:0});bindPeer(pr);
+ sigSet('connecting','пересоздание: '+why);nlog('сигнализация: заново регистрирую '+RID(net.code)+' ('+why+')');
+ const pr=net.peer=new Peer(RID(net.code),{config:{iceServers:ICE(),iceCandidatePoolSize:6,bundlePolicy:'max-bundle'},debug:0});bindPeer(pr);
  const tm=setTimeout(()=>{if(net.peer===pr&&net.rebinding&&!pr.open){net.rebinding=0;net.peer=null;try{pr.destroy()}catch(e){}sigSet('error','тайм-аут регистрации');sigSchedule(1500)}},15000);
  pr.on('open',()=>{clearTimeout(tm);if(net.peer!==pr)return;net.rebinding=0;nlog('комната '+net.code+' снова зарегистрирована');roomSt()});
  pr.on('connection',c=>{if(net.peer===pr)hAccept(c)});
@@ -196,7 +197,7 @@ function openFast(c){try{const ch=c.peerConnection.createDataChannel('mv',{order
 function closeFast(){const f=net.fast;net.fast=null;if(f){f.onmessage=f.onclose=f.onerror=null;try{f.close()}catch(e){}}}
 function closeC(c){try{c.removeAllListeners()}catch(e){}if(net.conn===c)closeFast();try{c.close()}catch(e){}}
 function watchPc(c){const pc=c.peerConnection;if(!pc)return;try{NET9.watch(c)}catch(e){}pc.addEventListener('iceconnectionstatechange',()=>{nlog('ICE '+pc.iceConnectionState);if(pc.iceConnectionState==='failed')NET9.failed(c)});pc.addEventListener('connectionstatechange',()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')dead(c,'PC '+pc.connectionState)})}
-function attach(c,h,to){c.on('open',()=>{if(net.conn!==c)return;clearTimeout(to);net.openT=net.lastRx=performance.now();D.gapT=0;openFast(c);watchPc(c);nlog('канал открыт ('+(h?'хост':'клиент')+')');if(!h)tx({t:'hello',tok:net.tok,a0:net.aid},0)});
+function attach(c,h,to){c.on('open',()=>{if(net.conn!==c)return;clearTimeout(to);net.openT=net.lastRx=performance.now();D.gapT=0;openFast(c);watchPc(c);nlog('канал открыт ('+(h?'хост':'клиент')+')');if(!h)tx({t:'hello',tok:String(net.tok||''),a0:net.aid|0,want:String(net.code||''),nm:''},0)});
  c.on('data',d=>{if(net.conn===c&&typeof d==='string')onRaw(d,0)});c.on('close',()=>onClosed(c));c.on('error',e=>nerr('conn '+(e&&(e.type||e.message)||e)))}
 function dead(c,why){if(net.conn!==c)return;nerr(why);D.rcWhy.push(((performance.now()/1000)|0)+'с '+why);if(D.rcWhy.length>8)D.rcWhy.shift();closeC(c);onClosed(c)}
 function onClosed(c){if(net.conn!==c)return;nlog('P2P-соединение закрыто');closeC(c);net.conn=null;net.ready=false;net.joining=false;net.state='lost';op.buf=null;net.swap=null;
@@ -211,13 +212,13 @@ function hostRoom(n=0,wait=0,prefer='',pt=0){
   setSt('Загружается сетевая библиотека…');setTimeout(()=>hostRoom(n,wait+1,prefer,pt),250);return
  }
  teardown();net.host=true;net.code=prefer||mk();sigSet('connecting');setSt(prefer?'Восстанавливаю комнату '+prefer+'…':'Создаю комнату…');
- let settled=false;const pr=net.peer=new Peer('sfpc-'+net.code,{config:{iceServers:ICE(),iceCandidatePoolSize:6,bundlePolicy:'max-bundle'},debug:0});bindPeer(pr);
+ let settled=false;const pr=net.peer=new Peer(RID(net.code),{config:{iceServers:ICE(),iceCandidatePoolSize:6,bundlePolicy:'max-bundle'},debug:0});bindPeer(pr);
  const regTimer=setTimeout(()=>{
   if(net.peer!==pr||settled)return;settled=true;nerr('тайм-аут регистрации комнаты');sigSet('error','тайм-аут регистрации');
   try{pr.destroy()}catch(e){}if(net.peer===pr)net.peer=null;net.host=false;
-  if(n<5){setSt('Сервер не ответил. Пробую ещё раз…');setTimeout(()=>hostRoom(n+1,0,prefer,pt),500)}
+  if(n<5){setSt('Сервер не ответил. Пробую ещё раз…');setTimeout(()=>hostRoom(n+1,0,prefer,pt),300)}
   else setSt('Сервер PeerJS не отвечает. Попробуй позже или проверь интернет.');
- },12000);
+ },9000);
  pr.on('open',()=>{if(net.peer!==pr||settled)return;settled=true;clearTimeout(regTimer);net.state='wait';net.sigTries=0;saveRoom('host',net.code);if(!playing)startGame(0);roomSt();say('Код комнаты: '+net.code,8)});
  pr.on('connection',c=>{if(net.peer===pr)hAccept(c)});
  pr.on('error',e=>{if(net.peer!==pr)return;
@@ -235,7 +236,15 @@ function hAccept(c){const tok=c.metadata&&c.metadata.tok,old=net.conn,now=perfor
  const stale=!!old&&(!old.open||!p2pOk(old)||now-net.lastRx>4000);
  if(old&&old.open&&net.ftok!==tok&&!stale){c.on('open',()=>{try{c.send(JSON.stringify({t:'busy'}))}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400)});nlog('отклонено второе подключение');return}
  if(old){nlog('вход друга: заменяю '+(stale?'зависшее':'старое')+' соединение');closeC(old);op.bot=true}net.conn=c;net.ftok=tok;net.ready=false;attach(c,true)}
-function hHello(o){if(!net.conn||!net.host)return;net.lastAid=o.a0|0;net.maxAid=net.lastAid;net.seen.clear();net.off=null;net.qEnv=0;net.sid++;net.fseq=net.fq=0;net.ready=true;const re=net.hadFriend;net.hadFriend=true;net.state='up';op.bot=false;op.buf=null;op.tgt=null;
+/* Чистая проверка hello (без побочных эффектов): структура, комната, токен, дубль на том же соединении */
+function helloOk(o){if(!net.conn||!net.host)return false;if(!o||typeof o!=='object'||o.t!=='hello'){D.bad++;return false}
+ if(o.tok!==undefined&&typeof o.tok!=='string'){D.bad++;return false}
+ if(o.a0!==undefined&&!(typeof o.a0==='number'&&isFinite(o.a0))){D.bad++;return false}
+ if(typeof o.want==='string'&&o.want&&net.code&&o.want!==net.code){nerr('hello: чужая комната '+o.want.slice(0,8));return false}
+ if(typeof o.tok==='string'&&o.tok&&net.ftok&&o.tok!==net.ftok){nerr('hello: токен не совпал с metadata');return false}
+ if(net.ready&&net.helloC===net.conn){D.dup++;return false}
+ return true}
+function hHello(o){if(!helloOk(o))return;net.helloC=net.conn;net.lastAid=(+o.a0||0)|0;net.maxAid=net.lastAid;net.seen.clear();net.off=null;net.qEnv=0;net.sid++;net.fseq=net.fq=0;net.ready=true;const re=net.hadFriend;net.hadFriend=true;net.state='up';op.bot=false;op.buf=null;op.tgt=null;
  sendR({t:'hi',st:snapW()});
  say(re?'Друг вернулся!':'Друг подключился!');nlog('друг в игре, сессия '+net.sid);roomSt()}
 function roomSt(){if(!net.host)return;
@@ -254,20 +263,23 @@ function cJoin(){if(net.host||net.joining||!net.want||(net.conn&&net.conn.open))
 function newPeer(){const old=net.peer;net.peer=null;if(old){try{old.destroy()}catch(e){}}
  if(typeof Peer!=='function'){net.joining=false;setSt('PeerJS не загрузился. Обнови страницу.');return}
  sigSet('connecting');const pr=net.peer=new Peer(undefined,{config:{iceServers:ICE(),iceCandidatePoolSize:6,bundlePolicy:'max-bundle'},debug:0});bindPeer(pr);
- pr.on('open',()=>{if(net.peer===pr&&net.want&&net.joining&&!(net.conn&&net.conn.open))cConn()});
- pr.on('error',e=>{if(net.peer!==pr)return;const ty=e&&e.type;sigErr(e);
+ const regT=setTimeout(()=>{if(net.peer!==pr||pr.open||!net.want)return;nerr('тайм-аут регистрации клиента');sigSet('error','тайм-аут регистрации');net.peer=null;try{pr.destroy()}catch(e){}net.joining=false;if(!playing&&net.tries===0)setSt('Сервер PeerJS отвечает медленно, пробую ещё раз…');cSched()},9000);
+ pr.on('open',()=>{clearTimeout(regT);if(net.peer===pr&&net.want&&net.joining&&!(net.conn&&net.conn.open))cConn()});
+ pr.on('error',e=>{if(net.peer!==pr)return;const ty=e&&e.type;sigErr(e);if(!pr.open&&!pr._live)clearTimeout(regT);
   if(ty==='peer-unavailable'){net.joining=false;
-   if(!playing&&(!net.restore||net.tries>=3)){setSt(net.restore?'Комната не найдена: хост ещё не открыл её или код неверный.':'Комната не найдена. Проверь код.');return}
+   if(!playing&&net.tries>=(net.restore?3:1)){setSt(net.restore?'Комната не найдена: хост ещё не открыл её или код неверный.':'Комната не найдена. Проверь код.');return}
    cSched();return}
   if(p2pOk())return; // упала сигнализация, а игровой канал жив — ничего не закрываем
   if(pr._live&&SIG_SOFT.indexOf(ty)>=0)return; // сигнальная ошибка после открытия: вернёт sigRecover, P2P не трогаем
   net.joining=false;if(!playing)setSt('Ошибка связи с сервером: '+ty);cSched()})}
 function cConn(){const pr=net.peer;if(!pr||net.host||!net.want||pr.destroyed||pr.disconnected||!pr.open)return;if(net.conn){closeC(net.conn);net.conn=null}
- const c=pr.connect('sfpc-'+net.code,{reliable:true,serialization:'raw',metadata:{tok:net.tok}});net.conn=c;net.ready=false;net.busy=0;
- const to=setTimeout(()=>{if(net.conn===c&&!c.open){nerr('таймаут подключения');closeC(c);onClosed(c)}},12000);attach(c,false,to)}
+ const c=pr.connect(RID(net.code),{reliable:true,serialization:'raw',metadata:{tok:net.tok}});net.conn=c;net.ready=false;net.busy=0;
+ const to=setTimeout(()=>{if(net.conn===c&&!c.open){nerr('таймаут подключения');closeC(c);onClosed(c)}},10000);attach(c,false,to)}
 function cSched(){if(net.host||net.rT||net.busy||!net.want||p2pOk())return;const mx=playing?40:4;if(net.tries>=mx){net.state='failed';if(playing)say('Не удалось переподключиться — N → «Переподключить»',5);else setSt('Не удалось подключиться (нет ответа). Проверь код и интернет.');return}
  const dl=Math.min(5000,800+net.tries*700);net.tries++;D.rc++;net.state='retry';if(playing)say('Связь с другом потеряна… переподключаюсь',2);nlog('P2P: переподключение #'+net.tries+' через '+dl+'мс');net.rT=setTimeout(()=>{net.rT=0;cJoin()},dl)}
-function cHi(o){net.sid=o.sn|0;net.fseq=net.fq=0;net.ready=true;net.tries=0;net.joining=false;net.state='up';net.sigTries=0;net.swap=null;net.stall=0;saveRoom('guest',net.code);op.buf=null;D.gapT=0;net.off=null;net.qEnv=0;
+function cHi(o){if(!o||typeof o!=='object'||o.t!=='hi'||!o.st||typeof o.st!=='object'||typeof o.sn!=='number'){D.bad++;nerr('hi: некорректное сообщение');return}
+ if(!net.conn||!net.conn.open||net.host)return;if(net.ready&&net.hiC===net.conn){D.dup++;return}
+ net.hiC=net.conn;net.sid=o.sn|0;net.fseq=net.fq=0;net.ready=true;net.tries=0;net.joining=false;net.state='up';net.sigTries=0;net.swap=null;net.stall=0;saveRoom('guest',net.code);op.buf=null;D.gapT=0;net.off=null;net.qEnv=0;
  const re=playing;applyW(o.st);if(!re)startGame(1);else say('Связь восстановлена',2);nlog('в игре, сессия '+net.sid)}
 function teardown(){net.want=false;clearTimeout(net.rT);net.rT=0;clearTimeout(net.sigRT);net.sigRT=0;clearTimeout(net.cjT);net.cjT=0;net.rebinding=0;const c=net.conn;net.conn=null;if(c)closeC(c);closeFast();net.ready=false;net.joining=false;const pr=net.peer;net.peer=null;if(pr){try{pr.destroy()}catch(e){}}
  net.state='idle';net.sig='none';net.sigWhy='';net.sigTries=0;net.swap=null;net.stall=0;net.rtt=net.rttA=-1;net.rttMin=1e9;net.rttMax=0;net.hadFriend=false;net.busy=0;net.host=false;op.buf=null}
@@ -279,7 +291,9 @@ function onRaw(d,f){const t0=performance.now();onRaw0(d,f);const e=performance.n
 function onRaw0(d,f){const now=performance.now();let o;try{o=JSON.parse(d)}catch(e){D.bad++;return}if(!o||typeof o.t!=='string'){D.bad++;return}
  net.lastRx=now;D.bi+=d.length;D.mi++;D.lastT=o.t;const t=o.t;
  if(t==='p'){tx({t:'o',n:o.n},f);return}if(t==='o'){rttS(now-o.n);return}
- if(t==='ice'){NET9.on(o);return}if(t==='hello'){hHello(o);return}if(t==='hi'){if(!net.host)cHi(o);return}if(t==='busy'){if(!net.host){net.busy=1;nerr('комната занята')}return}
+ if(t==='ice'){try{NET9.on(o)}catch(e){nerr('ice: '+(e&&e.message))}return}
+ if(t==='hello'){try{hHello(o)}catch(e){nerr('hello: '+(e&&e.message));if(net.conn&&net.host)dead(net.conn,'ошибка обработки hello')}return}
+ if(t==='hi'){if(!net.host){try{cHi(o)}catch(e){nerr('hi: '+(e&&e.message));if(net.conn)dead(net.conn,'ошибка обработки hi')}}return}if(t==='busy'){if(!net.host){net.busy=1;nerr('комната занята')}return}
  if(!net.ready||o.sn!==net.sid){D.stale++;return}
  if(f&&o.q!==undefined){if(!(o.q>net.fq)){D.stale++;return}if(net.fq&&o.q>net.fq+1)D.lost+=o.q-net.fq-1;net.fq=o.q;D.rxF++}
  try{onMsg(t,o,now)}catch(e){nerr('msg '+t+': '+(e&&e.message))}} // привязка к острову: игровые сообщения обрабатывает onMsg (вместо футбольного switch)
@@ -825,7 +839,7 @@ function doContinue(){let s;try{s=readContinue()}catch(e){s=null}if(!s)return se
   s.w.mode=s.w.mode||s.mode;applyW(s.w);GM=okMode(s.mode);me.inv=s.inv;me.ax=s.ax;me.spear=s.sp;me.coat=s.ct;hostRoom(0,0,s.code&&/^[A-Z0-9]{4}$/.test(s.code)?s.code:'')}catch(e){setSt('Сохранение повреждено')}}
 const _winUI=winUI;winUI=function(d){const o=LS.get('islSave');_winUI(d);if(o!==null&&LS.get('islSave')===null)LS.set('islSave',o);try{localStorage.removeItem('islSave3')}catch(e){}profileSave()};
 /* ---- сеть: навыки соседа и опыт ---- */
-const _hHello=hHello;hHello=function(){opL=zeroL();_hHello()};
+const _hHello=hHello;hHello=function(o){if(!helloOk(o))return;opL=zeroL();_hHello(o)};
 const _om3=onMsg;onMsg=function(t,o,now){
  if(net.host&&t==='sk'){opL=sane(o.l);return}
  if(!net.host&&t==='xp'){if(typeof o.e!=='string'||o.e.length>24||xpSeen.has(o.e))return;xpSeen.add(o.e);if(xpSeen.size>200)xpSeen.delete(xpSeen.values().next().value);if(BR.indexOf(o.b)>=0&&Number.isFinite(+o.n))xpGive(o.b,+o.n,typeof o.k==='string'?o.k:0);return}
