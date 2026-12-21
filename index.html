@@ -1,122 +1,170 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEXUS — игровая платформа</title>
 <style>
-:root{--bg:#0a0e15;--panel:#111925;--panel2:#172233;--line:#26364b;--text:#eef4ff;--muted:#91a1b8;--blue:#69a8ff;--purple:#8c7bff;--green:#57d69a;--red:#ff7777}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -20%,#1d3555 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
-button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit;border:0}.top{height:74px;display:flex;align-items:center;gap:28px;padding:0 5%;border-bottom:1px solid #ffffff12;background:#0b1019e8;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
-.logo{font-size:23px;font-weight:900;letter-spacing:2px;white-space:nowrap}.logo span{color:var(--blue)}nav{display:flex;gap:5px}nav button{background:transparent;color:var(--muted);padding:10px 14px;border-radius:9px}nav button.active,nav button:hover{background:#ffffff10;color:#fff}
-.right{margin-left:auto;display:flex;align-items:center;gap:14px}.search{position:relative;width:min(280px,25vw)}.search:before{content:"⌕";position:absolute;left:13px;top:4px;font-size:25px;color:var(--muted)}.search input{width:100%;padding:11px 12px 11px 38px;background:#151f2d;border:1px solid var(--line);border-radius:9px;color:white;outline:none}.avatar{height:37px;width:37px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#62aaff,#8c70e8);font-weight:800}
-main{max-width:1280px;margin:auto;padding:34px 5% 70px}.page{display:none}.page.active{display:block}
-.hero{min-height:290px;padding:40px;border:1px solid #ffffff16;border-radius:19px;position:relative;overflow:hidden;background:linear-gradient(110deg,#111b2b,#1a3150 65%,#263d5a)}.hero:after{content:"N";position:absolute;right:9%;top:-90px;font-size:420px;line-height:1;font-weight:900;color:#ffffff08;transform:rotate(-12deg)}.hero-content{position:relative;z-index:1;max-width:600px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#91c0ff}.hero h1{font-size:42px;line-height:1.08;margin:13px 0}.hero p{color:#bdcbe0;max-width:520px;margin:0 0 23px}.primary{background:linear-gradient(110deg,#3988ed,#7169ed);padding:12px 18px;border-radius:9px;font-weight:750}.secondary{background:#ffffff10;border:1px solid #ffffff20;padding:11px 16px;border-radius:9px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:32px 0 15px}.section-head h2{margin:0;font-size:21px}.muted{color:var(--muted);font-size:13px}
-.empty{margin-top:17px;border:1px dashed #3b506c;border-radius:16px;padding:58px 20px;text-align:center;background:linear-gradient(145deg,#111a28,#0e1520)}.empty-icon{height:62px;width:62px;margin:0 auto 15px;border-radius:18px;background:#1b2b42;display:grid;place-items:center;font-size:29px;color:#9ac4ff}.empty h2{font-size:22px;margin:0 0 7px}.empty p{color:var(--muted);max-width:490px;margin:0 auto 19px}
-.page-title{font-size:30px;margin:4px 0 5px}.intro{color:var(--muted);margin:0 0 24px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:17px 0}.panel h2,.panel h3{margin:0 0 8px}.panel p{color:var(--muted);margin:0;font-size:13px}
-.upload-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:17px}.drop{border:1px dashed #4c6789;border-radius:13px;background:#0e1724;padding:30px 20px;text-align:center;transition:.2s}.drop.drag{border-color:var(--blue);background:#14243a}.drop .symbol{font-size:34px;color:#9bc5ff}.drop h3{margin:8px 0 5px}.drop p{margin:0 auto 15px;max-width:420px}.file-name{margin-top:13px;color:#c5d8f2;font-size:13px;overflow-wrap:anywhere}
-.field{display:block;color:#b8c6da;font-size:13px;margin:14px 0 6px}.control{width:100%;background:#0b121d;border:1px solid var(--line);border-radius:8px;padding:11px 12px;color:white;outline:none}.control:focus{border-color:#619ce8}textarea.control{min-height:90px;resize:vertical}
-.notice{padding:13px 14px;border:1px solid #5b4b2d;background:#282116;border-radius:10px;color:#e8d5a9;font-size:12px;margin-top:15px}.notice strong{color:#ffe5a7}.safe-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.safe-card{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.safe-card h3{font-size:15px;margin:0 0 6px}.safe-card p{font-size:13px;color:var(--muted);margin:0}.status{font-size:10px;letter-spacing:1px;font-weight:800;color:#9ec5ff;margin-bottom:8px}
-.game-list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.game{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.cover{height:125px;display:grid;place-items:center;background:linear-gradient(135deg,#294967,#172338);font-size:27px;font-weight:900;letter-spacing:2px;color:#d9eaff}.game-body{padding:13px}.game-body h3{margin:0 0 5px;font-size:15px}.game-body p{margin:0 0 12px;color:var(--muted);font-size:12px}.tag{display:inline-block;font-size:10px;color:#a8caff;background:#1c304a;padding:4px 7px;border-radius:5px;margin-bottom:8px}
-.profile-empty{display:flex;align-items:center;gap:17px}.profile-avatar{width:58px;height:58px;border-radius:17px;background:linear-gradient(135deg,#62aaff,#8c70e8);display:grid;place-items:center;font-size:24px;font-weight:900}
-footer{border-top:1px solid #ffffff12;padding:23px 5%;display:flex;justify-content:space-between;gap:15px;color:#718098;font-size:12px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#202d40;border:1px solid #49617e;padding:12px 18px;border-radius:9px;opacity:0;pointer-events:none;transition:.25s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:850px){.top{gap:12px;padding:0 3%}nav button{padding:9px}.upload-layout{grid-template-columns:1fr}.game-list{grid-template-columns:repeat(2,1fr)}main{padding-left:3%;padding-right:3%}}
-@media(max-width:620px){.top{height:auto;min-height:65px;flex-wrap:wrap;padding:11px 4%}.right{margin-left:auto}.search{width:170px}nav{order:3;width:100%;overflow:auto}.avatar{display:none}.hero{padding:27px;min-height:270px}.hero h1{font-size:33px}.safe-grid{grid-template-columns:1fr}.game-list{grid-template-columns:1fr 1fr}.empty{padding:42px 15px}footer{flex-direction:column}}
+:root{--bg:#0b1019;--bg2:#101927;--panel:#151f2e;--panel2:#1b2a3d;--line:#2a3b52;--txt:#edf4ff;--muted:#91a4bd;--blue:#65aaff;--blue2:#397ed0;--cyan:#68d6e8;--green:#55d69a;--red:#ff7777;--shadow:0 18px 55px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#1d3b60 0,transparent 38%),var(--bg);color:var(--txt);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit;border:0}a{color:inherit;text-decoration:none}
+.top{height:72px;display:flex;align-items:center;gap:26px;padding:0 max(4%,calc((100% - 1380px)/2));background:#0b111beF;border-bottom:1px solid #ffffff12;position:sticky;top:0;z-index:10;backdrop-filter:blur(18px)}
+.logo{font-size:23px;font-weight:950;letter-spacing:2px;white-space:nowrap}.logo span{color:var(--blue)}nav{display:flex;gap:4px}nav button{background:transparent;color:#a6b5c9;padding:10px 13px;border-radius:8px;white-space:nowrap}nav button:hover,nav button.active{background:#ffffff12;color:white}
+.topright{margin-left:auto;display:flex;align-items:center;gap:12px}.search{position:relative;width:min(270px,22vw)}.search:before{content:"⌕";position:absolute;left:12px;top:3px;font-size:25px;color:#90a4bf}.search input{width:100%;padding:10px 12px 10px 36px;background:#172335;border:1px solid #2a3b52;border-radius:9px;color:white;outline:none}.search input:focus{border-color:var(--blue)}.authbtn{padding:9px 13px;border-radius:8px;background:#1a2c43;border:1px solid #355273;color:#dcecff;white-space:nowrap}.avatar{height:36px;width:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#62b4ff,#8b70e8);font-weight:900;cursor:pointer}
+.wrap{max-width:1380px;margin:auto;padding:28px 4% 65px}.page{display:none}.page.active{display:block}
+.hero{min-height:300px;border:1px solid #ffffff18;border-radius:18px;position:relative;overflow:hidden;padding:38px;background:linear-gradient(110deg,#122035,#1b3859 60%,#293e62);box-shadow:var(--shadow)}.hero:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;border:1px solid #ffffff16;right:9%;top:-90px;box-shadow:0 0 0 35px #ffffff05,0 0 0 80px #ffffff04}.hero:after{content:"N";position:absolute;right:17%;top:-80px;font-size:390px;font-weight:1000;color:#ffffff0b;line-height:1}.hero-content{max-width:600px;position:relative;z-index:1}.eyebrow{font-size:10px;font-weight:850;letter-spacing:2px;color:#9bcaff}.hero h1{font-size:43px;line-height:1.07;margin:12px 0}.hero p{color:#c0d0e4;max-width:520px;margin:0 0 22px}.primary{background:linear-gradient(110deg,#3689e8,#646ee7);padding:11px 17px;border-radius:8px;font-weight:750;box-shadow:0 7px 20px #316fc344}.primary:hover{filter:brightness(1.12)}.secondary{background:#ffffff10;border:1px solid #ffffff24;padding:10px 15px;border-radius:8px}.btnrow{display:flex;gap:9px;flex-wrap:wrap}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;margin:30px 0 14px;gap:15px}.sectionhead h2{font-size:20px;margin:0}.muted{color:var(--muted);font-size:12px}.filters{display:flex;gap:6px;flex-wrap:wrap}.chip{background:#141f2d;border:1px solid #2b3c52;color:#a8b8cd;border-radius:20px;padding:6px 11px;font-size:11px}.chip.active{background:#23446c;border-color:#4b88c9;color:#eff7ff}
+.empty{border:1px dashed #3b506b;border-radius:15px;background:linear-gradient(145deg,#131e2d,#101824);padding:48px 20px;text-align:center}.emptyicon{width:58px;height:58px;border-radius:17px;margin:0 auto 13px;display:grid;place-items:center;background:#1d3048;color:#9dcaff;font-size:27px}.empty h2{font-size:21px;margin:0 0 6px}.empty p{color:var(--muted);max-width:510px;margin:0 auto 17px}
+.page-title{font-size:29px;margin:4px 0}.page-intro{color:var(--muted);margin:0 0 22px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.feature{background:linear-gradient(145deg,#17263a,#121b28);border:1px solid var(--line);border-radius:12px;padding:17px;min-height:120px}.feature .ico{font-size:20px;margin-bottom:8px;color:#9cc8ff}.feature h3{margin:0 0 4px;font-size:14px}.feature p{margin:0;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px}.stat b{font-size:23px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;margin:14px 0}.panel h2,.panel h3{margin:0 0 7px}.panel p{color:var(--muted);font-size:12px;margin:0}
+.uploadgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.field{display:block;color:#b9c9dc;font-size:12px;margin:13px 0 6px}.control{width:100%;padding:10px 12px;background:#0d1622;border:1px solid #2b3b50;border-radius:8px;color:white;outline:none}.control:focus{border-color:var(--blue)}textarea.control{min-height:88px;resize:vertical}.drop{border:1px dashed #4c6789;border-radius:12px;background:#0d1724;text-align:center;padding:24px;margin-top:8px}.drop.drag{border-color:var(--blue);background:#172a41}.drop .symbol{font-size:32px;color:#9bcaff}.drop h3{margin:5px 0}.drop p{max-width:420px;margin:0 auto 12px;color:var(--muted);font-size:12px}.file-name{font-size:12px;color:#c8d9ed;margin-top:10px;overflow-wrap:anywhere}.notice{padding:12px 14px;background:#2a2418;border:1px solid #5b4b2d;border-radius:9px;color:#e8d5a9;font-size:11px;margin-top:14px}.notice strong{color:#ffe5a7}
+.safegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.safecard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}.safecard h3{font-size:14px;margin:0 0 5px}.safecard p{color:var(--muted);font-size:12px;margin:0}.status{font-size:9px;letter-spacing:1.4px;color:#9bc8ff;font-weight:850;margin-bottom:7px}
+.gamegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.game{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden}.cover{height:115px;display:grid;place-items:center;background:linear-gradient(135deg,#294967,#172338);font-weight:900;letter-spacing:2px;font-size:23px;color:#d9eaff}.gamebody{padding:12px}.gamebody h3{margin:0 0 5px}.gamebody p{margin:0;color:var(--muted);font-size:12px}
+.profilehead{display:flex;align-items:center;gap:16px;background:linear-gradient(110deg,#182a41,#172032);border:1px solid var(--line);border-radius:14px;padding:20px}.profileavatar{width:62px;height:62px;border-radius:17px;background:linear-gradient(135deg,#62b4ff,#8b70e8);display:grid;place-items:center;font-size:25px;font-weight:900}.profilehead h2{margin:0}.profilehead p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.modalback{display:none;position:fixed;inset:0;background:#03070dcc;z-index:30;place-items:center;padding:18px;backdrop-filter:blur(7px)}.modalback.show{display:grid}.modal{width:min(440px,100%);background:#152132;border:1px solid #344a66;border-radius:16px;padding:23px;box-shadow:0 25px 90px #000b;max-height:92vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}.modal h2{margin:0;font-size:22px}.close{background:#ffffff12;border-radius:8px;width:31px;height:31px}.modal>p{color:var(--muted);font-size:12px;margin:5px 0 14px}.switch{display:flex;gap:7px;background:#0d1724;padding:4px;border-radius:9px;margin:15px 0}.switch button{flex:1;background:transparent;color:var(--muted);padding:8px;border-radius:7px}.switch button.active{background:#263e5c;color:white}.modal .field{margin-top:11px}.checkline{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:11px;margin:13px 0}.checkline input{margin-top:2px}.modal .primary{width:100%;margin-top:8px}.modalfoot{text-align:center;color:var(--muted);font-size:11px;margin-top:13px}.linkbtn{background:none;color:#91c4ff;padding:0}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#1d2c40;border:1px solid #49617e;padding:11px 17px;border-radius:9px;opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{border-top:1px solid #ffffff12;padding:22px 5%;display:flex;justify-content:space-between;gap:15px;color:#718098;font-size:11px}
+@media(max-width:980px){.top{gap:12px;padding:0 3%}nav button{padding:9px}.uploadgrid{grid-template-columns:1fr}.wrap{padding-left:3%;padding-right:3%}}
+@media(max-width:700px){.top{height:auto;min-height:65px;flex-wrap:wrap;padding:10px 4%}.topright{margin-left:auto}.search{width:150px}nav{order:3;width:100%;overflow:auto}.hero{padding:27px;min-height:270px}.hero h1{font-size:34px}.cards,.gamegrid{grid-template-columns:1fr 1fr}.safegrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}footer{flex-direction:column}}
+@media(max-width:420px){.search{display:none}.cards,.gamegrid{grid-template-columns:1fr}.hero h1{font-size:30px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="logo">NEXUS<span>.</span></div>
-  <nav>
-    <button class="active" data-page="store">Магазин</button>
-    <button data-page="library">Библиотека</button>
-    <button data-page="upload">Загрузить игру</button>
-    <button data-page="security">Безопасность</button>
-  </nav>
-  <div class="right"><div class="search"><input id="search" placeholder="Поиск игр..." autocomplete="off"></div><div class="avatar">N</div></div>
+ <div class="logo">NEXUS<span>.</span></div>
+ <nav>
+  <button class="active" data-page="store">Магазин</button><button data-page="library">Библиотека</button><button data-page="community">Сообщество</button><button data-page="upload">Для разработчиков</button>
+ </nav>
+ <div class="topright"><div class="search"><input id="search" placeholder="Поиск игр..." autocomplete="off"></div><button class="authbtn" id="authOpen">Войти</button><div class="avatar" id="avatar" title="Профиль" style="display:none" onclick="showPage('profile')">N</div></div>
 </header>
-<main>
+<main class="wrap">
 <section class="page active" id="store">
-  <div class="hero"><div class="hero-content">
-    <div class="eyebrow">NEXUS · ИГРОВАЯ ПЛАТФОРМА</div>
-    <h1>Игры создаются<br>сообществом.</h1>
-    <p>Открывай проекты независимых разработчиков, добавляй игры в библиотеку и делись собственными творениями.</p>
-    <button class="primary" onclick="showPage('upload')">Опубликовать свою игру</button>
-  </div></div>
-  <div class="section-head"><div><h2>Магазин игр</h2><div class="muted">Игры, опубликованные участниками NEXUS</div></div></div>
-  <div class="empty" id="storeEmpty"><div class="empty-icon">＋</div><h2>Пока игр нет</h2><p>Магазин только начинает наполняться. Стань первым разработчиком — загрузи свою игру, пройди проверку и опубликуй её в NEXUS.</p><button class="primary" onclick="showPage('upload')">Загрузить первую игру</button></div>
-  <div class="game-list" id="storeGames" hidden></div>
+ <div class="hero"><div class="hero-content"><div class="eyebrow">NEXUS · ИГРОВАЯ ЭКОСИСТЕМА</div><h1>Открывай игры.<br>Создавай свои миры.</h1><p>Платформа для игроков и независимых разработчиков. Публикуй проекты, собирай библиотеку и находи новые игры от сообщества.</p><div class="btnrow"><button class="primary" onclick="showPage('upload')">Опубликовать игру</button><button class="secondary" onclick="showPage('community')">О сообществе</button></div></div></div>
+ <div class="sectionhead"><div><h2>Магазин</h2><div class="muted">Каталог игр сообщества NEXUS</div></div><div class="filters"><button class="chip active">Все игры</button><button class="chip">Бесплатные</button><button class="chip">Демо</button><button class="chip">Платные</button></div></div>
+ <div class="empty" id="storeEmpty"><div class="emptyicon">✦</div><h2>Пока игр нет</h2><p>Каталог ещё пуст. Стань одним из первых разработчиков: загрузи свой проект, пройди проверку и опубликуй его в NEXUS.</p><button class="primary" onclick="showPage('upload')">Загрузить первую игру</button></div>
+ <div class="gamegrid" id="storeGames" hidden></div>
+ <div class="sectionhead"><div><h2>Возможности NEXUS</h2><div class="muted">Всё необходимое в одном месте</div></div></div>
+ <div class="cards">
+  <div class="feature"><div class="ico">▣</div><h3>Единая библиотека</h3><p>Собирай бесплатные, демо- и платные игры в одном месте.</p></div>
+  <div class="feature"><div class="ico">♧</div><h3>Сообщество</h3><p>Профили игроков, друзья, отзывы и обсуждения игр.</p></div>
+  <div class="feature"><div class="ico">↥</div><h3>Площадка разработчика</h3><p>Публикуй собственные игры и управляй страницей проекта.</p></div>
+ </div>
 </section>
 <section class="page" id="library">
-  <h1 class="page-title">Моя библиотека</h1><p class="intro">Здесь будут храниться игры, которые ты добавил в свою коллекцию.</p>
-  <div class="empty" id="libraryEmpty"><div class="empty-icon">▣</div><h2>Библиотека пока пуста</h2><p>Когда ты добавишь игру из магазина, она появится здесь.</p><button class="secondary" onclick="showPage('store')">Перейти в магазин</button></div>
-  <div class="game-list" id="libraryGames" hidden></div>
+ <h1 class="page-title">Библиотека</h1><p class="page-intro">Твоя коллекция игр, демоверсий и проектов сообщества.</p>
+ <div class="stats"><div class="stat"><b id="libCount">0</b><span>Игр в библиотеке</span></div><div class="stat"><b>0</b><span>Достижений</span></div><div class="stat"><b>—</b><span>Недавно запускалось</span></div></div>
+ <div class="empty" id="libraryEmpty"><div class="emptyicon">▤</div><h2>Здесь пока пусто</h2><p>После публикации игр в магазине ты сможешь добавлять их в свою библиотеку.</p><button class="secondary" onclick="showPage('store')">Открыть магазин</button></div><div class="gamegrid" id="libraryGames" hidden></div>
+</section>
+<section class="page" id="community">
+ <h1 class="page-title">Сообщество NEXUS</h1><p class="page-intro">Место, где игроки и разработчики встречаются, обсуждают проекты и делятся впечатлениями.</p>
+ <div class="cards">
+  <div class="feature"><div class="ico">♙</div><h3>Друзья</h3><p>Добавляй друзей, смотри их профили и игровые интересы. Список друзей появится после запуска серверной версии.</p></div>
+  <div class="feature"><div class="ico">☷</div><h3>Обсуждения</h3><p>Общайся в сообществах игр, задавай вопросы и делись советами.</p></div>
+  <div class="feature"><div class="ico">★</div><h3>Отзывы и оценки</h3><p>Оставляй отзывы и помогай другим выбирать интересные проекты.</p></div>
+  <div class="feature"><div class="ico">⌁</div><h3>Лента активности</h3><p>Новости друзей, обновления игр и события платформы.</p></div>
+  <div class="feature"><div class="ico">♜</div><h3>Достижения</h3><p>Собирай достижения в поддерживаемых играх и показывай их в профиле.</p></div>
+  <div class="feature"><div class="ico">☷</div><h3>Мастерская</h3><p>В будущем — пользовательские модификации, карты и дополнения.</p></div>
+ </div>
+ <div class="panel"><h3>Сообщество только формируется</h3><p>Пользовательские сообщения, друзья и отзывы будут работать после подключения аккаунтов и серверной базы данных. Сейчас это дизайн и структура будущих разделов.</p></div>
 </section>
 <section class="page" id="upload">
-  <h1 class="page-title">Публикация игры</h1><p class="intro">Загрузи собственный проект. Перед публикацией файлы должны пройти проверку безопасности.</p>
-  <div class="upload-layout">
-    <div class="panel">
-      <h2>Новый проект</h2>
-      <label class="field" for="gameTitle">Название игры</label><input class="control" id="gameTitle" maxlength="60" placeholder="Название твоей игры">
-      <label class="field" for="gameDesc">Описание</label><textarea class="control" id="gameDesc" maxlength="500" placeholder="Расскажи игрокам о своём проекте"></textarea>
-      <label class="field" for="gameType">Тип распространения</label><select class="control" id="gameType"><option value="Бесплатная">Бесплатная</option><option value="Демо">Демо-версия</option><option value="Платная">Платная</option></select>
-      <label class="field" for="gameFile">Файл игры</label>
-      <div class="drop" id="drop">
-        <div class="symbol">↥</div><h3>Выбери файл игры</h3><p>Поддерживаемые форматы проекта: EXE, HTML и архивы ZIP. Можно выбрать файл или перетащить его сюда.</p>
-        <input type="file" id="gameFile" accept=".exe,.html,.htm,.zip,.7z,.rar" hidden>
-        <button class="secondary" onclick="document.getElementById('gameFile').click()">Выбрать файл</button>
-        <div class="file-name" id="fileName">Файл не выбран</div>
-      </div>
-      <div class="notice"><strong>Важно.</strong> В этой версии сайт работает как локальный прототип. Файл не отправляется на сервер, не сканируется антивирусом и не становится доступен другим пользователям. Для настоящей публикации нужно подключить серверное хранилище и систему проверки.</div>
-      <button class="primary" style="margin-top:17px" id="submitGame">Отправить на проверку</button>
-    </div>
-    <div>
-      <div class="panel"><h3>Как проходит публикация</h3><p>Каждый проект должен пройти несколько этапов до появления в магазине.</p></div>
-      <div class="safe-card"><div class="status">ЭТАП 01</div><h3>Загрузка файла</h3><p>Проверка допустимого формата, размера и целостности загрузки.</p></div>
-      <div class="safe-card" style="margin-top:12px"><div class="status">ЭТАП 02</div><h3>Проверка безопасности</h3><p>Для EXE: антивирусное сканирование, статический и поведенческий анализ в изолированной среде.</p></div>
-      <div class="safe-card" style="margin-top:12px"><div class="status">ЭТАП 03</div><h3>Модерация</h3><p>Проверка содержимого, описания и соответствия правилам платформы.</p></div>
-      <div class="safe-card" style="margin-top:12px"><div class="status">ЭТАП 04</div><h3>Публикация</h3><p>Одобренная игра появляется в магазине и может быть добавлена в библиотеку.</p></div>
-    </div>
-  </div>
+ <h1 class="page-title">Для разработчиков</h1><p class="page-intro">Загружай свои проекты и готовь их к публикации в каталоге NEXUS.</p>
+ <div class="uploadgrid"><div class="panel">
+  <h2>Новая игра</h2><label class="field" for="gameTitle">Название</label><input class="control" id="gameTitle" maxlength="60" placeholder="Название игры">
+  <label class="field" for="gameDesc">Описание</label><textarea class="control" id="gameDesc" maxlength="500" placeholder="Опиши игровой процесс и особенности проекта"></textarea>
+  <label class="field" for="gameType">Тип распространения</label><select class="control" id="gameType"><option>Бесплатная</option><option>Демо</option><option>Платная</option></select>
+  <label class="field">Файл игры</label><div class="drop" id="drop"><div class="symbol">↥</div><h3>Выбери сборку проекта</h3><p>Поддерживаемые варианты: EXE, HTML и архивы ZIP. Дополнительные форматы можно будет подключать отдельно.</p><input type="file" id="gameFile" accept=".exe,.html,.htm,.zip" hidden><button class="secondary" onclick="document.getElementById('gameFile').click()">Выбрать файл</button><div class="file-name" id="fileName">Файл не выбран</div></div>
+  <div class="notice"><strong>Прототип:</strong> файлы пока не отправляются на сервер и не сканируются. EXE-публикация заблокирована до подключения настоящей серверной проверки. Не загружай сюда реальные сборки и личные данные.</div><button class="primary" id="submitGame" style="margin-top:15px">Отправить на проверку</button>
+ </div><div><div class="safecard"><div class="status">01 · ЗАГРУЗКА</div><h3>Приём файлов</h3><p>Проверка формата, размера, целостности и ограничений загрузки.</p></div><div class="safecard" style="margin-top:12px"><div class="status">02 · АНАЛИЗ</div><h3>Проверка безопасности</h3><p>Для EXE потребуются антивирусное сканирование и анализ в изолированной среде.</p></div><div class="safecard" style="margin-top:12px"><div class="status">03 · МОДЕРАЦИЯ</div><h3>Проверка страницы</h3><p>Проверка описания, материалов и соответствия правилам площадки.</p></div><div class="safecard" style="margin-top:12px"><div class="status">04 · РЕЛИЗ</div><h3>Публикация</h3><p>Только одобренные проекты появятся в магазине для всех пользователей.</p></div></div></div>
+</section>
+<section class="page" id="profile">
+ <h1 class="page-title">Профиль</h1><p class="page-intro">Твой игровой профиль NEXUS.</p>
+ <div class="profilehead"><div class="profileavatar" id="profileAvatar">N</div><div><h2 id="profileName">Игрок NEXUS</h2><p id="profileEmail">Пользователь платформы</p><p id="profileSince"></p></div></div>
+ <div class="stats"><div class="stat"><b id="profileGames">0</b><span>Игр в библиотеке</span></div><div class="stat"><b>0</b><span>Достижений</span></div><div class="stat"><b>0</b><span>Друзей</span></div></div>
+ <div class="panel"><h3>Настройки аккаунта</h3><p>Управление паролем, подтверждение почты, двухфакторная защита и список устройств будут доступны в серверной версии.</p><button class="secondary" style="margin-top:13px" onclick="logout()">Выйти из аккаунта</button></div>
 </section>
 <section class="page" id="security">
-  <h1 class="page-title">Безопасность NEXUS</h1><p class="intro">Безопасность файлов и аккаунтов — обязательная часть платформы.</p>
-  <div class="safe-grid">
-    <div class="safe-card"><div class="status">ЗАЩИТА ФАЙЛОВ</div><h3>Проверка EXE</h3><p>Антивирусное сканирование несколькими средствами, анализ репутации и хешей, статический анализ и проверка поведения в изолированной среде.</p></div>
-    <div class="safe-card"><div class="status">ИЗОЛЯЦИЯ</div><h3>Безопасный запуск</h3><p>Игры не должны получать свободный доступ к файлам пользователя, учётным данным и системным ресурсам. Для этого потребуется отдельный защищённый клиент и песочница.</p></div>
-    <div class="safe-card"><div class="status">АККАУНТЫ</div><h3>Защита профилей</h3><p>Хеширование паролей на сервере, многофакторная аутентификация, контроль сессий и уведомления о подозрительных входах.</p></div>
-    <div class="safe-card"><div class="status">ИНФРАСТРУКТУРА</div><h3>Защита платформы</h3><p>Шифрование соединений, разграничение прав доступа, резервные копии, защита от распространённых веб-атак и журналирование.</p></div>
-  </div>
-  <div class="notice" style="margin-top:18px"><strong>Статус сейчас:</strong> это интерфейсный прототип. Ни одна из перечисленных серверных защит пока не подключена. Не используй его для загрузки настоящих исполняемых файлов или личных данных.</div>
+ <h1 class="page-title">Безопасность платформы</h1><p class="page-intro">Защита аккаунтов, пользовательских данных и игровых файлов.</p>
+ <div class="safegrid">
+  <div class="safecard"><div class="status">ФАЙЛЫ</div><h3>Проверка EXE</h3><p>Антивирусное сканирование, проверка хешей и репутации, статический и поведенческий анализ.</p></div>
+  <div class="safecard"><div class="status">ИЗОЛЯЦИЯ</div><h3>Безопасный запуск</h3><p>Ограничение доступа игры к файлам, учётным данным и системным ресурсам через отдельную песочницу.</p></div>
+  <div class="safecard"><div class="status">АККАУНТЫ</div><h3>Защита профилей</h3><p>Серверное хеширование паролей, подтверждение почты, MFA, управление сессиями и уведомления о входах.</p></div>
+  <div class="safecard"><div class="status">СЕРВЕРЫ</div><h3>Защита инфраструктуры</h3><p>HTTPS, разграничение прав, защита от CSRF и XSS, rate limiting, резервные копии и аудит.</p></div>
+ </div>
+ <div class="notice" style="margin-top:15px"><strong>Текущий статус:</strong> интерфейсный прототип. Регистрация здесь демонстрационная и хранит данные только в этом браузере. Для реальной безопасности необходим сервер и профессиональная настройка инфраструктуры.</div>
 </section>
 </main>
-<footer><span>© 2026 NEXUS PLATFORM · Концепция игровой экосистемы</span><span>Магазин · Библиотека · Разработчикам · Безопасность</span></footer>
+<footer><span>© 2026 NEXUS PLATFORM · Игровая экосистема</span><span>Магазин · Библиотека · Сообщество · Разработчикам</span></footer>
+
+<div class="modalback" id="authModal">
+ <div class="modal"><div class="modalhead"><h2 id="authTitle">Добро пожаловать</h2><button class="close" onclick="closeAuth()">✕</button></div><p id="authSubtitle">Войди или создай аккаунт NEXUS.</p>
+  <div class="switch"><button id="loginTab" class="active" onclick="setAuthMode('login')">Вход</button><button id="registerTab" onclick="setAuthMode('register')">Регистрация</button></div>
+  <div id="registerNameWrap" style="display:none"><label class="field" for="authName">Имя пользователя</label><input class="control" id="authName" maxlength="24" placeholder="Как тебя будут видеть"></div>
+  <label class="field" for="authEmail">Электронная почта</label><input class="control" id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
+  <label class="field" for="authPassword">Пароль</label><input class="control" id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Не менее 8 символов">
+  <div id="confirmWrap" style="display:none"><label class="field" for="authConfirm">Повтори пароль</label><input class="control" id="authConfirm" type="password" autocomplete="new-password" placeholder="Повтори пароль"></div>
+  <label class="checkline" id="termsWrap" style="display:none"><input type="checkbox" id="terms"><span>Я согласен с правилами платформы и понимаю, что это демонстрационная регистрация.</span></label>
+  <button class="primary" id="authSubmit" onclick="submitAuth()">Войти</button>
+  <div class="modalfoot">Демо-режим: не используй настоящий пароль или личную почту.</div>
+ </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
-const pages=['store','library','upload','security'];
-let selectedFile=null;
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.getElementById('search').value='';window.scrollTo({top:0,behavior:'smooth'})}
+const $=id=>document.getElementById(id);
+let authMode='login',user=null,selectedFile=null;
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>el.classList.remove('show'),3000)}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>el.classList.remove('show'),2800)}
-const fileInput=document.getElementById('gameFile'),drop=document.getElementById('drop');
-function setFile(file){if(!file)return;const ext=file.name.split('.').pop().toLowerCase();const allowed=['exe','html','htm','zip','7z','rar'];if(!allowed.includes(ext)){toast('Этот формат пока не поддерживается');return}selectedFile=file;document.getElementById('fileName').textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' МБ'}
+function openAuth(mode='login'){ $('authModal').classList.add('show');setAuthMode(mode)}
+function closeAuth(){$('authModal').classList.remove('show')}
+$('authOpen').addEventListener('click',()=>openAuth('login'));
+function setAuthMode(mode){authMode=mode;const reg=mode==='register';$('loginTab').classList.toggle('active',!reg);$('registerTab').classList.toggle('active',reg);$('authTitle').textContent=reg?'Создать аккаунт':'С возвращением';$('authSubtitle').textContent=reg?'Зарегистрируй демонстрационный профиль NEXUS.':'Войди в свой профиль NEXUS.';$('registerNameWrap').style.display=reg?'block':'none';$('confirmWrap').style.display=reg?'block':'none';$('termsWrap').style.display=reg?'flex':'none';$('authSubmit').textContent=reg?'Создать аккаунт':'Войти';$('authPassword').autocomplete=reg?'new-password':'current-password'}
+function readUsers(){try{return JSON.parse(localStorage.getItem('nexus_demo_users')||'{}')}catch(e){return {}}}
+async function digest(text){if(!crypto?.subtle)throw new Error('В этом браузере недоступна локальная криптография. Открой файл через современный браузер.');const data=new TextEncoder().encode(text);const hash=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function submitAuth(){
+ const email=$('authEmail').value.trim().toLowerCase(),pass=$('authPassword').value;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Введи корректный адрес электронной почты');return}
+ if(pass.length<8){toast('Пароль должен содержать минимум 8 символов');return}
+ let users=readUsers();
+ try{
+  if(authMode==='register'){
+   const name=$('authName').value.trim();if(name.length<2){toast('Имя должно содержать хотя бы 2 символа');return}
+   if(pass!==$('authConfirm').value){toast('Пароли не совпадают');return}
+   if(!$('terms').checked){toast('Подтверди согласие с условиями');return}
+   if(users[email]){toast('Аккаунт с такой почтой уже существует в этом браузере');return}
+   const salt=crypto.getRandomValues(new Uint8Array(16));const saltHex=[...salt].map(b=>b.toString(16).padStart(2,'0')).join('');
+   users[email]={name,salt:saltHex,hash:await digest(saltHex+pass),created:new Date().toISOString()};
+   localStorage.setItem('nexus_demo_users',JSON.stringify(users));
+   user={email,name,created:users[email].created};sessionStorage.setItem('nexus_demo_session',email);
+   closeAuth();updateUser();showPage('profile');toast('Демонстрационный аккаунт создан');
+  }else{
+   const record=users[email];if(!record){toast('Аккаунт не найден в этом браузере');return}
+   if(await digest(record.salt+pass)!==record.hash){toast('Неверная почта или пароль');return}
+   user={email,name:record.name,created:record.created};sessionStorage.setItem('nexus_demo_session',email);
+   closeAuth();updateUser();showPage('profile');toast('Вход выполнен');
+  }
+ }catch(err){toast(err.message||'Не удалось выполнить операцию')}
+}
+function updateUser(){
+ if(user){$('authOpen').textContent=user.name;$('avatar').style.display='grid';$('avatar').textContent=user.name.slice(0,1).toUpperCase();$('profileAvatar').textContent=user.name.slice(0,1).toUpperCase();$('profileName').textContent=user.name;$('profileEmail').textContent=user.email;$('profileSince').textContent='В NEXUS с '+new Date(user.created).toLocaleDateString('ru-RU');$('profileGames').textContent='0'}
+ else{$('authOpen').textContent='Войти';$('avatar').style.display='none'}
+}
+function logout(){user=null;sessionStorage.removeItem('nexus_demo_session');updateUser();showPage('store');toast('Ты вышел из аккаунта')}
+(function restoreSession(){const email=sessionStorage.getItem('nexus_demo_session');if(email){const record=readUsers()[email];if(record){user={email,name:record.name,created:record.created};updateUser()}else sessionStorage.removeItem('nexus_demo_session')}})();
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){showPage('store');toast('В магазине пока нет опубликованных игр')}});
+
+// Upload UI only: files are not sent or executed by this prototype.
+const fileInput=$('gameFile'),drop=$('drop');
+function setFile(file){if(!file)return;const ext=file.name.split('.').pop().toLowerCase();if(!['exe','html','htm','zip'].includes(ext)){toast('Поддерживается EXE, HTML или ZIP');return}selectedFile=file;$('fileName').textContent=file.name+' · '+(file.size/1048576).toFixed(2)+' МБ'}
 fileInput.addEventListener('change',e=>setFile(e.target.files[0]));
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
 drop.addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
-document.getElementById('submitGame').addEventListener('click',()=>{
- const title=document.getElementById('gameTitle').value.trim();
- if(!title){toast('Укажи название игры');return}
- if(!selectedFile){toast('Сначала выбери файл игры');return}
+$('submitGame').addEventListener('click',()=>{
+ if(!user){toast('Для публикации сначала войди или зарегистрируйся');openAuth('register');return}
+ if(!$('gameTitle').value.trim()){toast('Укажи название игры');return}
+ if(!selectedFile){toast('Выбери файл игры');return}
  const ext=selectedFile.name.split('.').pop().toLowerCase();
- if(ext==='exe'){toast('EXE нельзя публиковать без серверной антивирусной проверки. Она ещё не подключена.');return}
- toast('Форма подготовлена. Для реальной отправки нужен сервер платформы.');
-});
-document.getElementById('search').addEventListener('input',e=>{
- const q=e.target.value.trim();
- if(q){showPage('store');document.getElementById('search').value=q;toast('В магазине пока нет опубликованных игр');}
+ if(ext==='exe'){toast('Публикация EXE отключена: серверная проверка ещё не подключена');return}
+ toast('Загрузка пока недоступна: требуется сервер платформы');
 });
 </script>
-</body>
-</html>
+</body></html>
