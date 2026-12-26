@@ -44,6 +44,11 @@ input[type=range]{width:220px}
 .hs em{position:absolute;right:4px;bottom:2px;font-style:normal;color:#d8c78f}
 #top{position:absolute;left:18px;top:14px;font-size:12px;color:#c4ccd0;text-shadow:0 1px 3px #000;letter-spacing:.08em}
 #task{position:absolute;right:18px;top:14px;font-size:12px;text-align:right;text-shadow:0 1px 3px #000;color:#cbbd92;max-width:340px;white-space:pre-line}
+#tutorial{position:absolute;left:18px;top:94px;width:min(330px,calc(100vw - 36px));padding:12px 14px;background:rgba(9,13,16,.82);border:1px solid rgba(218,184,91,.65);border-left:3px solid #d5ad4e;color:#e5e0d1;font-size:13px;line-height:1.45;text-shadow:0 1px 3px #000;box-shadow:0 8px 24px #0008}
+#tutorial b{display:block;color:#e5bd60;letter-spacing:.1em;font-size:11px;margin-bottom:5px}
+#tutorial .hint{color:#d0d5d7;font-size:11px;margin-top:5px}
+#prompt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);max-width:min(620px,90vw);padding:7px 12px;background:rgba(5,8,10,.78);border:1px solid rgba(220,210,180,.3);color:#f0e7ce;font-size:13px;text-align:center;text-shadow:0 1px 3px #000;white-space:pre-line;pointer-events:none}
+#dot{z-index:2}
 #ammo{position:absolute;right:18px;bottom:84px;font-size:18px;text-shadow:0 1px 3px #000}
 #prog{position:absolute;left:50%;top:64%;width:220px;margin-left:-110px;height:5px;background:#0008;display:none}
 #prog b{display:block;height:100%;background:#d0c8b0}
@@ -72,7 +77,7 @@ input[type=range]{width:220px}
 
 <div id="hud">
   <div id="dot"></div><div id="prompt"></div><div id="log"></div><div id="sub"></div>
-  <div id="top"></div><div id="task"></div><div id="ammo"></div><div id="prog"><b></b></div>
+  <div id="top"></div><div id="task"></div><div id="tutorial"><b>ОБУЧЕНИЕ · ПЕРВЫЙ ШАГ</b><span id="tutorialText">Найдите входную дверь.</span><div class="hint" id="tutorialHint">WASD — движение · мышь — осмотр · E — взаимодействие</div></div><div id="ammo"></div><div id="prog"><b></b></div>
   <div id="stats"></div><svg id="body" viewBox="0 0 54 96"></svg><div id="hot"></div>
 </div>
 
@@ -532,8 +537,13 @@ function buildHome(){
   G.indoorBoxes.push({x0:-6,x1:6,z0:-5,z1:5,name:'Дом',h:3,home:true});
   box('plaster',0,3,0,12.1,.14,10.1);box('panel',0,3.14,0,12.04,12,10.04);box('snowroof',0,15.14,0,12.4,.28,10.4,{r:.13});
   for(let f=1;f<5;f++)for(let p=-4;p<=4.1;p+=2.7)for(const zz of[5.05,-5.05]){box(R()<.1?'wood':'plastic',p,f*3+1,zz,1.3,1.35,.05,{detail:true});box('paint_white',p,f*3+.96,zz,1.45,.07,.1,{detail:true});box('paint_white',p,f*3+2.35,zz,1.45,.07,.1,{detail:true});box('paint_white',p,f*3+1,zz,.05,1.35,.08,{detail:true});box('snowroof',p,f*3+1.02,zz,1.4,.06,.2,{detail:true,r:.028});}
-  /* балкон */
-  box('concrete',-3,-.1,-5.8,3.4,.13,1.5);for(const[x,z,w,d]of[[-3,-6.5,3.4,.07],[-4.68,-5.8,.07,1.4],[-1.32,-5.8,.07,1.4]]){box('rust',x,.9,z,w,.08,d,{detail:true});box('paint_blue',x,.1,z,w,.62,d*.6,{detail:true,r:.01});box('snowroof',x,.97,z,w+.03,.07,d+.03,{detail:true,r:.03});addCol(x-w/2,z-d/2,x+w/2,z+d/2,0,1.05,'furn');}
+  /* балкон: в передних перилах оставлен реальный проход наружу.
+     Раньше сплошное ограждение перекрывало единственный выход из квартиры. */
+  box('concrete',-3,-.1,-5.8,3.4,.13,1.5);
+  const rail=(x,z,w,d)=>{box('rust',x,.9,z,w,.08,d,{detail:true});box('paint_blue',x,.1,z,w,.62,d*.6,{detail:true,r:.01});box('snowroof',x,.97,z,w+.03,.07,d+.03,{detail:true,r:.03});addCol(x-w/2,z-d/2,x+w/2,z+d/2,0,1.05,'furn');};
+  /* проход шириной 1.15 м напротив балконной двери */
+  rail(-3.88,-6.5,1.64,.07);rail(-1.62,-6.5,.76,.07);
+  rail(-4.68,-5.8,.07,1.4);rail(-1.32,-5.8,.07,1.4);
   /* гостиная */
   FUR.sofa(frame(-5.4,2.6,1),'fab_brown');
   const tv=frame(.55,2.6,3);tv.b('wood',0,0,0,1.1,.55,.48);tv.b('woodred',0,.55,0,.86,.7,.52,.05);tv.b('plastic',-.09,.62,.255,.62,.55,.03,.05);for(let i=0;i<3;i++)tv.g('brass',cylg(.035,.035,.04,12),.32,1.12-i*.13,.27,Math.PI/2);for(const s of[-1,1])tv.g('metal',cylg(.006,.006,.6,5),s*.14,1.5,0,0,-s*.6);tv.col(0,0,1.1,.5,1.25);
@@ -1559,9 +1569,16 @@ document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockEleme
 function updatePauseInfo(){$('roominfo').textContent=Net.role==='host'?`Код комнаты: ${Net.code} · игроков: ${Net.count()+1}. Мир не останавливается.`:Net.role==='client'?`Вы в комнате ${Net.code}. Мир не останавливается.`:'Одиночная игра';}
 let lookInter=null;
 function findInter(){const o=camera.position,dir=camDir();let best=null,bs=1e9;
-  for(const it of G.inter.values()){const dx=it.pos.x-o.x,dy=it.pos.y-o.y,dz=it.pos.z-o.z,d2=dx*dx+dy*dy+dz*dz;if(d2>7.8||it.off)continue;const t=dx*dir.x+dy*dir.y+dz*dir.z;if(t<=0)continue;const perp=Math.sqrt(Math.max(0,d2-t*t));if(perp>it.r)continue;
+  for(const it of G.inter.values()){
+    const dx=it.pos.x-o.x,dy=it.pos.y-o.y,dz=it.pos.z-o.z,d2=dx*dx+dy*dy+dz*dz;
+    // NPC-разговоры требуют подойти вплотную и точно посмотреть на человека.
+    // Это не позволяет случайно начать диалог, когда игрок пытается подобрать вещь или открыть дверь.
+    const npc=!!it.npc,maxD2=npc?2.56:7.8,aimRadius=npc?.24:it.r;
+    if(d2>maxD2||it.off)continue;
+    const t=dx*dir.x+dy*dir.y+dz*dir.z;if(t<=0)continue;
+    const perp=Math.sqrt(Math.max(0,d2-t*t));if(perp>aimRadius)continue;
     if(it.cond&&!it.cond())continue;if(it.inside&&it.inside.k<.6)continue;if(it.body&&it.body===PL.carry)continue;
-    const score=perp/it.r+Math.sqrt(d2)*.25+(it.door?.25:0);if(score>=bs)continue;
+    const score=perp/aimRadius+Math.sqrt(d2)*.25+(it.door?.25:0);if(score>=bs)continue;
     let blocked=false;for(const c of queryCols(Math.min(o.x,it.pos.x),Math.min(o.z,it.pos.z),Math.max(o.x,it.pos.x),Math.max(o.z,it.pos.z))){if(c.t!=='wall')continue;const h=segAABB(o,it.pos,c);if(h!==null&&h<.86){blocked=true;break;}}
     if(!blocked)for(const d of G.doors){if(d===it.door)continue;const e=doorEnd(d),h=seg2D(o.x,o.z,it.pos.x,it.pos.z,d.hx,d.hz,e[0],e[1]);if(h!==null&&h<.9&&d.latched){blocked=true;break;}}
     if(!blocked){best=it;bs=score;}}
@@ -1614,9 +1631,30 @@ function updateSurvival(dt){if(PL.dead)return;const inb=isIndoor(PL.pos.x,PL.pos
   if(PL.bleed&&Math.random()<dt*2&&!inb)chips(V3(PL.pos.x,.5,PL.pos.z),1,0x60100c,.3);
   PL.br=(PL.br||0)-dt;if(PL.br<=0&&(PL.stamina<30||PL.temp<35||PL.health<30)){PL.br=1.4;Snd.play('breath');}}
 let hudT=0;
+function updateTutorial(){
+  const panel=$('tutorial');if(!panel||!G.world)return;
+  const inside=isIndoor(PL.pos.x,PL.pos.z);
+  if(inside&&inside.home){
+    const tx=-2.5,tz=-5,dx=tx-PL.pos.x,dz=tz-PL.pos.z,dist=Math.hypot(dx,dz);
+    const fx=-Math.sin(PL.yaw),fz=-Math.cos(PL.yaw),cross=fx*dz-fz*dx,dot=fx*dx+fz*dz;
+    let arrow=Math.abs(cross)<.25?'↑':cross>0?'↶':'↷';
+    if(dot<0)arrow=cross>0?'↷':'↶';
+    $('tutorialText').textContent=dist<1.15?'Нажмите E, чтобы открыть входную дверь.':`Выйдите через дверь на балкон. ${arrow} ${Math.round(dist)} м до двери.`;
+    $('tutorialHint').textContent='Подойдите к двери в стене с балконом. Наведите центр экрана на дверь и нажмите E. Затем пройдите через открытый проём в перилах.';
+  }else if(PL.pos.z<-5.1&&PL.pos.x>-4.7&&PL.pos.x<-1.2){
+    $('tutorialText').textContent='Вы на балконе. Проход наружу прямо через разрыв в перилах.';
+    $('tutorialHint').textContent='Пройдите между двумя секциями ограждения, затем спуститесь во двор.';
+  }else if(G.t<150){
+    $('tutorialText').textContent='Вы вышли на улицу. Следуйте задачам справа сверху.';
+    $('tutorialHint').textContent='E — взаимодействие ТОЛЬКО с тем, на что вы смотрите, когда появляется подсказка у прицела. Для разговора с человеком подойдите почти вплотную и наведите центр экрана прямо на него. Разговоры необязательны.';
+  }else{
+    panel.style.display='none';return;
+  }
+  panel.style.display='block';
+}
 function updateHUD(dt){if(subT>0){subT-=dt;if(subT<=0)$('sub').textContent='';}
   lookInter=(!G.ui&&!PL.dead)?findInter():null;let p='';
-  if(PL.down>0)p='Вы тяжело ранены: '+Math.ceil(PL.down)+' с';else if(PL.carry)p='G — опустить · ЛКМ — бросить';else if(lookInter)p=typeof lookInter.label==='function'?lookInter.label():lookInter.label;
+  if(PL.down>0)p='Вы тяжело ранены: '+Math.ceil(PL.down)+' с';else if(PL.carry)p='G — опустить · ЛКМ — бросить';else if(lookInter){p=typeof lookInter.label==='function'?lookInter.label():lookInter.label;if(lookInter.npc)p+=' · разговор необязателен';}
   else{const t=PL.held==='axe'&&treeInFront(camera.position,camDir());if(t)p=t.state==='down'?(t.branches?'ЛКМ — обрубить ветки':'ЛКМ — разделать ствол на поленья'):'ЛКМ — рубить дерево';}
   $('prompt').textContent=G.ui?'':p;$('dot').style.opacity=VM.ads>.3||G.ui?0:1;
   hudT-=dt;if(hudT>0)return;hudT=.25;
@@ -1630,6 +1668,7 @@ function updateHUD(dt){if(subT>0){subT-=dt;if(subT<=0)$('sub').textContent='';}
   $('task').textContent=tasks.map(t=>'◇ '+t[1]).join('\n');
   const g=GUNS[PL.held];$('ammo').textContent=g?`${PL.mags[PL.held]} | ${count(g.ammo)}`:'';
   const a=VM.action;$('prog').style.display=a&&(a.type==='heal'||a.type==='reload')?'block':'none';if(a)$('prog').firstElementChild.style.width=(a.t/a.dur*100)+'%';
+  updateTutorial();
 }
 
 /* ===================== МОДУЛЬ: МЕНЮ, ЗАПУСК, ГЛАВНЫЙ ЦИКЛ ===================== */
