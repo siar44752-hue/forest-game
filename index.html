@@ -1275,6 +1275,7 @@ window.World={init,load,setMode,focus,clearFx,ceremony,syncLots,placement,setBri
  setTime(t){timeMode=t;},onPick(f){pickCb=f;},onOffice(f){officeCb=f;},get mode(){return mode;}};
 window.dispatchEvent(new Event('worldready'));
 </script>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
 'use strict';
@@ -1287,7 +1288,7 @@ const num=v=>Math.round(v).toLocaleString('ru');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 const settings=Object.assign({quality:'high',voice:true,music:.35,sfx:.5,time:'auto',server:''},load('tm_settings',{}));
-let mode=null,me=0,S=null,ws=null,session=null,online=[false,false],pending=load('tm_pending',[]),reconnectT=null,reconnectN=0;
+let mode=null,me=0,S=null,session=null,online=[false,false],peer=null,peerConn=null,isRoomHost=false,roomBusy=false;
 const U={tab:null,view:null,loaded:'',eventOpen:null,later:{},auto:false,step:3,attach:'none',replyTo:null,keep:{},build:null,sector:'food',modal:null,seenNote:{},reportSeen:null,chatOpen:false,letterTab:'in'};
 
 if(window.World){try{W.init($('view'));W.setQuality(settings.quality);W.setTime(settings.time);}catch(e){console.error(e);W=STUB;toast('Не удалось запустить 3D (нужен WebGL). Игра продолжит работу без графики.');}}
@@ -1332,33 +1333,40 @@ function toast(text){const e=document.createElement('div');e.className='toast gl
 function modal(html,id,side){U.modal=id;$('modalBox').innerHTML=html;$('modal').className=side?'side':'';}
 function closeModal(){U.modal=null;$('modal').className='hidden';$('modalBox').innerHTML='';}
 
-/* ================= сеть / локальный режим ================= */
-function serverUrl(){let u=settings.server.trim();if(!u){if(location.protocol.startsWith('http'))u=(location.protocol==='https:'?'wss://':'ws://')+location.host;else u='ws://localhost:8080';}return u.replace(/^http/,'ws');}
-function connect(hello){
- clearTimeout(reconnectT);if(ws){ws.onclose=null;ws.close();}
- let sock;try{sock=new WebSocket(serverUrl());}catch(e){toast('Неверный адрес сервера');return;}
- ws=sock;conn('Подключение…');
- sock.onopen=()=>{reconnectN=0;conn('● В сети');sock.send(JSON.stringify(hello()));};
- sock.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
-  if(m.t==='joined'){me=m.seat;mode='online';session={code:m.code,token:m.token,seat:m.seat,url:settings.server};save('tm_online',session);for(const p of pending)if(p.code===m.code)sock.send(JSON.stringify(p));}
-  else if(m.t==='state'){online=m.online||online;setState(m.state);save('tm_cache',{code:session&&session.code,state:m.state});}
-  else if(m.t==='ack'){pending=pending.filter(p=>p.opId!==m.opId);save('tm_pending',pending);if(m.error)toast('⚠ '+m.error);}
-  else if(m.t==='error'){
-   const c=load('tm_cache',null);
-   if(m.code==='noroom'&&session&&c&&c.code===session.code&&!U.restored){U.restored=true;sock.send(JSON.stringify({t:'restore',code:session.code,token:session.token,seat:session.seat,state:c.state}));return;}
-   toast('⚠ '+m.message);if(!S){sock.onclose=null;sock.close();conn('');}}
- };
- sock.onclose=()=>{if(mode!=='online'&&!session){conn('');toast('Не удалось подключиться к серверу '+serverUrl()+'. Запустите server.js (см. README).');return;}
-  if(!S&&reconnectN>2){conn('');toast('Сервер недоступен: '+serverUrl());return;}
-  conn('○ Связь потеряна, переподключаюсь…');reconnectT=setTimeout(()=>connect(()=>({t:'rejoin',code:session.code,token:session.token})),Math.min(8000,600*2**reconnectN++));};
+/* ================= сеть / локальный режим: комнаты по коду ================= */
+function conn(t){$('conn').textContent=t;const e=$('menuConn');if(e)e.textContent=t;}
+function roomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
+function destroyPeer(){try{if(peerConn){peerConn.close();peerConn=null;}}catch(_){}try{if(peer){peer.destroy();peer=null;}}catch(_){}roomBusy=false;}
+function sendPeer(obj){if(peerConn&&peerConn.open){try{peerConn.send(obj);return true;}catch(e){}}return false;}
+function broadcastState(){if(isRoomHost&&peerConn&&peerConn.open)sendPeer({t:'state',state:S});}
+function enterOnlineState(state,seat,code){mode='online';me=seat;session={code,seat};save('tm_online',session);online=[true,true];setState(state);}
+function hostRoom(){
+ if(!window.Peer)return toast('Не удалось загрузить сетевую библиотеку. Обновите страницу.');
+ destroyPeer();S=null;mode='online';me=0;isRoomHost=true;online=[true,false];U.lobbySig='';U.preset=null;roomBusy=true;
+ $('menuBox').innerHTML='<div id="logo">TWO MAYORS<br>30 YEARS</div><h3>Создаём комнату…</h3><p class="sm mut">Подключаемся к бесплатной службе соединения. Это может занять несколько секунд.</p><p id="menuConn" class="sm mut">Подключение…</p><button class="mi" data-act="quit">Отмена</button>';
+ function attempt(n){const code=roomCode();let p;try{p=new Peer(code,{debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}});}catch(e){conn('Не удалось создать комнату.');toast('Ошибка сетевого подключения');return;}
+  peer=p;p.on('open',id=>{session={code:id,seat:0};save('tm_online',session);conn('Комната готова. Код: '+id);const state=T.newState(id,Date.now()%2147483647);setState(state);});
+  p.on('connection',c=>{if(peerConn&&peerConn.open){c.close();return;}peerConn=c;c.on('open',()=>{online=[true,true];conn('Друг подключился!');broadcastState();if(S){U.lobbySig='';lobby();}});c.on('data',m=>{if(!isRoomHost||!m||m.t!=='action'||!S)return;const err=T.apply(S,1,m.a);if(err){sendPeer({t:'error',message:err});return;}S.rev=(S.rev||0)+1;setState(S);broadcastState();});c.on('close',()=>{peerConn=null;online=[true,false];conn('Связь с другом потеряна. Комната остаётся открытой.');if(S&&S.phase==='lobby'){U.lobbySig='';lobby();}});});
+  p.on('error',e=>{if(e.type==='unavailable-id'&&n<5){try{p.destroy();}catch(_){}attempt(n+1);return;}conn('Не удалось создать комнату: '+(e.type||'ошибка сети'));toast('Не удалось создать комнату. Попробуйте ещё раз.');});
+ }
+ attempt(0);
 }
-function conn(t){$('conn').textContent=t;if(U.modal==='lobby'||!$('menu').classList.contains('hidden')){const e=$('menuConn');if(e)e.textContent=t;}}
+function joinRoom(code){
+ if(!window.Peer)return toast('Не удалось загрузить сетевую библиотеку. Обновите страницу.');
+ code=(code||'').trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code))return toast('Введите шестизначный код комнаты');
+ destroyPeer();S=null;mode='online';me=1;isRoomHost=false;online=[false,true];roomBusy=true;
+ $('menuConn').textContent='Подключаемся к комнате '+code+'…';
+ const p=new Peer(undefined,{debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}});peer=p;
+ p.on('open',()=>{const c=p.connect(code,{reliable:true});peerConn=c;c.on('open',()=>{conn('Соединение установлено. Получаем город…');});c.on('data',m=>{if(m.t==='state'&&m.state){enterOnlineState(m.state,1,code);conn('● Вы подключены');}else if(m.t==='error')toast('⚠ '+m.message);});c.on('close',()=>{conn('Связь с комнатой потеряна.');toast('Соединение с мэром прервано.');});});
+ p.on('error',e=>{let msg=e.type==='peer-unavailable'?'Комната не найдена. Проверьте код и попросите друга открыть комнату.':e.type==='network'?'Не удалось связаться со службой соединения. Проверьте интернет.':'Не удалось подключиться ('+(e.type||'ошибка')+').';conn(msg);toast(msg);});
+}
 function act(a){
  if(!S)return;
  if(mode==='local'){const err=T.apply(S,me,a);if(err)toast('⚠ '+err);S.rev++;save('tm_local',S);setState(S);return err;}
- const msg={t:'action',code:session.code,opId:me+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),a};
- pending.push(msg);if(pending.length>30)pending.shift();save('tm_pending',pending);
- if(ws&&ws.readyState===1)ws.send(JSON.stringify(msg));else toast('Нет связи: действие будет отправлено после переподключения');
+ if(mode==='online'){
+  if(isRoomHost){const err=T.apply(S,0,a);if(err){toast('⚠ '+err);return err;}S.rev=(S.rev||0)+1;setState(S);broadcastState();return;}
+  if(!sendPeer({t:'action',a})){toast('Нет соединения с создателем комнаты.');return 'Нет соединения';}
+ }
 }
 
 /* ================= меню ================= */
@@ -1369,11 +1377,12 @@ function menu(page){
  const hasL=load('tm_local',null),hasO=load('tm_online',null);
  let h=head;
  if(!page||page==='main')h+=`<button class="mi primary" data-act="menu" data-v="new">✦ Новая игра</button><button class="mi" data-act="menu" data-v="join">🔗 Подключиться к другу</button><button class="mi" data-act="menu" data-v="create">🏠 Создать комнату</button><button class="mi" data-act="menu" data-v="join">⌨ Ввести код комнаты</button><button class="mi" data-act="menu" data-v="cont" ${hasL||hasO?'':'disabled'}>▶ Продолжить игру</button><button class="mi" data-act="settings">⚙ Настройки</button><button class="mi" data-act="menu" data-v="about">★ Авторы</button>`;
- else if(page==='new')h+=`<div class="card"><b>По интернету</b><p class="sm mut">Каждый играет на своём компьютере. Нужен запущенный server.js.</p><button class="mi primary" data-act="menu" data-v="create">Создать комнату</button></div><div class="card"><b>Вдвоём за одним компьютером</b><p class="sm mut">Два живых игрока по очереди, без сервера. Без ботов.</p><button class="mi" data-act="local">Начать</button></div>${back}`;
- else if(page==='create')h+=`<h3>Создать комнату</h3><p class="sm mut">Адрес сервера (пусто — этот же сайт)</p><input id="srv" value="${esc(settings.server)}" placeholder="${esc(serverUrl())}"><button class="mi primary" data-act="create">Получить код комнаты</button><p id="menuConn" class="sm mut"></p>${back}`;
- else if(page==='join')h+=`<h3>Подключиться к другу</h3><input id="code" maxlength="6" placeholder="Код комнаты, например K7QF2M" style="text-transform:uppercase;font-size:20px;letter-spacing:.2em"><p class="sm mut">Адрес сервера (пусто — этот же сайт)</p><input id="srv" value="${esc(settings.server)}" placeholder="${esc(serverUrl())}"><button class="mi primary" data-act="join">Присоединиться</button><p id="menuConn" class="sm mut"></p>${back}`;
+ else if(page==='new')h+=`<div class="card"><b>Игра по интернету</b><p class="sm mut">Создай комнату и отправь другу шестизначный код. Никаких адресов серверов.</p><button class="mi primary" data-act="menu" data-v="create">Создать комнату</button></div><div class="card"><b>Вдвоём за одним компьютером</b><p class="sm mut">Два живых игрока по очереди.</p><button class="mi" data-act="local">Начать</button></div>${back}`;
+ else if(page==='create')h+=`<h3>Создать комнату</h3><p class="sm mut">Ты автоматически попадёшь в игру. Код появится после создания комнаты — отправь его другу.</p><button class="mi primary" data-act="create">Создать и войти</button><p id="menuConn" class="sm mut"></p>${back}`;
+ else if(page==='join')h+=`<h3>Подключиться к другу</h3><p class="sm mut">Введи шестизначный код, который прислал создатель комнаты.</p><input id="code" maxlength="6" placeholder="Например K7QF2M" style="text-transform:uppercase;font-size:22px;letter-spacing:.2em;text-align:center" autocomplete="off"><button class="mi primary" data-act="join">Войти в игру</button><p id="menuConn" class="sm mut"></p>${back}`;
+ else if(page==='hostwait')h+=`<h3>Комната создана</h3><div class="card" style="text-align:center"><div class="sm mut">ОТПРАВЬ ДРУГУ ЭТОТ КОД</div><div style="font-size:38px;letter-spacing:.22em;font-weight:800;color:var(--gold)">${esc(session&&session.code||'------')}</div><button class="mi primary" data-act="copy">Скопировать код</button></div><p class="sm mut">Ты уже в комнате. Выбери свой город, а друг сможет подключиться в любой момент.</p><button class="mi" data-act="quit">Выйти в меню</button><p id="menuConn" class="sm mut">Ожидаем второго мэра…</p>`;
  else if(page==='cont')h+=`<h3>Продолжить</h3>${hasO?`<button class="mi primary" data-act="resume">Онлайн-комната ${esc(hasO.code)} (мэр ${hasO.seat+1})</button>`:''}${hasL?`<button class="mi" data-act="resumeLocal">За одним компьютером: ${esc(T.dateStr(hasL.month))}</button>`:''}${back}`;
- else h+=`<h3>Авторы</h3><p>Game Director, программирование, 3D, интерфейс и баланс — созданы при помощи ИИ-ассистента по техническому заданию автора проекта.<br><br>Технологии: JavaScript, Three.js, WebSocket, Web Audio, SpeechSynthesis. Все модели и текстуры генерируются кодом.</p>${back}`;
+ else h+=`<h3>Авторы</h3><p>Game Director, программирование, 3D, интерфейс и баланс — созданы при помощи ИИ-ассистента по техническому заданию автора проекта.<br><br>Технологии: JavaScript, Three.js, PeerJS/WebRTC, Web Audio, SpeechSynthesis. Все модели и текстуры генерируются кодом.</p>${back}`;
  $('menuBox').innerHTML=h;
 }
 function lobby(){
@@ -1609,13 +1618,13 @@ const H={
 menu:v=>menu(v),
 local:()=>{if(load('tm_local',null)&&!confirm('Начать новую партию? Прежнее локальное сохранение будет заменено.'))return;mode='local';me=0;session=null;U.lobbySig='';U.preset=null;S=null;const s=T.newState('LOCAL'+(Date.now()%100000),Date.now()%2147483647);setState(s);},
 resumeLocal:()=>{mode='local';me=0;session=null;S=null;U.lobbySig='';setState(load('tm_local',null));},
-create:()=>{settings.server=val('srv')||'';save('tm_settings',settings);session=null;S=null;mode=null;U.lobbySig='';U.preset=null;connect(()=>({t:'create'}));},
-join:()=>{const code=(val('code')||'').trim().toUpperCase();if(code.length<4)return toast('Введите код комнаты');settings.server=val('srv')||'';save('tm_settings',settings);session=null;S=null;mode=null;U.lobbySig='';U.preset=null;connect(()=>({t:'join',code}));},
-resume:()=>{const o=load('tm_online',null);if(!o)return;session=o;settings.server=o.url||'';mode='online';me=o.seat;S=null;U.lobbySig='';U.restored=false;connect(()=>({t:'rejoin',code:o.code,token:o.token}));},
-copy:()=>{navigator.clipboard&&navigator.clipboard.writeText(S.code);toast('Код скопирован: '+S.code);},
+create:()=>{U.lobbySig='';U.preset=null;hostRoom();},
+join:()=>{const code=(val('code')||'').trim().toUpperCase();U.lobbySig='';U.preset=null;joinRoom(code);},
+resume:()=>{const o=load('tm_online',null);if(!o)return;menu('join');if($('code'))$('code').value=o.code;toast('Введите сохранённый код комнаты, если она ещё открыта.');},
+copy:()=>{const code=(session&&session.code)||(S&&S.code)||'';if(navigator.clipboard&&code)navigator.clipboard.writeText(code).then(()=>toast('Код скопирован: '+code)).catch(()=>toast('Код комнаты: '+code));else toast('Код комнаты: '+code);},
 preset:v=>{U.preset=v;U.lobbySig='';lobby();W.load(v,11);U.loaded='';},
 setup:()=>{const a={type:'setup',preset:U.preset,mayor:val('mn'),cityName:val('cn'),cond:val('cond')};U.lobbySig='';$('mn').value='';$('cn').value='';act(a);},
-quit:()=>{U.lastCode=null;U.modal=null;if(ws){ws.onclose=null;ws.close();ws=null;}clearTimeout(reconnectT);clearTimeout(U.autoT);S=null;mode=null;session=null;U.auto=false;U.tab=null;U.lobbySig='';U.finalKey=null;$('panel').classList.add('closed');$('info').classList.add('hidden');$('hots').innerHTML='';$('dialog').classList.add('hidden');conn('');W.clearFx();W.placement(null);W.setMode('free');menu();},
+quit:()=>{U.lastCode=null;U.modal=null;destroyPeer();clearTimeout(U.autoT);S=null;mode=null;session=null;isRoomHost=false;online=[false,false];U.auto=false;U.tab=null;U.lobbySig='';U.finalKey=null;$('panel').classList.add('closed');$('info').classList.add('hidden');$('hots').innerHTML='';$('dialog').classList.add('hidden');conn('');W.clearFx();W.placement(null);W.setMode('free');menu();},
 settings:()=>settingsModal(),
 saveSettings:()=>{settings.quality=val('sq');settings.time=val('st');settings.music=+val('sm');settings.sfx=+val('ss');settings.voice=$('sv').checked;save('tm_settings',settings);setVolumes();W.setTime(settings.time);if(W.setQuality(settings.quality)){U.loaded='';if(S&&S.phase!=='lobby')syncWorld();else W.load('north',7);}closeModal();if(S)render();},
 close:()=>{const was=U.modal;closeModal();if(was==='settings'){if(S)render();return;}if(was==='final')U.finalHidden=true;if(was==='campaign'||was==='campaignWait'){U.modal='hold';}if(was!=='paper')W.setMode('free');if(U.modal!=='hold'&&S)setTimeout(render,50);},
