@@ -106,7 +106,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 10px;bor
     <div id="agentPick"></div>
     <canvas id="agentPrev" width="480" height="220"></canvas>
     <div class="row"><button class="gold grow" id="bCreate">🏦 Создать комнату</button><button class="green hidden grow" id="bResume"></button></div>
-    <div class="row"><input id="code" class="grow" maxlength="6" placeholder="КОД КОМНАТЫ" style="text-transform:uppercase;letter-spacing:4px;font-weight:800"><button id="bJoin">Подключиться</button></div>
+    <div class="row"><input id="code" class="grow" maxlength="10" placeholder="КОД КОМНАТЫ" style="text-transform:uppercase;letter-spacing:4px;font-weight:800"><button id="bJoin">Подключиться</button></div>
     <div id="netStatus">Загрузка движка… (нужен интернет)</div>
     <div class="row sub"><span>WASD ходьба · Shift бег · Space прыжок · ЛКМ огонь · R перезарядка · E действие · 1–5 оружие · T планшет камер · B гномы · Tab статистика · V вид · ESC меню</span></div>
     <div class="row"><button class="gray" id="bReset" style="color:#fff;cursor:pointer;font-size:12px">Сбросить прогресс</button></div>
@@ -933,42 +933,206 @@ function rayEntity(o,d,p,r,h,max){const t=rayBox(o,d,{x0:p.x-r,x1:p.x+r,y0:p.y,y
 const dirFrom=(yaw,pitch)=>new V3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
 
 /* ================= СЕТЬ ================= */
-const net={peer:null,mq:[],link:null,lastRecv:0,connected:false,ping:0,queue:[],fastQ:{},conns:{},reqs:new Map(),seq:0,lastSeq:0,guestPid:null,done:new Set()};
+const NET_PROTOCOL=4,NET_MAX_QUEUE=1024,NET_MAX_PACKET=256*1024,NET_SEEN_TTL=90000;
+const NET_MAX_BUFFERED=512*1024,NET_HARD_BUFFERED=2*1024*1024,NET_FAST_FLUSH_MS=50;
+const NET_RECONNECT_BASE=900,NET_RECONNECT_MAX=18000,NET_HEARTBEAT_MS=2500;
+const net={peer:null,mq:[],link:null,lastRecv:0,lastSend:0,connected:false,ping:0,queue:[],fastQ:{},conns:{},reqs:new Map(),seq:0,lastSeq:0,guestPid:null,done:new Set(),seen:new Map(),hostRetry:0,hostRetryTimer:null,relayState:'offline',badPackets:0,
+  metrics:{rtt:0,jitter:0,lastRtt:0,received:0,sent:0,dropped:0,queueHigh:0,
+    duplicates:0,badPackets:0,bufferedPeak:0,reconnects:0,lastPosAt:0,lastHeartbeat:0,
+    transport:'offline',lossEstimate:0,queueBytes:0},queueSaturated:false,
+  generation:0,fastFlushTimer:null,heartbeatTimer:null,reconnectTimer:null,lastPong:0,
+  lastPeerAttempt:0,connectStarted:0,disconnectReason:'',sendSeq:0,rate:{window:0,count:0}};
+const OPTIONAL_TURN_SERVERS=[]; // Заполняется только credentials собственного TURN-сервера при развёртывании.
+const ICE_CONFIG={iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'stun:stun.cloudflare.com:3478'},
+  ...OPTIONAL_TURN_SERVERS
+],iceCandidatePoolSize:10,bundlePolicy:'max-bundle',rtcpMuxPolicy:'require',
+  iceTransportPolicy:'all',sdpSemantics:'unified-plan'};
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-const topic=s=>`bwcw1/${roomCode}/${s}`;
+const topic=s=>`bwcw4/${roomCode}/${s}`;
 const status=t=>{$('netStatus').textContent=t};
-function send(msg,fast=false){
-  const l=net.link;if(!l)return;
-  if(l.kind==='p2p'){const c=(fast&&l.fast&&l.fast.open)?l.fast:l.rel;if(c&&c.open){try{c.send(JSON.stringify(msg))}catch(e){}}}
-  else{if(fast)net.fastQ[msg.k]=msg;else net.queue.push(msg)}
+function wire(msg){
+  if(!msg||typeof msg!=='object'||Array.isArray(msg))return null;
+  if(!msg._v)msg._v=NET_PROTOCOL;
+  if(!msg._id)msg._id=uid()+uid();
+  if(!Number.isFinite(msg._ts))msg._ts=Date.now();
+  if(!msg._room)msg._room=String(roomCode||'').slice(0,20);
+  if(!isHost&&!msg.pid)msg.pid=PID;
+  return msg;
 }
-setInterval(()=>{ // пакетная отправка через relay
-  const l=net.link;if(!l||l.kind!=='relay'){net.queue.length=0;net.fastQ={};return}
-  const batch=net.queue.splice(0).concat(Object.values(net.fastQ));net.fastQ={};
-  if(batch.length&&l.client.connected)l.client.publish(l.topic,JSON.stringify(batch),{qos:0});
-},60);
-function parse(d){try{return typeof d==='string'?JSON.parse(d):JSON.parse(new TextDecoder().decode(d))}catch(e){return null}}
+function acceptPacket(m,allowDuplicate=false){
+  if(!m||typeof m!=='object'||Array.isArray(m)||typeof m.k!=='string'||m.k.length>24)return false;
+  if(m._v!==undefined&&m._v!==NET_PROTOCOL){net.badPackets++;net.metrics.badPackets++;return false}
+  if(m._room!==undefined&&m._room!==String(roomCode||'')){net.badPackets++;net.metrics.badPackets++;return false}
+  if(m._ts!==undefined&&(!Number.isFinite(m._ts)||m._ts>Date.now()+120000)){net.badPackets++;net.metrics.badPackets++;return false}
+  if(m.pid!==undefined&&(typeof m.pid!=='string'||m.pid.length>48)){net.badPackets++;net.metrics.badPackets++;return false}
+  // Coarse flood guard: reject pathological bursts without penalizing normal snapshots.
+  const t=Date.now();
+  if(t-net.rate.window>=1000){net.rate.window=t;net.rate.count=0}
+  if(++net.rate.count>900){net.badPackets++;net.metrics.badPackets++;return false}
+  if(m._id!==undefined){
+    if(typeof m._id!=='string'||m._id.length>80){net.badPackets++;net.metrics.badPackets++;return false}
+    const old=net.seen.get(m._id);
+    if(old&&t-old<NET_SEEN_TTL&&!allowDuplicate){net.metrics.duplicates++;return false}
+    net.seen.set(m._id,t);
+    if(net.seen.size>2400)for(const[k,v]of net.seen)if(t-v>NET_SEEN_TTL)net.seen.delete(k);
+  }
+  net.metrics.received++;
+  return true;
+}
+function relayPublish(msg,fast=false){
+  const payload=JSON.stringify(wire(msg));if(!payload)return false;
+  const target=isHost?(net.guestPid?topic('g/'+net.guestPid.replace(/\\W/g,'')):null):topic('h');
+  if(!target)return false;
+  const preferred=net.link&&net.link.kind==='relay'&&net.link.client&&net.link.client.connected?[net.link.client]:net.mq.filter(c=>c&&c.connected);
+  let sent=false;
+  for(const c of preferred){try{c.publish(target,payload,{qos:fast?0:1,retain:false},()=>{});sent=true}catch(e){}}
+  return sent;
+}
+function channelBuffered(conn){
+  try{return conn&&conn.dataChannel?Number(conn.dataChannel.bufferedAmount)||0:0}catch(e){return 0}
+}
+function queueReliable(msg){
+  if(!msg)return false;
+  // Do not enqueue duplicate request IDs.
+  if(msg.rid&&net.queue.some(x=>x&&x.rid===msg.rid))return true;
+  if(net.queue.length>=NET_MAX_QUEUE){
+    // Preserve action requests; discard oldest non-critical message first.
+    const idx=net.queue.findIndex(x=>!x||!['req','hello','welcome','ack'].includes(x.k));
+    if(idx>=0){net.queue.splice(idx,1);net.metrics.dropped++}
+    else{net.queueSaturated=true;net.metrics.dropped++;return false}
+  }
+  net.queue.push(msg);
+  net.metrics.queueHigh=Math.max(net.metrics.queueHigh,net.queue.length);
+  net.metrics.queueBytes+=JSON.stringify(msg).length;
+  return true;
+}
+function flushP2PQueue(conn){
+  if(!conn||!conn.open)return;
+  let n=0,buffered=channelBuffered(conn);
+  net.metrics.bufferedPeak=Math.max(net.metrics.bufferedPeak,buffered);
+  if(buffered>NET_MAX_BUFFERED)return;
+  while(net.queue.length&&n<48&&conn.open){
+    if(channelBuffered(conn)>NET_MAX_BUFFERED)break;
+    const m=net.queue[0];
+    try{
+      conn.send(JSON.stringify(m));net.queue.shift();
+      net.metrics.queueBytes=Math.max(0,net.metrics.queueBytes-JSON.stringify(m).length);
+      n++;net.metrics.sent++;
+    }catch(e){break}
+  }
+  if(net.queue.length<NET_MAX_QUEUE/2)net.queueSaturated=false;
+}
+function flushFastQueue(){
+  const l=net.link;if(!l)return;
+  const keys=Object.keys(net.fastQ);if(!keys.length)return;
+  const conn=l.kind==='p2p'?(l.fast&&l.fast.open?l.fast:l.rel):null;
+  if(conn&&conn.open&&channelBuffered(conn)<NET_MAX_BUFFERED){
+    const batch=keys.map(k=>net.fastQ[k]);net.fastQ={};
+    for(let i=0;i<batch.length;i++){
+      try{conn.send(JSON.stringify(batch[i]));net.metrics.sent++}
+      catch(e){net.fastQ[batch[i].k]=batch[i]}
+    }
+    return;
+  }
+  if(l.kind==='relay'&&l.client&&l.client.connected){
+    const batch=keys.map(k=>net.fastQ[k]);net.fastQ={};
+    try{l.client.publish(l.topic,JSON.stringify(batch),{qos:0,retain:false},err=>{
+      if(err)for(const m of batch)net.fastQ[m.k]=m;
+    })}catch(e){for(const m of batch)net.fastQ[m.k]=m}
+  }
+}
+function send(msg,fast=false){
+  msg=wire(msg);if(!msg)return false;
+  const l=net.link;net.lastSend=now();
+  if(fast){
+    // Latest-value-wins for movement/snapshot packets; never queue stale frames.
+    net.fastQ[msg.k]=msg;
+    flushFastQueue();
+    return true;
+  }
+  if(l&&l.kind==='p2p'){
+    const c=l.rel;
+    if(c&&c.open&&channelBuffered(c)<NET_MAX_BUFFERED){
+      try{c.send(JSON.stringify(msg));net.metrics.sent++;return true}catch(e){}
+    }
+    if(relayPublish(msg,false)){net.metrics.sent++;return true}
+    return queueReliable(msg);
+  }
+  if(l&&l.kind==='relay'){
+    return queueReliable(msg);
+  }
+  if(relayPublish(msg,false)){net.metrics.sent++;return true}
+  return queueReliable(msg);
+}
+if(net.fastFlushTimer)clearInterval(net.fastFlushTimer);
+net.fastFlushTimer=setInterval(()=>{
+  flushFastQueue();
+  const l=net.link;
+  if(l&&l.kind==='p2p'&&l.rel&&l.rel.open)flushP2PQueue(l.rel);
+  if(l&&l.kind==='relay'&&l.client&&l.client.connected&&net.queue.length){
+    const batch=net.queue.splice(0,48);
+    try{l.client.publish(l.topic,JSON.stringify(batch),{qos:1,retain:false},err=>{
+      if(err){net.queue.unshift(...batch);net.queue.length=Math.min(net.queue.length,NET_MAX_QUEUE)}
+      else{
+        net.metrics.sent+=batch.length;
+        net.metrics.queueBytes=Math.max(0,net.metrics.queueBytes-batch.reduce((n,m)=>n+JSON.stringify(m).length,0));
+      }
+    })}catch(e){net.queue.unshift(...batch);net.queue.length=Math.min(net.queue.length,NET_MAX_QUEUE)}
+  }
+},NET_FAST_FLUSH_MS);
+function parse(d){
+  try{
+    if(typeof d==='string'){if(d.length>NET_MAX_PACKET)return null;return JSON.parse(d)}
+    if(d&&typeof d.byteLength==='number'&&d.byteLength>NET_MAX_PACKET)return null;
+    return JSON.parse(new TextDecoder().decode(d))
+  }catch(e){net.badPackets++;return null}
+}
 function mqttOpen(url,sub,onMsg,onUp){
   if(!window.mqtt)return null;
-  const c=window.mqtt.connect(url,{clientId:'bw'+uid()+uid(),reconnectPeriod:2500,connectTimeout:8000,clean:true});
-  c.on('connect',()=>c.subscribe(sub,{qos:0},()=>onUp&&onUp()));
-  c.on('message',(t,payload)=>{const a=parse(payload);if(Array.isArray(a))for(const m of a)onMsg(m,c);else if(a)onMsg(a,c)});
+  let c;try{c=window.mqtt.connect(url,{clientId:'bw'+uid()+uid(),reconnectPeriod:1800,connectTimeout:10000,clean:true,keepalive:25,resubscribe:true,queueQoSZero:false,protocolVersion:4})}catch(e){return null}
+  c.on('connect',()=>{net.relayState='connected';c.subscribe(sub,{qos:1},err=>{if(!err&&onUp)onUp()})});
+  c.on('reconnect',()=>{net.relayState='reconnecting'});
+  c.on('offline',()=>{net.relayState='offline'});
+  c.on('close',()=>{if(!net.mq.some(x=>x!==c&&x.connected))net.relayState='offline'});
+  c.on('message',(t,payload)=>{if(!payload||payload.length>NET_MAX_PACKET){net.badPackets++;return}const a=parse(payload);if(Array.isArray(a)){for(const m of a)onMsg(m,c)}else if(a)onMsg(a,c)});
   c.on('error',()=>{});
   net.mq.push(c);return c;
 }
-function newPeer(id){return window.Peer?(id?new window.Peer(id,{debug:0}):new window.Peer({debug:0})):null}
+function newPeer(id){
+  if(!window.Peer)return null;
+  try{return id?new window.Peer(id,{debug:0,config:ICE_CONFIG}):new window.Peer({debug:0,config:ICE_CONFIG})}catch(e){return null}
+}
 
 function hostPeer(){
-  const p=net.peer=newPeer('bankwars-v1-'+roomCode);
-  if(p){
-    p.on('connection',conn=>{
-      const e=net.conns[conn.peer]||(net.conns[conn.peer]={kind:'p2p',rel:null,fast:null});
-      if(conn.label==='fast')e.fast=conn;else e.rel=conn;
-      conn.on('data',d=>{const m=parse(d);if(m)hostRecv(m,e)});
-    });
-    p.on('disconnected',()=>setTimeout(()=>{if(!p.destroyed)p.reconnect()},2000));
-    p.on('error',e=>{if(e.type==='unavailable-id'||e.type==='network'&&!p.open)setTimeout(()=>{p.destroy();hostPeer()},6000)});
-  }
+  if(net.hostRetryTimer){clearTimeout(net.hostRetryTimer);net.hostRetryTimer=null}
+  const p=net.peer=newPeer('bankwars-v4-'+roomCode);
+  if(!p){status('WebRTC недоступен. Используется резервное соединение.');return}
+  p.on('connection',conn=>{
+    const e=net.conns[conn.peer]||(net.conns[conn.peer]={kind:'p2p',rel:null,fast:null,pid:null,peerId:conn.peer});
+    if(conn.label==='fast')e.fast=conn;else e.rel=conn;
+    conn.on('data',d=>{const m=parse(d);if(m)hostRecv(m,e)});
+    conn.on('close',()=>{if(e.rel===conn)e.rel=null;if(e.fast===conn)e.fast=null;if(!e.rel&&!e.fast)delete net.conns[conn.peer]});
+    conn.on('error',()=>{});
+  });
+  p.on('disconnected',()=>{
+    status('Сигнальный канал восстанавливается…');net.metrics.reconnects++;
+    if(!p.destroyed&&!net.hostRetryTimer){
+      const base=Math.min(NET_RECONNECT_MAX,NET_RECONNECT_BASE*Math.pow(2,Math.min(5,net.hostRetry++)));
+      net.hostRetryTimer=setTimeout(()=>{net.hostRetryTimer=null;if(net.peer===p&&!p.destroyed)try{p.reconnect()}catch(e){}},Math.round(base*(.8+Math.random()*.4)));
+    }
+  });
+  p.on('open',()=>{net.hostRetry=0;status('Комната готова. Ожидание друга…')});
+  p.on('error',e=>{
+    if(e&&e.type==='unavailable-id'){status('Этот код комнаты уже занят. Создайте новую комнату.');return}
+    if(e&&e.type==='network'&&!p.destroyed){
+      const base=Math.min(NET_RECONNECT_MAX,NET_RECONNECT_BASE*Math.pow(2,Math.min(5,net.hostRetry++)));
+      const delay=Math.round(base*(.8+Math.random()*.4));net.metrics.reconnects++;
+      if(!net.hostRetryTimer)net.hostRetryTimer=setTimeout(()=>{net.hostRetryTimer=null;if(net.peer===p&&!p.destroyed)try{p.reconnect()}catch(err){}},delay);
+    }
+  });
 }
 function hostNet(){
   hostPeer();
@@ -979,21 +1143,34 @@ function hostNet(){
 }
 let guestTimer=null,connectStart=0,relayClients=[];
 function guestNet(){
-  closeNet();connectStart=now();net.lastRecv=now();
-  const hello=()=>({k:'hello',pid:PID,name:myName(),profile:persistOf(PL[mySide]||sanitize(store.get('profile')))});
+  closeNet(true);connectStart=now();net.lastRecv=now();
+  const helloPacket=wire({k:'hello',pid:PID,name:myName(),profile:persistOf(PL[mySide]||sanitize(store.get('profile')))});
+  const hello=()=>helloPacket;
+  const relayHello=()=>wire({k:'hello',pid:PID,name:myName()});
   let p2p=null;
   const p=net.peer=newPeer();
   if(p){
+    p.on('disconnected',()=>{if(!p.destroyed)try{p.reconnect()}catch(e){}});
+    p.on('error',()=>{});
     p.on('open',()=>{
-      const rel=p.connect('bankwars-v1-'+roomCode,{label:'rel',reliable:true}),fast=p.connect('bankwars-v1-'+roomCode,{label:'fast',reliable:false});
+      const rel=p.connect('bankwars-v4-'+roomCode,{label:'rel',reliable:true}),fast=p.connect('bankwars-v4-'+roomCode,{label:'fast',reliable:false});
       const e={kind:'p2p',rel,fast};
-      rel.on('open',()=>{p2p=e;if(!net.connected){net.link=e;send(hello())}});
-      for(const c of[rel,fast])c.on('data',d=>{const m=parse(d);if(m&&(net.link===e||(m.k==='welcome'&&!net.connected))){net.link=e;guestRecv(m)}});
+      rel.on('open',()=>{p2p=e;if(!net.connected){net.link=e;net.metrics.transport='p2p';send(hello())}});
+      for(const c of[rel,fast]){
+        c.on('data',d=>{const m=parse(d);if(m&&(net.link===e||(m.k==='welcome'&&!net.connected))){net.link=e;guestRecv(m)}});
+        c.on('close',()=>{if(net.link===e&&(!rel.open||!fast.open)&&!relayClients.some(x=>x&&x.connected))net.link=null});
+        c.on('error',()=>{});
+      }
     });
     p.on('error',()=>{});
   }
   relayClients=BROKERS.map(url=>mqttOpen(url,topic('g/'+PID),(m,c)=>{
-    if(!net.link||net.link.kind!=='relay'||net.link.client!==c){if(m.k!=='welcome'&&m.k!=='full')return;if(net.connected)return;net.link={kind:'relay',client:c,topic:topic('h')}}
+    const p2pAlive=!!(net.link&&net.link.kind==='p2p'&&net.link.rel&&net.link.rel.open);
+    if(p2pAlive&&net.connected)return;
+    if(!net.link||net.link.kind!=='relay'||net.link.client!==c){
+      if(m.k!=='welcome'&&m.k!=='full'&&!net.connected)return;
+      net.link={kind:'relay',client:c,topic:topic('h')};net.metrics.transport='relay';
+    }
     guestRecv(m);
   })).filter(Boolean);
   let n=0;
@@ -1002,30 +1179,46 @@ function guestNet(){
     if(p2p&&el<6){net.link=p2p;send(hello());status('Прямое соединение установлено, вход…')}
     else if(el>4.5){ // relay
       const up=relayClients.filter(c=>c.connected);
-      if(up.length){const c=up[n%up.length];const msg=hello();c.publish(topic('h'),JSON.stringify([msg]),{qos:0});status('Подключение через relay-сервер…')}
+      if(up.length){const c=up[n%up.length];const msg=relayHello();c.publish(topic('h'),JSON.stringify([msg]),{qos:1,retain:false});status('Подключение через relay-сервер…')}
       else status('Поиск сетевого маршрута…');
     }else status('Подключение к комнате '+roomCode+'…');
-    if(el>25){status('Комната не отвечает. Проверьте код и что владелец в игре. Повторяю попытки…');if(el>45)guestNet()}
+    if(el>25){status('Комната не отвечает. Проверьте код и что владелец в игре. Повторяю попытки…');
+      if(el>45&&!net.reconnectTimer){
+        net.reconnectTimer=setTimeout(()=>{net.reconnectTimer=null;if(!net.connected&&net.peer===p)guestNet()},Math.min(12000,NET_RECONNECT_BASE*Math.pow(2,Math.min(4,Math.floor((el-45)/12)))));
+      }}
   },1300);
 }
-function closeNet(){
-  clearInterval(guestTimer);net.link=null;net.connected=false;
+function closeNet(preserveRequests=false){
+  clearInterval(guestTimer);if(net.hostRetryTimer)clearTimeout(net.hostRetryTimer);net.hostRetryTimer=null;
+  if(net.reconnectTimer)clearTimeout(net.reconnectTimer);net.reconnectTimer=null;
+  net.link=null;net.connected=false;net.guestPid=null;net.lastRecv=0;net.metrics.transport='offline';net.queue.length=0;net.fastQ={};net.seen.clear();if(!preserveRequests)net.reqs.clear();net.done.clear();net.conns={};net.hostRetry=0;
   net.mq.forEach(c=>{try{c.end(true)}catch(e){}});net.mq=[];
   if(net.peer){try{net.peer.destroy()}catch(e){}net.peer=null}
 }
 
+setInterval(()=>{
+  if(!net.connected)return;
+  const age=now()-net.lastRecv;
+  if(age>8&&net.metrics.transport!=='offline')net.metrics.transport='degraded';
+  else if(age<=8&&net.link)net.metrics.transport=net.link.kind;
+  if(net.queue.length&&net.link&&net.link.kind==='p2p'&&net.link.rel&&net.link.rel.open)flushP2PQueue(net.link.rel);
+},NET_HEARTBEAT_MS);
 /* ----- ХОСТ: приём ----- */
 const hostGuest={ep:0,pos:new V3(),lastT:0,seq:0,lastShot:0};
 function hostRecv(m,link){
-  if(!m||!inGame)return;
+  if(!acceptPacket(m,m&&m.k==='req')||!inGame||!link)return;
+  if(m.k==='pos'&&(!Array.isArray(m.p)||m.p.length!==3||!m.p.every(Number.isFinite)||
+    !Number.isFinite(+m.y)||!Number.isFinite(+m.pi)||Math.abs(+m.y)>Math.PI*8||Math.abs(+m.pi)>Math.PI)){net.badPackets++;return}
+  if(m.k==='req'&&(!m.d||typeof m.d!=='object'||Array.isArray(m.d))){net.badPackets++;return}
+  if(link.pid&&m.pid&&link.pid!==m.pid)return;
   if(m.k==='hello'){
-    const pid=String(m.pid||'').replace(/\W/g,'').slice(0,40);if(!pid)return;
+    const pid=String(m.pid||'').replace(/\W/g,'').slice(0,40);if(!pid||link.pid&&link.pid!==pid)return;link.pid=pid;
     if(net.connected&&net.guestPid&&net.guestPid!==pid){
       if(link.kind==='relay')link.client.publish(link.topic,JSON.stringify([{k:'full'}]));else if(link.rel&&link.rel.open)link.rel.send(JSON.stringify({k:'full'}));
       return}
     hostGuest.seq=0;
     const first=!net.connected||net.guestPid!==pid;
-    net.link=link;net.guestPid=pid;net.connected=true;net.lastRecv=now();
+    const p2pHealthy=!!(net.link&&net.link.kind==='p2p'&&net.link.rel&&net.link.rel.open);if(!p2pHealthy||link.kind==='p2p'||net.link.kind!=='p2p')net.link=link;net.guestPid=pid;net.connected=true;net.lastRecv=now();net.metrics.transport=link.kind;net.lastPong=Date.now();
     if(first){
       const a=sanitize(store.get('guest_'+pid)),b=sanitize(m.profile);
       let p=PL[1]&&PL[1].pid===pid?PL[1]:null;
@@ -1043,15 +1236,20 @@ function hostRecv(m,link){
   switch(m.k){
     case 'ping':send({k:'pong',pid:PID,c:m.c,t:now()},true);if(m.rtt)net.ping=num(m.rtt);break;
     case 'pos':{
-      if(m.ep!==hostGuest.ep||p.dead||!(m.q>hostGuest.seq))return;hostGuest.seq=m.q;
+      if(m.ep!==hostGuest.ep||p.dead||!Number.isSafeInteger(+m.q)||!(m.q>hostGuest.seq))return;hostGuest.seq=m.q;
       const v=new V3(num(m.p&&m.p[0]),num(m.p&&m.p[1]),num(m.p&&m.p[2])),t=now(),dt=clamp(t-hostGuest.lastT,.01,1.5);
       const hd=Math.hypot(v.x-hostGuest.pos.x,v.z-hostGuest.pos.z);
       // проверка на читы: скорость, стены, границы
       if(hd>11*dt+1.6||v.y>17||v.y<-.1||Math.abs(v.x)>60||Math.abs(v.z)>60||overlap(v.x,v.y+.5,v.z,.12,.8)){hostGuest.ep++;send({k:'tp',pos:hostGuest.pos.toArray(),ep:hostGuest.ep});return}
+      const arrival=now(),gap=net.metrics.lastPosAt?arrival-net.metrics.lastPosAt:0;
+      if(net.metrics.lastPosAt)net.metrics.jitter=lerp(net.metrics.jitter,Math.abs(gap-.05)*1000,.12);
+      net.metrics.lastPosAt=arrival;
       hostGuest.lastT=t;hostGuest.pos.copy(v);remote.buf.push({t,p:v,yaw:num(m.y),pitch:num(m.pi),air:!!m.a});if(remote.buf.length>30)remote.buf.shift();break}
     case 'shot':hostShot(1,m);break;
     case 'req':{
-      const rid=String(m.rid);if(net.done.has(rid)){send({k:'ack',rid});return}
+      const rid=String(m.rid||'');if(!rid||rid.length>100||typeof m.a!=='string'||m.a.length>40||
+        JSON.stringify(m.d||{}).length>8192)return;
+      if(net.done.has(rid)){send({k:'ack',rid});return}
       net.done.add(rid);if(net.done.size>600)net.done.delete(net.done.values().next().value);
       hostAction(1,m.a,m.d||{});send({k:'ack',rid});break}
   }
@@ -1062,6 +1260,9 @@ function request(a,d={}){
   const rid=PID+'-'+(++net.seq)+'-'+uid(),msg={k:'req',pid:PID,rid,a,d};net.reqs.set(rid,{msg,t:now(),n:0});send(msg);
 }
 function guestRecv(m){
+  if(!acceptPacket(m))return;
+  if(m.k==='snap'&&(!Array.isArray(m.h)||m.h.length!==6||!Array.isArray(m.g)||m.g.length>MAX_GNOMES*2)){net.badPackets++;return}
+  if(m.k==='delta'&&(!Array.isArray(m.p)||m.p.length!==2)){net.badPackets++;return}
   net.lastRecv=now();
   switch(m.k){
     case 'full':status('В этой комнате уже есть два игрока.');break;
@@ -1072,13 +1273,30 @@ function guestRecv(m){
       if(first)enterGame();
       if(fresh){me.pos.fromArray(m.pos);me.ep=m.ep;me.vy=0;me.ammo=JSON.parse(JSON.stringify(PL[1].ammo));me.cur=PL[1].cur;me.yaw=sideYaw(1)+PI;net.reqs.forEach(r=>send(r.msg));notify('🤝 Вы подключились к комнате '+roomCode,'good');status('')}
       break}
-    case 'delta':if(!inGame)return;for(let i=0;i<2;i++){if(!m.p[i])continue;if(!PL[i])PL[i]=runtime(newProfile());Object.assign(PL[i],m.p[i])}break;
+    case 'delta':
+      if(!inGame)return;
+      for(let i=0;i<2;i++){
+        if(!m.p[i])continue;
+        if(typeof m.p[i]!=='object'||Array.isArray(m.p[i])){net.badPackets++;continue}
+        const clean={};
+        for(const k of STATE_KEYS){
+          if(!(k in m.p[i]))continue;
+          const v=m.p[i][k];
+          if(typeof v==='number'&&!Number.isFinite(v))continue;
+          if(typeof v==='string'&&v.length>80)continue;
+          if(Array.isArray(v)&&JSON.stringify(v).length>12000)continue;
+          clean[k]=v;
+        }
+        if(!PL[i])PL[i]=runtime(newProfile());
+        Object.assign(PL[i],clean);
+      }
+      break;
     case 'snap':onSnap(m);break;
     case 'items':for(const a of m.l)items.push({side:a[0],line:a[1],type:a[2],t0:a[3],dur:a[4]});break;
     case 'ev':playEvent(m.e);break;
     case 'tp':me.pos.fromArray(m.pos);me.ep=m.ep;me.vy=0;if(m.spawn){me.yaw=sideYaw(mySide)+PI;me.pitch=0;me.reload=0;if(PL[mySide])me.ammo=m.ammo}break;
     case 'ack':net.reqs.delete(m.rid);break;
-    case 'pong':{const rtt=now()-m.c;net.ping=Math.round(rtt*1000);const off=m.t+rtt/2-now();clock.offset=Math.abs(off-clock.offset)>.5?off:lerp(clock.offset,off,.1);break}
+    case 'pong':{const rtt=Math.max(0,now()-m.c),ms=rtt*1000,prev=net.metrics.lastRtt;net.metrics.jitter=prev?lerp(net.metrics.jitter,Math.abs(ms-prev),.18):0;net.metrics.lastRtt=ms;net.metrics.rtt=lerp(net.metrics.rtt||ms,ms,.22);net.ping=Math.round(net.metrics.rtt);const off=m.t+rtt/2-now();clock.offset=Math.abs(off-clock.offset)>.5?off:lerp(clock.offset,off,.1);break}
   }
 }
 const STATE_KEYS=[...PERSIST,'hp','dead','respawnAt','cur','ammo','online','name','vic','reloading','won'];
@@ -1293,23 +1511,28 @@ function netUpdate(dt){
       tDelta+=dt;if(tDelta>(relay?.18:.11)){tDelta=0;sendDelta()}
       tSnap+=dt;if(tSnap>(relay?.085:.05)){tSnap=0;const r=v=>Math.round(v*100)/100;
         send({k:'snap',q:++snapQ,t:r(t*10)/10,h:[r(me.pos.x),r(me.pos.y),r(me.pos.z),r(me.yaw),r(me.pitch),me.grounded?0:1],g:gnomeRT.map(g=>[g.id,g.side,g.type,r(g.x),r(g.z),r(g.yaw),Math.ceil(g.hp),g.st])},true)}
-      if(t-net.lastRecv>9){net.connected=false;net.link=null;if(PL[1]){PL[1].online=false;saveAll()}notify('📡 Соперник отключился. Комната открыта — он может вернуться по тому же коду.','bad')}
+      if(t-net.lastRecv>12){net.connected=false;net.link=null;net.conns={};if(PL[1]){PL[1].online=false;saveAll()}notify('📡 Соперник отключился. Комната открыта — он может вернуться по тому же коду.','bad')}
     }else lastItems=[];
   }else{
     if(net.connected){
       tPos+=dt;if(tPos>(relay?.08:.05)){tPos=0;const r=v=>Math.round(v*100)/100;send({k:'pos',pid:PID,q:++posQ,ep:me.ep,p:[r(me.pos.x),r(me.pos.y),r(me.pos.z)],y:r(me.yaw),pi:r(me.pitch),a:me.grounded?0:1},true)}
       tPing+=dt;if(tPing>1){tPing=0;send({k:'ping',pid:PID,c:now(),rtt:net.ping},true)}
-      for(const[rid,r]of net.reqs)if(t-r.t>2){r.t=t;r.n++;send(r.msg);if(r.n>5)net.reqs.delete(rid)}
-      if(t-net.lastRecv>7){notify('📡 Связь потеряна, переподключаюсь…','bad');net.lastSeq=0;guestNet()}
+      for(const[rid,r]of net.reqs)if(t-r.t>Math.min(8,1.4*Math.pow(1.45,r.n))*(.85+Math.random()*.3)){
+        if(r.n>=10){net.reqs.delete(rid);notify('Не удалось подтвердить действие. Проверьте соединение.','bad');continue}
+        r.t=t;r.n++;send(r.msg)
+      }
+      if(t-net.lastRecv>10){notify('📡 Связь потеряна, переподключаюсь…','bad');net.lastSeq=0;guestNet()}
     }
   }
 }
 function interpRemote(dt){
   const b=remote.buf;if(!b.length)return;
-  const delay=net.link&&net.link.kind==='relay'?.18:.11;
+  const base=net.link&&net.link.kind==='relay'?.20:.10;
+  const delay=clamp(base+(net.metrics.jitter/1000)*2+(net.metrics.rtt/1000)*.12,base,.38);
   const rt=hostNow()-delay;let a=b[0],c=b[b.length-1];
   for(let i=b.length-1;i>0;i--)if(b[i-1].t<=rt){a=b[i-1];c=b[i];break}
-  const k=c.t>a.t?clamp((rt-a.t)/(c.t-a.t),0,1.25):1;
+  while(b.length>2&&b[1].t<rt-.65)b.shift();
+  const k=c.t>a.t?clamp((rt-a.t)/(c.t-a.t),0,1.15):1;
   const nx=lerp(a.p.x,c.p.x,k),ny=lerp(a.p.y,c.p.y,k),nz=lerp(a.p.z,c.p.z,k);
   if(remote.has&&remote.pos.distanceTo(_v.set(nx,ny,nz))<5)remote.speed=lerp(remote.speed,Math.hypot(nx-remote.pos.x,nz-remote.pos.z)/Math.max(dt,.001),.2);else remote.speed=0;
   remote.pos.set(nx,ny,nz);remote.yaw=alerp(a.yaw,c.yaw,k);remote.pitch=lerp(a.pitch,c.pitch,k);remote.air=c.air;remote.has=true;
@@ -1739,7 +1962,7 @@ function enterGame(){
   applyQuality();
 }
 function startHost(code){
-  initAudio();isHost=true;mySide=0;roomCode=code;
+  closeNet();initAudio();isHost=true;mySide=0;roomCode=code;
   const p=runtime(loadProfile());p.name=myName();refill(p);PL=[p,null];
   me.pos.copy(spawnPoint(0));me.yaw=PI;me.pitch=0;me.cur=0;me.ammo=JSON.parse(JSON.stringify(p.ammo));
   // смотрим на свой банк
@@ -1754,10 +1977,10 @@ function startJoin(code){
   const p=runtime(loadProfile());PL[1]=p;gnomeRT=[];items=[];net.lastSeq=0;
   status('Подключение к комнате '+code+'…');guestNet();
 }
-const genCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
+const genCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
 $('bCreate').onclick=()=>startHost(genCode());
 $('bResume').onclick=()=>startHost(store.get('lastRoom'));
-$('bJoin').onclick=()=>{const c=$('code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){status('Введите 6-значный код комнаты');return}startJoin(c)};
+$('bJoin').onclick=()=>{const c=$('code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6&&c.length!==10){status('Введите код комнаты из 6 или 10 символов');return}startJoin(c)};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('bJoin').click()});
 $('bReset').onclick=()=>{if(confirm('Удалить весь сохранённый прогресс?')){store.set('profile',null);pick='noir';drawPick();status('Прогресс сброшен')}};
 
@@ -1766,7 +1989,7 @@ buildGround();buildCity();buildBank(0);buildBank(1);flushStatics();
 $('name').value=store.get('name')||'';
 const lr=store.get('lastRoom');if(lr){$('bResume').textContent='↻ Моя комната '+lr;$('bResume').classList.remove('hidden')}
 drawPick();preview('g:'+pick);applyQuality();
-status(window.Peer||window.mqtt?'Готово. Создайте комнату или введите код друга.':'⚠ Сетевые библиотеки не загрузились — проверьте интернет.');
+status(window.Peer||window.mqtt?'Сеть готова. Новые комнаты используют 10-значный код.':'⚠ Сетевые библиотеки не загрузились — проверьте интернет.');
 requestAnimationFrame(frame);
 </script>
 </body>
